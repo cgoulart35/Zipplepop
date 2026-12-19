@@ -43,7 +43,7 @@ for i in $(seq -w 1 10); do
   alive "in toy $i"
   adb exec-out screencap -p > "$out/$i-toy.png"
   tilt 0:9.8:0
-  adb shell input tap $((w - w / 14)) $((h * 6 / 100))
+  adb shell input tap $((w - w / 14)) $((h * 85 / 1000))
   sleep 1
 done
 
