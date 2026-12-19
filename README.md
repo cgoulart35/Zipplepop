@@ -34,7 +34,7 @@ flutter test tool/icon_test.dart       # regenerate the app icons
 ## Release
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag -m "Zipplepop v0.2.0" v0.2.0 && git push origin v0.2.0
 ```
 
 GitHub then tests the app, builds it, signs it and publishes a [release](https://github.com/cgoulart35/Zipplepop/releases). See [docs/STORES.md](docs/STORES.md) for Google Play and the App Store.

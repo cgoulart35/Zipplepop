@@ -13,5 +13,5 @@ description: Design and build a new fidget toy for Zipplepop, or add a feature t
    - Return false from `step()` at rest.
 5. Add it to `Toy` in `lib/toys/catalog.dart`. The tests then cover it automatically; if its center is empty, give the "comes to rest" test a place to grab.
 6. For a new sound, add it to `tool/make_sounds.py` and `Sfx`, then run the script.
-7. Update the toy count and list in `README.md`, the loop count in `tool/smoke_test.sh`, and remove the idea from `docs/IDEAS.md`.
+7. Update the toy count and list in `README.md`, the `toys` list in `tool/smoke_test.sh`, and remove the idea from `docs/IDEAS.md`.
 8. Run the `qa` skill and look at the new toy's pictures in every look.

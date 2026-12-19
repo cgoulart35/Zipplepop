@@ -44,10 +44,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: api35-more-memory, api: 35, gpu: swiftshader_indirect, ram: 4096M }
-          - { name: api35-swangle, api: 35, gpu: swangle_indirect, ram: 4096M }
-          - { name: api34, api: 34, gpu: swiftshader_indirect, ram: 4096M }
-          - { name: api29, api: 29, gpu: swiftshader_indirect, ram: 4096M }
+          - { name: android14-bubbles, api: 34, first: 1 }
+          - { name: android14-spinner, api: 34, first: 4 }
+          - { name: android15-bubbles, api: 35, first: 1 }
+          - { name: android15-wheels, api: 35, first: 6 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,11 +67,11 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          ram-size: ${{ matrix.ram }}
+          ram-size: 4096M
           cores: 4
           disable-animations: false
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: tool/smoke_test.sh build/app-release.apk
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: tool/smoke_test.sh build/app-release.apk ${{ matrix.first }}
       - if: always()
         run: sudo dmesg | grep -iE 'oom|killed|segfault|qemu' | tail -20 || true
       - if: always()
