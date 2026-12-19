@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Granted automatically, with no prompt. Used only for touch feedback. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:label="Zipplepop"
         android:allowBackup="false"

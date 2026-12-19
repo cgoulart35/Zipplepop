@@ -42,21 +42,35 @@ void main() {
     await tester.tap(find.text('Retro'));
     await frames(tester, 20);
     expect(settings.look, Look.retro);
-    await tester.ensureVisible(find.text('Vibration'));
-    await frames(tester, 20);
-    await tester.tap(find.text('Vibration'));
-    await frames(tester, 20);
+    for (final choice in ['Pastel sounds', 'Strong']) {
+      await tester.ensureVisible(find.text(choice));
+      await frames(tester, 20);
+      await tester.tap(find.text(choice));
+      await frames(tester, 20);
+    }
 
     final reloaded = await Settings.load();
     expect(reloaded.look, Look.retro);
-    expect(reloaded.haptics, isFalse);
+    expect(reloaded.buzz, BuzzLevel.strong);
+    expect(reloaded.soundPack, Look.pastel);
     expect(reloaded.sound, isTrue);
+  });
+
+  testWidgets('sounds follow the look until one is picked', (tester) async {
+    useFakeDevice(tester);
+    final settings = await Settings.load();
+    settings.look = Look.neon;
+    expect(settings.sounds, Look.neon);
+    settings.soundPack = Look.retro;
+    expect(settings.sounds, Look.retro);
+    settings.soundPack = null;
+    expect(settings.sounds, Look.neon);
   });
 
   testWidgets('turning vibration off really stops it', (tester) async {
     final buzzes = useFakeDevice(tester);
     final settings = await pumpApp(tester, screens['phone']!);
-    settings.haptics = false;
+    settings.buzz = BuzzLevel.off;
     await tester.tap(find.text('Bubbles'));
     await frames(tester, 40);
     await tester.tapAt(const Offset(206, 480));
@@ -95,11 +109,25 @@ void main() {
     });
   });
 
-  test('sensor axes follow screen rotation', () {
-    // Device turned a quarter counterclockwise: its x axis now points up.
-    final up = toScreen(9.8, 0, 0, 3);
-    expect((up.x, up.y), (0.0, 9.8));
-    final other = toScreen(-9.8, 0, 0, 1);
-    expect((other.x, other.y), (0.0, 9.8));
+  test('tilt points the right way however the screen is turned', () {
+    // Each case is a phone held upright, so "up" must come out as +y.
+    // Turned counterclockwise, Android reports rotation 1 and the phone's own
+    // x axis points at the ceiling. Clockwise is rotation 3, and its x axis
+    // points at the floor.
+    const held = [(0.0, 9.8, 0), (9.8, 0.0, 1), (0.0, -9.8, 2), (-9.8, 0.0, 3)];
+    for (final (x, y, rotation) in held) {
+      final up = toScreen(x, y, 0, rotation);
+      expect((up.x.abs(), up.y), (0.0, 9.8), reason: 'rotation $rotation');
+    }
+    // Lowering the right-hand edge must always come out as -x.
+    const tipped = [
+      (-5.0, 0.0, 0),
+      (0.0, 5.0, 1),
+      (5.0, 0.0, 2),
+      (0.0, -5.0, 3),
+    ];
+    for (final (x, y, rotation) in tipped) {
+      expect(toScreen(x, y, 8, rotation).x, -5, reason: 'rotation $rotation');
+    }
   });
 }

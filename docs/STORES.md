@@ -20,6 +20,7 @@ Play may sign its copy with a different key, in which case people must uninstall
 - [ ] Join the Apple Developer Program (yearly fee). Nothing can be installed on an iPhone from here without it or a free Apple ID in Xcode.
 - [ ] Install Xcode on the Mac. Its Simulator runs the app without owning an iPhone, though without vibration or motion sensors.
 - [ ] Try it on a real iPhone through TestFlight. iOS builds are compiled by CI but have never been run.
+- [ ] Add screen rotation and vibration strength to the iOS side. Sensor toys are locked upright there for now.
 - [ ] Check that toy sounds mix with music and respect the silent switch.
 - [ ] Remove the transparency channel from the 1024px icon, which the App Store rejects.
 - [ ] Add signing and TestFlight upload to `release.yml`.

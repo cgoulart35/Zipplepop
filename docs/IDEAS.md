@@ -39,3 +39,8 @@
 - Left- and right-handed layouts
 - Home screen widget or quick settings tile to jump to a favorite toy
 - Custom color mixer
+- Per-toy tuning: heavier wheels, stiffer blob, more bubbles
+- Background hum to fidget over: brown noise, rain, purring
+- Pocket mode: keeps working face down or with the screen dimmed
+- Two-player mode: both hands, or two people, on one tablet
+- Feel-alike vibration textures: gravel, velvet, corduroy under your finger
