@@ -8,7 +8,8 @@ set -euo pipefail
 apk=$1
 first=${2:-1}
 app=io.github.cgoulart35.zipplepop
-toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle)
+toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle
+  Textures Gears Keys Liquid "Pull cord" Sequins Safe Sand Chimes Orb)
 out=build/smoke
 mkdir -p "$out"
 
@@ -73,7 +74,7 @@ for i in $(seq 0 $((${#toys[@]} - 1))); do
   tilt 4:8:3
   sleep 1
   alive "in $toy"
-  adb exec-out screencap -p > "$out/$toy.png"
+  adb exec-out screencap -p > "$out/${toy// /-}.png"
   tilt 0:9.8:0
   echo "Played $toy"
   adb shell input tap $((w - w / 14)) $((h * 85 / 1000))

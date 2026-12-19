@@ -15,7 +15,7 @@ New versions install over the old one and keep your settings.
 
 ## What's inside
 
-Ten toys: Bubbles, Zipper, Switches, Spinner, Blob, Wheels, Marbles (tilt), Compass (turn around), Glitter (shake) and Cradle. Each works in four looks: Candy, Glow, Pastel and Retro. Every look has its own sounds, which you can mix and match, and vibration strength is adjustable. More are planned in [docs/IDEAS.md](docs/IDEAS.md).
+Twenty toys: Bubbles, Zipper, Switches, Spinner, Blob, Wheels, Marbles (tilt), Compass (turn around), Glitter (shake), Cradle, Textures, Gears, Keys, Liquid (tilt), Pull cord, Sequins, Safe, Sand, Chimes (sway) and Orb. Star your favorites to keep them on top, and hide the rest. Each works in four looks: Candy, Glow, Pastel and Retro. Every look has its own sounds, which you can mix and match, and vibration strength is adjustable. More are planned in [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Develop
 

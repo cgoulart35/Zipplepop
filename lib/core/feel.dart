@@ -99,7 +99,7 @@ class Feel {
     // Elsewhere there is no strength control, so use a lighter or heavier kind.
     final shift = switch (settings.buzz) {
       BuzzLevel.soft => -1,
-      BuzzLevel.strong => 1,
+      BuzzLevel.strong || BuzzLevel.max => 1,
       _ => 0,
     };
     final kind = Buzz

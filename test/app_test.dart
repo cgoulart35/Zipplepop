@@ -6,6 +6,7 @@ import 'package:zipplepop/core/look.dart';
 import 'package:zipplepop/core/motion.dart';
 import 'package:zipplepop/core/settings.dart';
 import 'package:zipplepop/toys/catalog.dart';
+import 'package:zipplepop/toys/gears.dart';
 
 import 'support.dart';
 
@@ -76,6 +77,60 @@ void main() {
     await tester.tapAt(const Offset(206, 480));
     await frames(tester, 10);
     expect(buzzes, isEmpty);
+  });
+
+  testWidgets('favorites move to the top, and hidden toys disappear', (
+    tester,
+  ) async {
+    useFakeDevice(tester);
+    final settings = await pumpApp(tester, screens['phone']!);
+    expect(find.text('Favorites'), findsNothing);
+    await tester.longPress(find.text('Bubbles'));
+    await frames(tester, 10);
+    await tester.tap(find.byTooltip('Hide Bubbles'));
+    await tester.tap(find.byTooltip('Add Spinner to favorites'));
+    await frames(tester, 10);
+    await tester.tap(find.byTooltip('Done'));
+    await frames(tester, 10);
+
+    expect(find.text('Favorites'), findsOneWidget);
+    expect(find.text('Bubbles'), findsNothing);
+    expect(
+      tester.getTopLeft(find.text('Spinner')).dy,
+      lessThan(tester.getTopLeft(find.text('Zipper')).dy),
+    );
+    expect(Toy.spinner.next(settings), Toy.zipper);
+    expect(Toy.values.last.next(settings), Toy.spinner);
+
+    final reloaded = await Settings.load();
+    expect(reloaded.isHidden('bubbles'), isTrue);
+    expect(reloaded.isFavorite('spinner'), isTrue);
+    settings.setFavorite('bubbles', true);
+    expect(settings.isHidden('bubbles'), isFalse);
+  });
+
+  testWidgets('hiding every toy still leaves a way back', (tester) async {
+    useFakeDevice(tester);
+    final settings = await pumpApp(tester, screens['phone']!);
+    for (final toy in Toy.values) {
+      settings.setHidden(toy.name, true);
+    }
+    await frames(tester, 5);
+    expect(find.textContaining('Every toy is hidden'), findsOneWidget);
+    await tester.tap(find.byTooltip('Choose favorites and hide toys'));
+    await frames(tester, 5);
+    expect(find.byTooltip('Show Bubbles'), findsOneWidget);
+  });
+
+  test('gear teeth meet gaps at every angle', () {
+    for (var angle = 0.0; angle < 7; angle += .13) {
+      const toward = 1.1;
+      final other = meshedAngle(angle, 16, 10, toward);
+      // How far through a tooth each gear is at the point where they touch.
+      final here = (toward - angle) * 16 / (2 * pi);
+      final there = (toward + pi - other) * 10 / (2 * pi);
+      expect(cos((here + there) * 2 * pi), closeTo(-1, 1e-9));
+    }
   });
 
   group('compass heading', () {

@@ -19,53 +19,55 @@ class Buzzer(context: Context) {
             context.getSystemService(Vibrator::class.java)
         }
 
-    private class Kind(val primitive: Int, val scale: Float, val millis: Long, val amplitude: Int)
+    /** [scale] is for the phone's own crisp click, [millis] and [amplitude] for a plain buzz. */
+    private class Kind(val scale: Float, val millis: Int, val amplitude: Int)
 
     private fun kind(name: String) = when (name) {
-        "tick" -> Kind(Composition.PRIMITIVE_TICK, .6f, 8, 90)
-        "light" -> Kind(Composition.PRIMITIVE_TICK, 1f, 12, 140)
-        "medium" -> Kind(Composition.PRIMITIVE_CLICK, .75f, 18, 195)
-        else -> Kind(Composition.PRIMITIVE_CLICK, 1f, 28, 255)
+        "tick" -> Kind(.55f, 12, 170)
+        "light" -> Kind(.75f, 18, 205)
+        "medium" -> Kind(.95f, 28, 240)
+        else -> Kind(1f, 45, 255)
     }
 
     fun play(name: String, strength: Float) {
         val vibrator = vibrator ?: return
         if (strength <= 0 || !vibrator.hasVibrator()) return
         val kind = kind(name)
+        val millis = (kind.millis * strength).toLong().coerceAtLeast(8)
         if (Build.VERSION.SDK_INT < 26) {
             @Suppress("DEPRECATION")
-            vibrator.vibrate((kind.millis * strength).toLong().coerceAtLeast(4), audioTouch)
+            vibrator.vibrate(millis, gameSound)
             return
         }
+        val click = Composition.PRIMITIVE_CLICK
         val effect = when {
-            Build.VERSION.SDK_INT >= 30 && vibrator.areAllPrimitivesSupported(kind.primitive) ->
+            // Crisp clicks are short, so the stronger levels use a longer buzz instead.
+            strength < 1 && Build.VERSION.SDK_INT >= 30 &&
+                vibrator.areAllPrimitivesSupported(click) ->
                 VibrationEffect.startComposition()
-                    .addPrimitive(kind.primitive, (kind.scale * strength).coerceIn(.05f, 1f))
+                    .addPrimitive(click, (kind.scale * strength).coerceIn(.05f, 1f))
                     .compose()
             vibrator.hasAmplitudeControl() ->
                 VibrationEffect.createOneShot(
-                    kind.millis,
+                    millis,
                     (kind.amplitude * strength).toInt().coerceIn(1, 255),
                 )
-            // On or off is all this motor can do, so stronger means longer.
-            else -> VibrationEffect.createOneShot(
-                (kind.millis * (.5f + strength)).toLong(),
-                VibrationEffect.DEFAULT_AMPLITUDE,
-            )
+            // On or off is all this motor can do, so stronger only means longer.
+            else -> VibrationEffect.createOneShot(millis, VibrationEffect.DEFAULT_AMPLITUDE)
         }
-        // Marked as touch feedback, so the phone's own vibration settings apply.
+        // Marked as a game's vibration. Phones turn typing and touch feedback down low.
         if (Build.VERSION.SDK_INT >= 33) {
             vibrator.vibrate(
                 effect,
-                VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH),
+                VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA),
             )
         } else {
             @Suppress("DEPRECATION")
-            vibrator.vibrate(effect, audioTouch)
+            vibrator.vibrate(effect, gameSound)
         }
     }
 
-    private val audioTouch = AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+    private val gameSound = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_GAME)
         .build()
 }

@@ -21,6 +21,9 @@ class _ToyScreenState extends State<ToyScreen> {
   Widget build(BuildContext context) {
     final scope = Scope.of(context);
     final look = scope.look;
+    final settings = scope.settings;
+    final next = _toy.next(settings);
+    final favorite = settings.isFavorite(_toy.name);
     return Scaffold(
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: look.backdrop),
@@ -38,6 +41,8 @@ class _ToyScreenState extends State<ToyScreen> {
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.arrow_back_rounded),
                     ),
+                    // Balances the two buttons on the right.
+                    const SizedBox(width: 44),
                     Expanded(
                       child: Text(
                         _toy.title,
@@ -51,12 +56,28 @@ class _ToyScreenState extends State<ToyScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Next toy: ${_toy.next.title}',
+                      tooltip: favorite
+                          ? 'Remove from favorites'
+                          : 'Add to favorites',
+                      iconSize: 28,
+                      color: look.ink,
+                      onPressed: () {
+                        settings.setFavorite(_toy.name, !favorite);
+                        scope.feel.play(Sfx.pop, buzz: Buzz.medium);
+                      },
+                      icon: Icon(
+                        favorite
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Next toy: ${next.title}',
                       iconSize: 28,
                       color: look.ink,
                       onPressed: () {
                         scope.feel.play(Sfx.click);
-                        setState(() => _toy = _toy.next);
+                        setState(() => _toy = next);
                       },
                       icon: const Icon(Icons.skip_next_rounded),
                     ),

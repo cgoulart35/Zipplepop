@@ -99,7 +99,7 @@ class _SettingsSheet extends StatelessWidget {
           const ListTile(
             title: Text('Vibration'),
             subtitle: Text(
-              'Also needs touch vibration on in your phone settings',
+              'Feel nothing? Check vibration in your phone settings',
             ),
           ),
           Padding(
