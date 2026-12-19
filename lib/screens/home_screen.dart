@@ -93,13 +93,9 @@ class _ToyCardState extends State<_ToyCard> {
 
   void _open() {
     Scope.of(context).feel.play(Sfx.pop, buzz: Buzz.medium);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        // Snapshots of the moving screen crash some graphics drivers.
-        allowSnapshotting: false,
-        builder: (_) => ToyScreen(toy: widget.toy),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => ToyScreen(toy: widget.toy)));
   }
 
   @override
