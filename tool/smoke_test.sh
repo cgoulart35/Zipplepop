@@ -6,6 +6,9 @@ apk=$1
 app=io.github.cgoulart35.zipplepop
 out=build/smoke
 mkdir -p "$out"
+# A dead emulator makes adb wait forever, so give up instead.
+adb_path=$(type -P adb)
+adb() { timeout 60 "$adb_path" "$@"; }
 trap 'adb logcat -d > "$out/logcat.txt"' EXIT
 
 alive() {
@@ -16,9 +19,9 @@ alive() {
   fi
 }
 
-# Only emulators can fake a tilt. The console can hang, hence the time limit.
+# Only emulators can fake a tilt.
 tilt() {
-  timeout 5 adb emu sensor set acceleration "$1" < /dev/null > /dev/null 2>&1 ||
+  adb emu sensor set acceleration "$1" < /dev/null > /dev/null 2>&1 ||
     echo "Could not tilt the device (normal on a real phone)"
 }
 

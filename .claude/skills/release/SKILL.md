@@ -3,7 +3,7 @@ name: release
 description: Publish a new Zipplepop version to GitHub Releases with an installable APK. Use when asked to release, ship, publish or tag a version.
 ---
 
-1. Be on an up-to-date `main` with a clean tree, and confirm that CI passed: `gh run list --branch main --limit 3`.
+1. Be on an up-to-date `main` with a clean tree, and confirm that both the CI and Emulator workflows passed (a release only re-runs CI): `gh run list --branch main --limit 3`.
 2. Pick the version from what changed since the last tag (`git log $(git describe --tags --abbrev=0)..`): patch for fixes, minor for new toys or features. Set `version:` in `pubspec.yaml` to match and commit it.
 3. Show the version and a short summary of changes, and get a yes. Releases are public.
 4. `git tag vX.Y.Z && git push origin main vX.Y.Z`
