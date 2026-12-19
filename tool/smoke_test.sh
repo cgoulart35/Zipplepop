@@ -27,8 +27,10 @@ alive() {
 
 # Waits until something with this description is on screen.
 see() {
+  local screen
   for _ in 1 2 3 4 5 6; do
-    if adb exec-out uiautomator dump /dev/tty 2> /dev/null | grep -q "$1"; then
+    screen=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null || true)
+    if [[ "$screen" == *"$1"* ]]; then
       return
     fi
     sleep 1
@@ -56,7 +58,7 @@ adb exec-out screencap -p > "$out/00-home.png"
 size=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+')
 w=${size%x*} h=${size#*x}
 column=$(((first - 1) % 2)) row=$(((first - 1) / 2))
-adb shell input tap $((w / 4 + w / 2 * column)) $((h * (23 + 21 * row) / 100))
+adb shell input tap $((w * (1 + 2 * column) / 4)) $((h * (23 + 21 * row) / 100))
 for i in $(seq 0 $((${#toys[@]} - 1))); do
   toy=${toys[$(((first - 1 + i) % ${#toys[@]}))]}
   next=${toys[$(((first + i) % ${#toys[@]}))]}
