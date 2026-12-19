@@ -33,6 +33,10 @@ see() {
     if [[ "$screen" == *"$1"* ]]; then
       return
     fi
+    if [[ "$screen" == *"responding"* ]]; then
+      echo "Closing a pop-up from another app"
+      adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
+    fi
     sleep 1
   done
   adb exec-out screencap -p > "$out/missing.png"
