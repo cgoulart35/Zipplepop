@@ -16,6 +16,12 @@ alive() {
   fi
 }
 
+# Only emulators can fake a tilt. The console can hang, hence the time limit.
+tilt() {
+  timeout 5 adb emu sensor set acceleration "$1" < /dev/null > /dev/null 2>&1 ||
+    echo "Could not tilt the device (normal on a real phone)"
+}
+
 adb install -r "$apk"
 adb logcat -c
 adb shell am start -W -n "$app/.MainActivity"
@@ -31,11 +37,12 @@ sleep 2
 for i in $(seq -w 1 10); do
   adb shell input swipe $((w / 2)) $((h * 45 / 100)) $((w * 3 / 4)) $((h * 65 / 100)) 120
   adb shell input tap $((w / 2)) $((h / 2))
-  adb emu sensor set acceleration 4:8:3 > /dev/null 2>&1 || true
+  tilt 4:8:3
   sleep 1
+  echo "Played toy $i"
   alive "in toy $i"
   adb exec-out screencap -p > "$out/$i-toy.png"
-  adb emu sensor set acceleration 0:9.8:0 > /dev/null 2>&1 || true
+  tilt 0:9.8:0
   adb shell input tap $((w - w / 14)) $((h * 6 / 100))
   sleep 1
 done
