@@ -1,0 +1,23 @@
+package io.github.cgoulart35.zipplepop
+
+import android.hardware.display.DisplayManager
+import android.view.Display
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        // Sensors report in device axes, so toys need to know how the screen is turned.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zipplepop/display")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "rotation") {
+                    val displays = getSystemService(DisplayManager::class.java)
+                    result.success(displays.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: 0)
+                } else {
+                    result.notImplemented()
+                }
+            }
+    }
+}

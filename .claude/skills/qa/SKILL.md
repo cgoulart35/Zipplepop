@@ -1,0 +1,11 @@
+---
+name: qa
+description: Test Zipplepop thoroughly before merging or releasing. Use when asked to test, check, verify or QA the app.
+---
+
+1. Run `dart format --output=none --set-exit-if-changed .`, `flutter analyze` and `flutter test`.
+2. Run `flutter test tool/gallery_test.dart`, then look at the pictures in `build/gallery` for anything touched by the change. Check all four looks plus sideways: clipped or overlapping shapes, unreadable text, shapes that vanish into the background.
+3. If `adb devices` lists a device, run `flutter build apk --release` and `tool/smoke_test.sh build/app/outputs/flutter-apk/app-release.apk`. Otherwise CI does this on an emulator for every pull request. Look at its `emulator-screenshots` artifact, because a toy can look wrong without crashing.
+4. List what needs hands on a real phone: vibration, sound delay, tilt, compass and shake, playing over music, and the back gesture near the screen edge.
+
+Report what passed, what failed with its output, and what was not tested. Never describe something as tested if it was not.

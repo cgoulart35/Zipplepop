@@ -1,0 +1,20 @@
+name: Set up Flutter
+description: Installs the one Flutter version this project builds with.
+inputs:
+  java:
+    description: Also install Java, for Android builds
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - if: inputs.java == 'true'
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: "17"
+    - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+      with:
+        flutter-version: 3.50.1
+        channel: stable
+    - shell: bash
+      run: flutter --disable-analytics && flutter pub get --enforce-lockfile
