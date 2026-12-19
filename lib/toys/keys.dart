@@ -22,8 +22,7 @@ class _KeysState extends ToyState<Keys> {
   final _held = <int, int>{};
 
   @override
-  String get semanticLabel =>
-      'A chunky keyboard. Each row has a different kind of switch.';
+  String get semanticLabel => 'Tap away. Each row clicks differently.';
 
   @override
   void layout() {

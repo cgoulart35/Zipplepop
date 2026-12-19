@@ -38,7 +38,7 @@ class _SwitchboardState extends ToyState<Switchboard> {
 
   @override
   String get semanticLabel =>
-      'A switchboard with toggles, push buttons and a clicky dial.';
+      'Flip the switches, press the buttons, turn the dial.';
 
   @override
   void layout() {

@@ -32,7 +32,8 @@ class _BubblesState extends ToyState<Bubbles> {
   double _radius = 30;
 
   @override
-  String get semanticLabel => 'A sheet of bubbles. Tap or drag to pop them.';
+  String get semanticLabel =>
+      "Tap or swipe to pop. They refill when they're all gone.";
 
   @override
   void layout() {

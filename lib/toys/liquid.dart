@@ -14,6 +14,19 @@ class Liquid extends StatefulWidget {
   State<Liquid> createState() => _LiquidState();
 }
 
+class _Float {
+  _Float(this.color, this.scale);
+
+  final int color;
+  final double scale;
+
+  /// Position from the middle of the screen.
+  Offset at = Offset.zero;
+  Offset velocity = Offset.zero;
+  double radius = 20;
+  bool wet = true;
+}
+
 /// Half-fills the screen. The surface is a line through the middle that swings
 /// to stay level, with ripples running along it.
 class _LiquidState extends ToyState<Liquid> {
@@ -21,6 +34,9 @@ class _LiquidState extends ToyState<Liquid> {
 
   final _heights = List.filled(_count, 0.0);
   final _speeds = List.filled(_count, 0.0);
+  final _floats = [_Float(0, .062), _Float(2, .082), _Float(3, .1)];
+  final _held = <int, _Float>{};
+  final _fingers = <int, Offset>{};
 
   /// Which way is down, in radians away from the bottom of the screen.
   double _down = 0;
@@ -32,7 +48,18 @@ class _LiquidState extends ToyState<Liquid> {
 
   @override
   String get semanticLabel =>
-      'A tank of liquid. Tilt to slosh it, or splash with a finger.';
+      'Tilt to slosh, tap to splash, or grab a ball and throw it.';
+
+  @override
+  void layout() {
+    for (final (i, float) in _floats.indexed) {
+      float
+        ..radius = size.shortestSide * float.scale
+        ..at = Offset(size.width * (i - 1) * .27, -float.radius * .3)
+        ..velocity = Offset.zero;
+    }
+    _held.clear();
+  }
 
   @override
   Motion createMotion() => Motion(
@@ -64,9 +91,30 @@ class _LiquidState extends ToyState<Liquid> {
     wake();
   }
 
+  /// Shoves the floating balls near a finger.
+  void _toss(Offset from, Offset push) {
+    for (final float in _floats) {
+      final gap = float.at - from;
+      final along = gap.dx * cos(_angle) + gap.dy * sin(_angle);
+      final near = exp(-pow(along / (size.shortestSide * .28), 2));
+      if (float.wet) {
+        float.velocity += push * near * (1.25 - float.scale * 4);
+      }
+    }
+  }
+
   @override
   void down(int pointer, Offset at) {
-    _splash(at, 420);
+    final local = at - size.center(Offset.zero);
+    for (final float in _floats) {
+      if ((float.at - local).distance > float.radius * 1.4) continue;
+      _held[pointer] = float;
+      _fingers[pointer] = local;
+      feel.play(Sfx.tick, buzz: Buzz.medium);
+      return wake();
+    }
+    _splash(at, 600);
+    _toss(local, Offset(sin(_angle), -cos(_angle)) * 620);
     feel.play(
       Sfx.pop,
       buzz: Buzz.medium,
@@ -77,8 +125,133 @@ class _LiquidState extends ToyState<Liquid> {
 
   @override
   void move(int pointer, Offset at, Offset delta, Duration time) {
+    if (_held.containsKey(pointer)) {
+      _fingers[pointer] = at - size.center(Offset.zero);
+      return wake();
+    }
     _swing -= delta.dx * .012;
     _splash(at, delta.dy * 9);
+    _toss(at - size.center(Offset.zero), delta * 7);
+  }
+
+  @override
+  void up(int pointer) {
+    _held.remove(pointer);
+    _fingers.remove(pointer);
+  }
+
+  /// Moves the balls: they fall, float, ride the waves and bump around.
+  /// Returns how fast the quickest one is going.
+  double _moveFloats(double dt) {
+    const passes = 4;
+    const gravity = 1500.0;
+    final h = dt / passes;
+    final fall = Offset(-sin(_down), cos(_down)) * gravity;
+    var fastest = 0.0;
+    for (var pass = 0; pass < passes; pass++) {
+      for (final float in _floats) {
+        final along = float.at.dx * cos(_angle) + float.at.dy * sin(_angle);
+        final below = -float.at.dx * sin(_angle) + float.at.dy * cos(_angle);
+        final r = float.radius;
+        final sunk = ((below - _height(along) + r) / (2 * r)).clamp(0.0, 1.0);
+        final slope = (_height(along + 14) - _height(along - 14)) / 28;
+        final level = Offset(cos(_angle), sin(_angle));
+        final deeper = Offset(-sin(_angle), cos(_angle));
+        // Water pushes away from its surface, so balls slide down waves.
+        final lift = (level * slope - deeper) * gravity * 2.4 * sunk;
+        final i = ((along / _length + .5) * (_count - 1)).round();
+        final current =
+            deeper * (_speeds[i.clamp(0, _count - 1)] + along * _swing);
+        float.velocity += (fall + lift) * h;
+        final grip = 1 - exp(-5 * sunk * h);
+        float.velocity += (current - float.velocity) * grip;
+        if (sunk > .2 && !float.wet) {
+          final hit = float.velocity.distance;
+          if (hit > 160) {
+            _splash(
+              float.at + size.center(Offset.zero),
+              min(hit * .5, 420) * (.5 + float.scale * 5),
+            );
+            feel.play(
+              Sfx.pop,
+              buzz: hit > 500 ? Buzz.heavy : Buzz.medium,
+              pitch: .9 - float.scale * 4,
+              volume: (hit / 900).clamp(.2, .9),
+            );
+          }
+          float.wet = true;
+        } else if (sunk == 0) {
+          float.wet = false;
+        }
+      }
+      _held.forEach((pointer, float) {
+        float.velocity = (_fingers[pointer]! - float.at) * 18;
+      });
+      for (final float in _floats) {
+        float.at += float.velocity * h;
+        _bounce(float);
+        fastest = max(fastest, float.velocity.distance);
+      }
+      for (var i = 0; i < _floats.length; i++) {
+        for (var j = i + 1; j < _floats.length; j++) {
+          _bump(_floats[i], _floats[j]);
+        }
+      }
+    }
+    return fastest;
+  }
+
+  void _bounce(_Float float) {
+    final wide = max(0.0, size.width / 2 - float.radius);
+    final tall = max(0.0, size.height / 2 - float.radius);
+    final kept = Offset(
+      float.at.dx.clamp(-wide, wide),
+      float.at.dy.clamp(-tall, tall),
+    );
+    if (kept == float.at) return;
+    var Offset(:dx, :dy) = float.velocity;
+    var hit = 0.0;
+    if (kept.dx != float.at.dx && dx.sign == float.at.dx.sign) {
+      hit = dx.abs();
+      dx *= -.55;
+    }
+    if (kept.dy != float.at.dy && dy.sign == float.at.dy.sign) {
+      hit = max(hit, dy.abs());
+      dy *= -.55;
+    }
+    float
+      ..at = kept
+      ..velocity = Offset(dx, dy);
+    if (hit > 110) {
+      feel.play(
+        Sfx.click,
+        buzz: hit > 500 ? Buzz.heavy : Buzz.light,
+        pitch: .7,
+        volume: (hit / 900).clamp(.1, .8),
+      );
+    }
+  }
+
+  void _bump(_Float a, _Float b) {
+    final gap = b.at - a.at;
+    final reach = a.radius + b.radius;
+    if (gap.distance >= reach || gap.distance == 0) return;
+    final way = gap / gap.distance;
+    a.at -= way * (reach - gap.distance) / 2;
+    b.at += way * (reach - gap.distance) / 2;
+    final relative = a.velocity - b.velocity;
+    final closing = relative.dx * way.dx + relative.dy * way.dy;
+    if (closing <= 0) return;
+    a.velocity -= way * closing * .8;
+    b.velocity += way * closing * .8;
+    if (closing > 90) {
+      feel.play(
+        Sfx.clack,
+        buzz: Buzz.medium,
+        pitch: 1.2,
+        volume: (closing / 700).clamp(.1, .8),
+      );
+    }
   }
 
   @override
@@ -119,7 +292,12 @@ class _LiquidState extends ToyState<Liquid> {
         busiest = max(busiest, _speeds[i].abs() + _heights[i].abs());
       }
     }
-    return busiest > 1.5 || _swing.abs() > .01 || off.abs() > .01;
+    final fastest = _moveFloats(dt);
+    return _held.isNotEmpty ||
+        fastest > 6 ||
+        busiest > 1.5 ||
+        _swing.abs() > .01 ||
+        off.abs() > .01;
   }
 
   double _height(double along) {
@@ -150,14 +328,12 @@ class _LiquidState extends ToyState<Liquid> {
   @override
   void draw(Canvas canvas) {
     final color = look.color(4);
-    for (final (along, ball) in [(-.19, 0), (.02, 2), (.2, 3)]) {
-      final at = along * size.shortestSide * 1.8;
-      final radius = size.shortestSide * (.06 + ball * .008);
+    for (final float in _floats) {
       look.circle(
         canvas,
-        _place(at, _height(at) - radius * .35),
-        radius,
-        look.color(ball),
+        size.center(float.at),
+        float.radius,
+        look.color(float.color),
         lift: 0,
       );
     }

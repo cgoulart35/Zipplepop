@@ -25,7 +25,9 @@ abstract class ToyState<T extends StatefulWidget> extends State<T>
   bool calm = false;
   Size size = Size.zero;
 
-  /// Describes the toy to screen readers.
+  bool _touched = false;
+
+  /// Says how to play. Shown until the first touch, and read by screen readers.
   String get semanticLabel;
 
   /// Override to receive sensor readings while the toy is visible.
@@ -55,7 +57,8 @@ abstract class ToyState<T extends StatefulWidget> extends State<T>
   void _tick(Duration elapsed) {
     final dt = (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
-    if (!step(min(dt, 1 / 30))) _ticker.stop();
+    // Nothing has moved yet on the first frame, so it can't count as at rest.
+    if (!step(min(dt, 1 / 30)) && dt > 0) _ticker.stop();
     _frame.bump();
   }
 
@@ -102,20 +105,65 @@ abstract class ToyState<T extends StatefulWidget> extends State<T>
         label: semanticLabel,
         child: Listener(
           behavior: HitTestBehavior.opaque,
-          onPointerDown: (e) => down(e.pointer, e.localPosition),
+          onPointerDown: (e) {
+            if (!_touched) setState(() => _touched = true);
+            down(e.pointer, e.localPosition);
+          },
           onPointerMove: (e) =>
               move(e.pointer, e.localPosition, e.localDelta, e.timeStamp),
           onPointerUp: (e) => up(e.pointer),
           onPointerCancel: (e) => up(e.pointer),
-          child: RepaintBoundary(
-            child: CustomPaint(
-              size: size,
-              painter: _ScenePainter(draw, _frame),
-            ),
+          child: Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              RepaintBoundary(
+                child: CustomPaint(
+                  size: size,
+                  painter: _ScenePainter(draw, _frame),
+                ),
+              ),
+              _Hint(text: semanticLabel, look: look, visible: !_touched),
+            ],
           ),
         ),
       );
     },
+  );
+}
+
+class _Hint extends StatelessWidget {
+  const _Hint({required this.text, required this.look, required this.visible});
+
+  final String text;
+  final Look look;
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: visible ? 1 : 0,
+        duration: const Duration(milliseconds: 250),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 420),
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          decoration: BoxDecoration(
+            color: look.background.first.withValues(alpha: .92),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: look.ink,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 

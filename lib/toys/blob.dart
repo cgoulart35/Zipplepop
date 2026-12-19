@@ -34,7 +34,7 @@ class _BlobState extends ToyState<Blob> {
   double _blink = 3;
 
   @override
-  String get semanticLabel => 'A squishy blob. Poke it, stretch it, let go.';
+  String get semanticLabel => 'Poke it, stretch it, let go.';
 
   @override
   void layout() {

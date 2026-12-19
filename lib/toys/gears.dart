@@ -41,8 +41,7 @@ class _GearsState extends ToyState<Gears> {
   final _fling = Fling();
 
   @override
-  String get semanticLabel =>
-      'Five gears that turn together. Spin any one of them.';
+  String get semanticLabel => 'Spin any gear.';
 
   double _radius(int i) => _teeth[i] / 2 * _module;
 

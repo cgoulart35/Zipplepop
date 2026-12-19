@@ -31,7 +31,7 @@ class _CompassState extends ToyState<Compass> {
 
   @override
   String get semanticLabel =>
-      'A compass dial that clicks as you turn around. Drag to spin it.';
+      'Lay your phone flat and turn around, or spin the dial.';
 
   @override
   Motion createMotion() => Motion(

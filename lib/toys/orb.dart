@@ -26,8 +26,7 @@ class _OrbState extends ToyState<Orb> {
   bool get _breathingIn => _time < _in;
 
   @override
-  String get semanticLabel =>
-      'A breathing orb. Hold it and breathe along with the pulses.';
+  String get semanticLabel => 'Press and hold, then breathe along.';
 
   @override
   void down(int pointer, Offset at) {

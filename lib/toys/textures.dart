@@ -42,8 +42,7 @@ class _TexturesState extends ToyState<Textures> {
   (int, int, int) _cell = (-1, 0, 0);
 
   @override
-  String get semanticLabel =>
-      'Six materials you can feel through vibration. Slide a finger slowly.';
+  String get semanticLabel => 'Slide a finger slowly and feel each one.';
 
   @override
   void layout() {

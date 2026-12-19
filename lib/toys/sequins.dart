@@ -29,8 +29,7 @@ class _SequinsState extends ToyState<Sequins> {
   double _cell = 34;
 
   @override
-  String get semanticLabel =>
-      'Flip sequins. Stroke down for one color and up for the other.';
+  String get semanticLabel => 'Stroke down for one color, up for the other.';
 
   @override
   void layout() {

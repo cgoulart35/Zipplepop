@@ -25,8 +25,7 @@ class _SpinnerState extends ToyState<Spinner> {
   double _arm = 100;
 
   @override
-  String get semanticLabel =>
-      'A three-armed spinner. Flick to spin it, hold it to stop.';
+  String get semanticLabel => 'Flick to spin. Hold to stop.';
 
   @override
   void layout() {

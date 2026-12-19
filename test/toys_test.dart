@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zipplepop/core/look.dart';
@@ -87,4 +88,67 @@ void main() {
       }
     });
   }
+
+  Future<List<int>> picture(WidgetTester tester) async {
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byType(RepaintBoundary).first,
+    );
+    return (await tester.runAsync(() async {
+      final image = await boundary.toImage();
+      return (await image.toByteData())!.buffer.asUint8List();
+    }))!;
+  }
+
+  testWidgets('Sand can be smoothed out', (tester) async {
+    useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.sand);
+    final area = stage(tester, Toy.sand);
+    Future<void> rake() => tester.dragFrom(
+      area.topLeft + Offset(area.width * .6, area.height * .75),
+      const Offset(90, 60),
+    );
+    Future<void> smooth() async {
+      await tester.tapAt(area.bottomCenter.translate(0, -40));
+      await frames(tester, 120);
+    }
+
+    await rake();
+    await smooth();
+    final clean = await picture(tester);
+    await rake();
+    await frames(tester, 5);
+    expect(await picture(tester), isNot(clean));
+    await smooth();
+    expect(await picture(tester), clean);
+  });
+
+  testWidgets('the hint goes away on first touch', (tester) async {
+    useFakeDevice(tester);
+    await pumpApp(tester, screens['small phone']!);
+    await openToy(tester, Toy.gears);
+    double opacity() =>
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
+    expect(opacity(), 1);
+    await tester.tapAt(stage(tester, Toy.gears).center);
+    await frames(tester, 2);
+    expect(opacity(), 0);
+  });
+
+  testWidgets('Magnet needles follow a finger', (tester) async {
+    useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.magnet);
+    final area = stage(tester, Toy.magnet);
+    Future<List<int>> hold(Offset at) async {
+      final finger = await tester.startGesture(at);
+      await frames(tester, 90);
+      await finger.up();
+      await frames(tester, 300);
+      return picture(tester);
+    }
+
+    final first = await hold(area.topLeft.translate(50, 50));
+    expect(await hold(area.bottomRight.translate(-50, -50)), isNot(first));
+  });
 }

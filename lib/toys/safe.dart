@@ -31,8 +31,7 @@ class _SafeState extends ToyState<Safe> {
   double _radius = 120;
 
   @override
-  String get semanticLabel =>
-      'A safe dial. Turn slowly and feel for the three heavy clicks.';
+  String get semanticLabel => 'Turn slowly. Pause on the three heavy clicks.';
 
   @override
   void initState() {

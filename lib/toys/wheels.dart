@@ -44,7 +44,7 @@ class _WheelsState extends ToyState<Wheels> {
 
   @override
   String get semanticLabel =>
-      'Three heavy wheels with different weights. Flick them and they coast.';
+      'Flick the wheels. Each one has a different weight.';
 
   @override
   void layout() {

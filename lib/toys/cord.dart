@@ -31,8 +31,7 @@ class _CordState extends ToyState<Cord> {
   double get _reach => max(60, size.height - _hub.dy - _radius - 110);
 
   @override
-  String get semanticLabel =>
-      'A pull cord. Yank it down to spin the heavy wheel.';
+  String get semanticLabel => 'Yank the handle down, again and again.';
 
   @override
   void layout() {

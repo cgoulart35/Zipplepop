@@ -31,8 +31,7 @@ class _MarblesState extends ToyState<Marbles> {
   double _still = 0;
 
   @override
-  String get semanticLabel =>
-      'A tray of marbles. Tilt your device to roll them, or drag them.';
+  String get semanticLabel => 'Tilt to roll them, or drag and throw.';
 
   @override
   Motion createMotion() => Motion(

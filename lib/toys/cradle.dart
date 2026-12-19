@@ -25,8 +25,7 @@ class _CradleState extends ToyState<Cradle> {
   Offset _hang = Offset.zero;
 
   @override
-  String get semanticLabel =>
-      "A Newton's cradle. Pull back a ball and let it swing.";
+  String get semanticLabel => 'Pull back a ball and let it swing.';
 
   @override
   void layout() {

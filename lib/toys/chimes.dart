@@ -32,8 +32,7 @@ class _ChimesState extends ToyState<Chimes> {
   double _longest = 300;
 
   @override
-  String get semanticLabel =>
-      'Wind chimes. Brush across them, or sway your device.';
+  String get semanticLabel => 'Brush across them, or sway your phone.';
 
   @override
   Motion createMotion() => Motion(

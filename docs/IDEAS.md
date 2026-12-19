@@ -12,17 +12,16 @@
 - Maraca: shake in rhythm
 
 **Texture**
-- Velcro rip, bubble wrap roll, sticky tape peel
+- Bubble wrap roll, sticky tape peel
 - Kinetic sand: slice, squash, rake
 - Slime with stretch and air bubbles
 
 **Clicks**
 - Pen clicker, light switch, seat belt buckle
 - Ratchet and socket wrench
-- Abacus, dominoes, marble run
+- Marble run
 
 **Calm**
-- Lava lamp you can poke
 - Singing bowl, rain on a window
 
 **Around the toys**

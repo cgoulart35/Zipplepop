@@ -9,7 +9,8 @@ apk=$1
 first=${2:-1}
 app=io.github.cgoulart35.zipplepop
 toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle
-  Textures Gears Keys Liquid "Pull cord" Sequins Safe Sand Chimes Orb)
+  Textures Gears Keys Liquid "Pull cord" Sequins Safe Sand Chimes Orb
+  Dominoes Pegs Velcro Magnet Coil Strings Abacus Mirrors Drums Lava)
 out=build/smoke
 mkdir -p "$out"
 

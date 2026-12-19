@@ -54,6 +54,20 @@ def melody(notes, gap, voice):
     )
 
 
+def string(freq, seconds, softness, seed):
+    """A plucked string (Karplus-Strong). More [softness] is duller."""
+    rng = random.Random(seed)
+    loop = [rng.uniform(-1, 1) for _ in range(int(RATE / freq))]
+    for _ in range(softness):
+        loop = [(loop[i] + loop[i - 1]) / 2 for i in range(len(loop))]
+    samples = []
+    for i in range(int(RATE * seconds) + 1):
+        at = i % len(loop)
+        samples.append(loop[at])
+        loop[at] = 0.4985 * (loop[at] + loop[(at + 1) % len(loop)])
+    return lambda t: samples[int(t * RATE)]
+
+
 def candy():
     """Bright and bubbly."""
     glide, hiss = sweep(260, 1050, 38), noise(1, 0.7)
@@ -88,6 +102,7 @@ def candy():
         "clink": (0.2, 0.45, lambda t: sine(2350, t) * decay(t, 32)
                   + 0.6 * sine(3890, t) * decay(t, 48)
                   + 0.3 * sine(6120, t) * decay(t, 80)),
+        "pluck": (1.2, 0.5, string(440, 1.2, 2, 41)),
     }
 
 
@@ -115,6 +130,7 @@ def neon():
                  * decay(t, 14)),
         "chime": (1.1, 0.45, melody((440.0, 659.3, 880.0, 1318.5), 0.075, bell)),
         "clink": (0.25, 0.4, fm(1760, 2.41, 2.5, 22, 30)),
+        "pluck": (1.1, 0.42, fm(440, 1.0, 3, 5, 12)),
     }
 
 
@@ -144,6 +160,7 @@ def pastel():
             (523.3, 659.3, 784.0, 1046.5), 0.11,
             lambda f, t: wood(f, 4)(t))),
         "clink": (0.25, 0.3, wood(1320, 24)),
+        "pluck": (1.2, 0.36, string(440, 1.3, 14, 43)),
     }
 
 
@@ -173,6 +190,7 @@ def retro():
         "clink": (0.16, 0.3, melody(
             (1568.0, 2093.0), 0.035,
             lambda f, t: square(TAU * f * t) * decay(t, 34))),
+        "pluck": (0.6, 0.34, lambda t: square(TAU * 440 * t) * decay(t, 10)),
     }
 
 
