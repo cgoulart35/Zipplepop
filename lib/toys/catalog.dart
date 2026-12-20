@@ -5,11 +5,13 @@ import 'abacus.dart';
 import 'balloon.dart';
 import 'belt.dart';
 import 'blob.dart';
+import 'bonsai.dart';
 import 'bowl.dart';
 import 'bowling.dart';
 import 'bubbles.dart';
 import 'bubblewand.dart';
 import 'chimes.dart';
+import 'chopper.dart';
 import 'coil.dart';
 import 'compass.dart';
 import 'cord.dart';
@@ -20,7 +22,10 @@ import 'drums.dart';
 import 'gears.dart';
 import 'glitter.dart';
 import 'gyroscope.dart';
+import 'hammer.dart';
+import 'holepunch.dart';
 import 'hoops.dart';
+import 'icing.dart';
 import 'keys.dart';
 import 'kinetic.dart';
 import 'koi.dart';
@@ -36,10 +41,12 @@ import 'mirrors.dart';
 import 'musicbox.dart';
 import 'orb.dart';
 import 'padlock.dart';
+import 'peeler.dart';
 import 'pegs.dart';
 import 'pen.dart';
 import 'pinball.dart';
 import 'pingpong.dart';
+import 'popcorn.dart';
 import 'rainstick.dart';
 import 'ratchet.dart';
 import 'roulette.dart';
@@ -52,11 +59,14 @@ import 'slime.dart';
 import 'snapband.dart';
 import 'spinner.dart';
 import 'strings.dart';
+import 'suitcase.dart';
 import 'switchboard.dart';
 import 'tape.dart';
 import 'textures.dart';
+import 'toaster.dart';
 import 'top.dart';
 import 'velcro.dart';
+import 'waxseal.dart';
 import 'wheels.dart';
 import 'window.dart';
 import 'yoyo.dart';
@@ -220,7 +230,42 @@ enum Toy {
     'Rings in rings',
     Icons.threesixty_rounded,
     Gyroscope.new,
-  );
+  ),
+  peeler('Apple peeler', 'One long curl', Icons.eco_rounded, Peeler.new),
+  chopper(
+    'Veggie chopper',
+    'Chop chop chop',
+    Icons.flatware_rounded,
+    Chopper.new,
+  ),
+  toaster(
+    'Toaster',
+    'Push, wait, pop',
+    Icons.breakfast_dining_rounded,
+    Toaster.new,
+  ),
+  popcorn('Popcorn', 'Hold until it pops', Icons.theaters_rounded, Popcorn.new),
+  icing('Cake icing', 'Turn and squeeze', Icons.cake_rounded, Icing.new),
+  hammer(
+    'Hammer and nails',
+    'Tap, tap, thunk',
+    Icons.hardware_rounded,
+    Hammer.new,
+  ),
+  holePunch(
+    'Hole punch',
+    'Crunch out shapes',
+    Icons.interests_rounded,
+    HolePunch.new,
+  ),
+  waxSeal('Wax seal', 'Pour and press', Icons.approval_rounded, WaxSeal.new),
+  suitcase(
+    'Suitcase',
+    'Pack, squash, click',
+    Icons.luggage_rounded,
+    Suitcase.new,
+  ),
+  bonsai('Bonsai', 'Grow and snip', Icons.park_rounded, Bonsai.new);
 
   const Toy(this.title, this.hint, this.icon, this.build);
 

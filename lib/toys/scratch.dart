@@ -246,14 +246,7 @@ class _ScratchState extends ToyState<Scratch> {
         look.color(0),
       );
     } else if (_lines.isNotEmpty) {
-      look.solid(canvas, pill(_button), look.color(1), lift: 4);
-      look.label(
-        canvas,
-        'Again',
-        _button.center,
-        19,
-        color: look.on(look.color(1)),
-      );
+      look.button(canvas, _button, 'Again', look.color(1));
     }
   }
 }

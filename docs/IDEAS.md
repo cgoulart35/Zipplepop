@@ -3,7 +3,7 @@
 100 toys, 25 looks, 30 background sounds. Every idea was checked against what the existing ones do.
 
 **Toys, 40**
-- Jobs: Apple peeler, Veggie chopper, Toaster, Popcorn, Cake icing, Hammer and nails, Hole punch, Wax seal, Suitcase, Bonsai
+- Jobs (built): Apple peeler, Veggie chopper, Toaster, Popcorn, Cake icing, Hammer and nails, Hole punch, Wax seal, Suitcase, Bonsai
 - Gadgets: Rotary phone, Cash register, Vending machine, Instant camera, Gear stick, Plug board, Record player, Flip board, Umbrella, Light beams
 - Making: Pottery wheel, Loom, Ink marbling, Loop drawer, Beat grid, Accordion, Toy railway, Pipes, Stone stack, Card shuffler
 - Play and nature: Claw machine, Digger, Water rings, Skipping stones, Paper plane, Wind-up robot, Nesting dolls, Dandelion, Flytrap, Hedgehog

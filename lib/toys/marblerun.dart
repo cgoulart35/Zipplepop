@@ -234,12 +234,6 @@ class _MarbleRunState extends ToyState<MarbleRun> {
 
   @override
   void draw(Canvas canvas) {
-    Paint stroke(double width, Color color) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..color = color;
     final top = _points.first.dy - _radius * 2.6;
     // The lift shaft.
     look.recess(

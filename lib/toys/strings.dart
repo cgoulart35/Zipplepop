@@ -96,11 +96,6 @@ class _StringsState extends ToyState<Strings> {
       final path = Path()
         ..moveTo(start.dx, start.dy)
         ..quadraticBezierTo(peak.dx, peak.dy, end.dx, end.dy);
-      Paint stroke(double width, Color color) => Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = width
-        ..color = color;
       if (_swing[i] > .02) {
         canvas.drawPath(
           path,

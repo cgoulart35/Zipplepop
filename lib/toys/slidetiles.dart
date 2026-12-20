@@ -217,13 +217,6 @@ class _SlideTilesState extends ToyState<SlideTiles> {
       );
       look.label(canvas, '${tile + 1}', at, _cell * .38, color: look.on(color));
     }
-    look.solid(canvas, pill(_button), look.color(4), lift: 4);
-    look.label(
-      canvas,
-      'Mix',
-      _button.center,
-      19,
-      color: look.on(look.color(4)),
-    );
+    look.button(canvas, _button, 'Mix', look.color(4));
   }
 }

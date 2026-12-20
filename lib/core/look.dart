@@ -2122,6 +2122,12 @@ enum Look {
     bool light = false,
   }) => solid(canvas, disc(center, radius), color, lift: lift, light: light);
 
+  /// A button with [text] on it, such as Again or Mix.
+  void button(Canvas canvas, Rect box, String text, Color color) {
+    solid(canvas, pill(box), color, lift: 4);
+    label(canvas, text, box.center, 19, color: on(color));
+  }
+
   void label(
     Canvas canvas,
     String text,
@@ -2154,6 +2160,14 @@ Color shade(Color color, double amount) => Color.lerp(
   amount > 0 ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
   amount.abs(),
 )!;
+
+/// For drawing lines with round ends.
+Paint stroke(double width, Color color) => Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = width
+  ..strokeCap = StrokeCap.round
+  ..strokeJoin = StrokeJoin.round
+  ..color = color;
 
 Path disc(Offset center, double radius) =>
     Path()..addOval(Rect.fromCircle(center: center, radius: radius));

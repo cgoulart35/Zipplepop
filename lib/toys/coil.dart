@@ -128,11 +128,6 @@ class _CoilState extends ToyState<Coil> {
             to.dy,
           );
         final color = look.color(i);
-        Paint stroke(double width, Color color) => Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = width
-          ..color = color;
         if (look.finish == Finish.chunky) {
           canvas.drawPath(path, stroke(thick + 5, look.ink));
         }

@@ -131,11 +131,6 @@ class _PadlockState extends ToyState<Padlock> {
         radius: Radius.circular(width * .28),
       )
       ..lineTo(right, _body.top + height * .1 - rise * 1.1);
-    Paint stroke(double width, Color color) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeCap = StrokeCap.round
-      ..color = color;
     canvas.drawPath(hoop, stroke(thick + 5, shade(look.color(4), -.4)));
     canvas.drawPath(hoop, stroke(thick, look.color(4)));
     canvas.drawPath(
