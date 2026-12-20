@@ -15,12 +15,12 @@ Save each file under the name in the first column, keeping its own ending, to ru
 | `fire_place` | Campfire | PagDev | CC0 | [OpenGameArt](https://opengameart.org/content/fireplace-sound-loop) |
 | `fire_trees` | Campfire | NPS / Jennifer Jerrett, Yellowstone (third clip) | Public domain | [nps.gov](https://www.nps.gov/yell/learn/photosmultimedia/sounds-fire.htm) |
 | `train_steam` | Steam train | SCHolar44 | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:South_Australian_Railways_Garratt_406_starts_off.ogg) |
-| `ship_hull` | Creaking ship | USC Cinema / Sunset Editorial, shared by Craig Smith | CC0 | [Internet Archive](https://archive.org/details/Red_Library_Creaks) |
-| `ship_sea` | Creaking ship | USC Cinema / Sunset Editorial, shared by Craig Smith | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_BOATS) |
-| `cafe_people` | Cozy café | USC Cinema / Sunset Editorial, shared by Craig Smith | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_AMBIENCE) |
-| `cafe_dishes` | Cozy café | USC Cinema / Sunset Editorial, shared by Craig Smith | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_AMBIENCE) |
-| `anvil` | Blacksmith | USC Cinema / Sunset Editorial, shared by Craig Smith | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_METAL) |
-| `carriage` | Horse and carriage | USC Cinema / Sunset Editorial, shared by Craig Smith | CC0 | [Internet Archive](https://archive.org/details/GOLD_TAPE_52_Wagons) |
+| `ship_hull` | Creaking ship | USC Cinema and Sunset Editorial | CC0 | [Internet Archive](https://archive.org/details/Red_Library_Creaks) |
+| `ship_sea` | Creaking ship | USC Cinema and Sunset Editorial | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_BOATS) |
+| `cafe_people` | Cozy café | USC Cinema and Sunset Editorial | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_AMBIENCE) |
+| `cafe_dishes` | Cozy café | USC Cinema and Sunset Editorial | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_AMBIENCE) |
+| `anvil` | Blacksmith | USC Cinema and Sunset Editorial | CC0 | [Internet Archive](https://archive.org/details/SSE_Library_METAL) |
+| `carriage` | Horse and carriage | USC Cinema and Sunset Editorial | CC0 | [Internet Archive](https://archive.org/details/GOLD_TAPE_52_Wagons) |
 | `cowbells_near` | Cowbells on a hillside | radio aporee | Public domain | [Internet Archive](https://archive.org/details/aporee_19585_22744) |
 | `cowbells_far` | Cowbells on a hillside | Chloé Despax, radio aporee | Public domain | [Internet Archive](https://archive.org/details/aporee_24327_28236) |
 | `sewing` | Sewing machine | radio aporee | Public domain | [Internet Archive](https://archive.org/details/aporee_26756_30863) |
@@ -28,7 +28,7 @@ Save each file under the name in the first column, keeping its own ending, to ru
 
 ## In the looks
 
-These are by USC Cinema / Sunset Editorial, shared by Craig Smith, or The Designer's Choice, Nicholas Judy.
+These are by USC Cinema and Sunset Editorial, or The Designer's Choice, Nicholas Judy.
 
 | Name | Look | Recording | Terms | Source |
 |---|---|---|---|---|
