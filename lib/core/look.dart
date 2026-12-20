@@ -1,8 +1,10 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 /// How a look renders solid shapes. This is what makes the looks feel like
 /// different materials rather than recolored copies of each other.
-enum Finish { glossy, glow, soft, chunky }
+enum Finish { glossy, glow, soft, chunky, carved, planet, glass, cutout, plain }
 
 /// A complete visual style ("look") the player can pick.
 enum Look {
@@ -77,6 +79,96 @@ enum Look {
       Color(0xFF2B7FD1),
       Color(0xFF7D4FC0),
     ],
+  ),
+  wood(
+    title: 'Wood',
+    blurb: 'Warm and hand carved',
+    finish: Finish.carved,
+    brightness: Brightness.light,
+    background: [Color(0xFFF1DDBD), Color(0xFFE6C99C), Color(0xFFD9B582)],
+    ink: Color(0xFF41281A),
+    card: Color(0xF2FFF6E6),
+    well: Color(0x4041281A),
+    palette: [
+      Color(0xFFC4583F),
+      Color(0xFFD98A3A),
+      Color(0xFFE2B54F),
+      Color(0xFF7F9C55),
+      Color(0xFF5590A3),
+      Color(0xFF93648C),
+    ],
+  ),
+  space(
+    title: 'Space',
+    blurb: 'Deep, dark and floaty',
+    finish: Finish.planet,
+    brightness: Brightness.dark,
+    background: [Color(0xFF060919), Color(0xFF0E1638), Color(0xFF1D1247)],
+    ink: Color(0xFFE9ECFF),
+    card: Color(0x1FFFFFFF),
+    well: Color(0x29FFFFFF),
+    palette: [
+      Color(0xFFEA6F95),
+      Color(0xFFF0A05C),
+      Color(0xFFF2D188),
+      Color(0xFF5CCFB9),
+      Color(0xFF6A8BFF),
+      Color(0xFFA67AFA),
+    ],
+  ),
+  ocean(
+    title: 'Ocean',
+    blurb: 'Glassy and cool',
+    finish: Finish.glass,
+    brightness: Brightness.light,
+    background: [Color(0xFFD5F4F1), Color(0xFFA3DDEB), Color(0xFF74BFE0)],
+    ink: Color(0xFF0A3554),
+    card: Color(0xCCFFFFFF),
+    well: Color(0x330A3554),
+    palette: [
+      Color(0xFFFF8274),
+      Color(0xFFFFB06E),
+      Color(0xFFFFE38C),
+      Color(0xFF35C9A5),
+      Color(0xFF1F88DB),
+      Color(0xFF7574E8),
+    ],
+  ),
+  paper(
+    title: 'Paper',
+    blurb: 'Cut out and scribbled',
+    finish: Finish.cutout,
+    brightness: Brightness.light,
+    background: [Color(0xFFFCF9F0), Color(0xFFF8F4E8), Color(0xFFF3EEDF)],
+    ink: Color(0xFF3B3B46),
+    card: Color(0xFFFFFEF9),
+    well: Color(0x1F3B3B46),
+    palette: [
+      Color(0xFFEE7272),
+      Color(0xFFF5A65B),
+      Color(0xFFF5D356),
+      Color(0xFF78C081),
+      Color(0xFF64A7DE),
+      Color(0xFFA687D0),
+    ],
+  ),
+  mono(
+    title: 'Mono',
+    blurb: 'Plain black and white',
+    finish: Finish.plain,
+    brightness: Brightness.light,
+    background: [Color(0xFFF7F7F7), Color(0xFFF7F7F7), Color(0xFFF7F7F7)],
+    ink: Color(0xFF1C1C1C),
+    card: Color(0xFFFFFFFF),
+    well: Color(0x1F1C1C1C),
+    palette: [
+      Color(0xFF2B2B2B),
+      Color(0xFFB4B4B4),
+      Color(0xFF6E6E6E),
+      Color(0xFFCCCCCC),
+      Color(0xFF8C8C8C),
+      Color(0xFF3C3C3C),
+    ],
   );
 
   const Look({
@@ -106,6 +198,21 @@ enum Look {
   /// Tracks, sockets and other recessed areas.
   final Color well;
   final List<Color> palette;
+
+  bool get dark => brightness == Brightness.dark;
+
+  /// Readable text on top of a shape painted in [color].
+  Color on(Color color) {
+    // Glow's shapes are dark inside, whatever their color. Candy's pink looks
+    // better with white text than its brightness suggests.
+    final cutoff = switch (finish) {
+      Finish.glow => 1.0,
+      Finish.glossy || Finish.soft || Finish.chunky => .35,
+      _ => .24,
+    };
+    if (color.computeLuminance() <= cutoff) return Colors.white;
+    return finish == Finish.plain ? ink : const Color(0xFF2A2440);
+  }
 
   Color color(int i) => palette[i % palette.length];
 
@@ -234,6 +341,233 @@ enum Look {
         }
         canvas.drawPath(path, fill..color = color);
         canvas.drawPath(path, line);
+      case Finish.carved:
+        if (lift > 0) {
+          final shadow = Paint()
+            ..color = const Color(0xFF41281A).withValues(alpha: .4);
+          if (!light) {
+            shadow.maskFilter = MaskFilter.blur(BlurStyle.normal, lift * .5);
+          }
+          canvas.drawPath(path.shift(Offset(0, lift * .8)), shadow);
+        }
+        fill.shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [shade(color, .16), color, shade(color, -.16)],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          _grain(canvas, box, shade(color, -.35).withValues(alpha: .3));
+          canvas.restore();
+        }
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = light ? 1.5 : 2.5
+            ..color = shade(color, -.38),
+        );
+      case Finish.planet:
+        if (!light) {
+          canvas.drawPath(
+            path,
+            Paint()
+              ..color = color.withValues(alpha: .35)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11),
+          );
+        }
+        final colors = [shade(color, .4), color, shade(color, -.6)];
+        // Round things get a shadowed side. Long ones would go mostly black.
+        final round = box.longestSide < box.shortestSide * 1.7;
+        fill.shader = round
+            ? RadialGradient(
+                center: const Alignment(-.45, -.5),
+                radius: box.longestSide / box.shortestSide * .95,
+                colors: colors,
+                stops: const [0, .45, 1],
+              ).createShader(box)
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [colors[0], color, shade(color, -.4)],
+              ).createShader(box);
+        canvas.drawPath(path, fill);
+      case Finish.glass:
+        if (lift > 0) {
+          final shadow = Paint()..color = ink.withValues(alpha: .2);
+          if (!light) {
+            shadow.maskFilter = MaskFilter.blur(BlurStyle.normal, lift);
+          }
+          canvas.drawPath(path.shift(Offset(0, lift * .8)), shadow);
+        }
+        fill.shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            shade(color, .3).withValues(alpha: .78),
+            color.withValues(alpha: .86),
+            shade(color, .22).withValues(alpha: .92),
+          ],
+          stops: const [0, .6, 1],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = light ? 1.5 : 2.5
+            ..color = const Color(0xB3FFFFFF),
+        );
+        final glint = Rect.fromLTWH(
+          box.left + box.width * .22,
+          box.top + box.height * .13,
+          box.width * .26,
+          min(box.height * .13, box.width * .13),
+        );
+        canvas.drawOval(glint, Paint()..color = const Color(0xCCFFFFFF));
+      case Finish.cutout:
+        if (lift > 0) {
+          canvas.drawPath(
+            path.shift(Offset(lift * .35, lift * .6)),
+            Paint()..color = ink.withValues(alpha: .2),
+          );
+        }
+        canvas.drawPath(path, fill..color = color);
+        final pencil = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round;
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          pencil
+            ..strokeWidth = 2
+            ..color = shade(color, -.35).withValues(alpha: .22);
+          // Shaded in with the side of a pencil, from the lower right.
+          final reach = box.width + box.height;
+          for (var d = reach * .62; d < reach; d += 8) {
+            canvas.drawLine(
+              Offset(box.left + d, box.top),
+              Offset(box.left + d - box.height, box.bottom),
+              pencil,
+            );
+          }
+          canvas.restore();
+        }
+        // Two loose outlines, as if sketched quickly.
+        canvas.drawPath(
+          path,
+          pencil
+            ..strokeWidth = light ? 1.4 : 2
+            ..color = ink.withValues(alpha: .8),
+        );
+        if (!light) {
+          canvas.drawPath(
+            path.shift(const Offset(1.4, -1.2)),
+            pencil
+              ..strokeWidth = 1.2
+              ..color = ink.withValues(alpha: .4),
+          );
+        }
+      case Finish.plain:
+        canvas.drawPath(path, fill..color = color);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = light ? 1.5 : 2.5
+            ..color = ink,
+        );
+    }
+  }
+
+  /// Wavy lines along the length of a piece of wood.
+  static void _grain(Canvas canvas, Rect box, Color color) {
+    final tall = box.height > box.width;
+    final across = tall ? box.width : box.height;
+    final along = tall ? box.height : box.width;
+    final gap = max(7.0, across / 12);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = color;
+    Offset place(double a, double b) =>
+        box.topLeft + (tall ? Offset(b, a) : Offset(a, b));
+    for (var i = 0; i * gap < across; i++) {
+      final at = (i + .5) * gap;
+      final bow = gap * 1.1 * sin(i * 2.3);
+      final start = place(0, at);
+      final one = place(along * .35, at + bow);
+      final two = place(along * .65, at - bow);
+      final end = place(along, at + bow * .4);
+      canvas.drawPath(
+        Path()
+          ..moveTo(start.dx, start.dy)
+          ..cubicTo(one.dx, one.dy, two.dx, two.dy, end.dx, end.dy),
+        line,
+      );
+    }
+  }
+
+  /// Paints the scene behind everything.
+  void paintBackdrop(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas.drawRect(box, Paint()..shader = backdrop.createShader(box));
+    final random = Random(7);
+    Offset anywhere() => Offset(
+      random.nextDouble() * size.width,
+      random.nextDouble() * size.height,
+    );
+    final paint = Paint();
+    switch (finish) {
+      case Finish.carved:
+        // Planks.
+        const plank = 150.0;
+        for (var y = 0.0; y < size.height; y += plank) {
+          final board = Rect.fromLTWH(0, y, size.width, plank);
+          canvas.save();
+          canvas.clipRect(board);
+          _grain(canvas, board, ink.withValues(alpha: .07));
+          canvas.restore();
+          canvas.drawRect(
+            Rect.fromLTWH(0, y, size.width, 2),
+            paint..color = ink.withValues(alpha: .16),
+          );
+        }
+      case Finish.planet:
+        for (var i = 0; i < 110; i++) {
+          canvas.drawCircle(
+            anywhere(),
+            .5 + random.nextDouble() * 1.3,
+            paint
+              ..color = Colors.white.withValues(
+                alpha: .2 + random.nextDouble() * .6,
+              ),
+          );
+        }
+      case Finish.glass:
+        for (var i = 0; i < 26; i++) {
+          canvas.drawCircle(
+            anywhere(),
+            4 + random.nextDouble() * 16,
+            paint
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5
+              ..color = Colors.white.withValues(alpha: .35),
+          );
+        }
+      case Finish.cutout:
+        paint
+          ..strokeWidth = 1
+          ..color = palette[4].withValues(alpha: .2);
+        for (var x = 26.0; x < size.width; x += 26) {
+          canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+        }
+        for (var y = 26.0; y < size.height; y += 26) {
+          canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+        }
+      default:
     }
   }
 

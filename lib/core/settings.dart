@@ -17,6 +17,19 @@ enum BuzzLevel {
   final double strength;
 }
 
+/// Steady sounds that can play behind the toys.
+enum Hum {
+  rain('Rain'),
+  waves('Waves'),
+  brown('Brown noise'),
+  fire('Campfire'),
+  purr('Purring cat');
+
+  const Hum(this.title);
+
+  final String title;
+}
+
 /// Player preferences. Stored only on this device.
 class Settings extends ChangeNotifier {
   Settings(this._prefs)
@@ -28,6 +41,8 @@ class Settings extends ChangeNotifier {
           BuzzLevel.strong,
       _favorites = {...?_prefs.getStringList('favorites')},
       _hidden = {...?_prefs.getStringList('hidden')},
+      _hum = Hum.values.asNameMap()[_prefs.getString('hum')],
+      _humVolume = (_prefs.getDouble('humVolume') ?? .5).clamp(0, 1),
       _pocketSound = _prefs.getBool('pocketSound') ?? false,
       _calm = _prefs.getBool('calm') ?? false;
 
@@ -43,6 +58,8 @@ class Settings extends ChangeNotifier {
           'favorites',
           'hidden',
           'pocketSound',
+          'hum',
+          'humVolume',
         },
       ),
     ),
@@ -55,6 +72,8 @@ class Settings extends ChangeNotifier {
   BuzzLevel _buzz;
   bool _calm;
   bool _pocketSound;
+  Hum? _hum;
+  double _humVolume;
   final Set<String> _favorites;
   final Set<String> _hidden;
 
@@ -70,6 +89,10 @@ class Settings extends ChangeNotifier {
 
   /// Reduces decorative motion. The system "reduce motion" setting also does.
   bool get calm => _calm;
+
+  /// The background sound, or null for none.
+  Hum? get hum => _hum;
+  double get humVolume => _humVolume;
 
   /// Whether pocket mode makes sounds as well as vibrating.
   bool get pocketSound => _pocketSound;
@@ -134,6 +157,18 @@ class Settings extends ChangeNotifier {
   set buzz(BuzzLevel value) {
     _buzz = value;
     _prefs.setString('buzz', value.name);
+    notifyListeners();
+  }
+
+  set hum(Hum? value) {
+    _hum = value;
+    value == null ? _prefs.remove('hum') : _prefs.setString('hum', value.name);
+    notifyListeners();
+  }
+
+  set humVolume(double value) {
+    _humVolume = value;
+    _prefs.setDouble('humVolume', value);
     notifyListeners();
   }
 

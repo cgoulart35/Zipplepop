@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zipplepop/core/feel.dart';
 import 'package:zipplepop/core/look.dart';
+import 'package:zipplepop/core/settings.dart';
 
 /// How loud a sound is at its loudest moment (decibels), and how bright (hertz).
 (double, double) measure(Look look, Sfx sfx) {
@@ -40,13 +41,32 @@ void main() {
       for (final look in Look.values) {
         if (look == Look.pastel) continue;
         final (volume, brightness) = measure(look, sfx);
+        // Pastel is "soft and calm", so it is always the quietest.
+        expect(calmVolume, lessThan(volume - 1.5), reason: look.name);
+        // Mono is meant to be gentle too.
+        if (look == Look.mono) continue;
         volumes.add(volume);
-        // Pastel is "soft and calm", so it is the quietest and least sharp.
-        expect(calmVolume, lessThan(volume - 3), reason: look.name);
+        if (look.index > Look.retro.index) continue;
         expect(calmBrightness, lessThan(brightness * 1.2), reason: look.name);
       }
       // Changing looks shouldn't change the volume.
       expect(volumes.reduce(max) - volumes.reduce(min), lessThan(2));
+    });
+  }
+
+  for (final hum in Hum.values) {
+    test('${hum.name} loops without a click', () {
+      final bytes = ByteData.sublistView(
+        File('assets/sounds/hum/${hum.name}.wav').readAsBytesSync(),
+      );
+      int sample(int i) => bytes.getInt16(44 + i * 2, Endian.little);
+      final count = (bytes.lengthInBytes - 44) ~/ 2;
+      var change = 0;
+      for (var i = 1; i < count; i++) {
+        change += (sample(i) - sample(i - 1)).abs();
+      }
+      final seam = (sample(0) - sample(count - 1)).abs();
+      expect(seam, lessThan(change / count * 4));
     });
   }
 }

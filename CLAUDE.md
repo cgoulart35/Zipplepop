@@ -9,7 +9,7 @@ A Flutter fidget-toy app for Android and iOS, aimed at people with ADHD or autis
 - It must be usable one-handed and half-watched, on any screen shape.
 
 ## Layout
-- `lib/core/look.dart`: the four looks and how each draws solid shapes. Toys draw through `look.solid`, `circle` and `recess`, and never hard-code a style.
+- `lib/core/look.dart`: the looks, how each draws solid shapes and its backdrop. Toys draw through `look.solid`, `circle` and `recess`, and never hard-code a style.
 - `lib/core/feel.dart`: all sound and vibration, via `feel.play(...)`.
 - `lib/core/motion.dart`: sensors, converted to screen axes.
 - `lib/toys/toy_state.dart`: the base for canvas toys (sizing, multi-touch, frame loop).

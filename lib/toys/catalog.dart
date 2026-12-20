@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/settings.dart';
 import 'abacus.dart';
 import 'blob.dart';
+import 'bowl.dart';
 import 'bubbles.dart';
 import 'chimes.dart';
 import 'coil.dart';
@@ -17,19 +18,28 @@ import 'keys.dart';
 import 'lava.dart';
 import 'liquid.dart';
 import 'magnet.dart';
+import 'marblerun.dart';
 import 'marbles.dart';
 import 'mirrors.dart';
 import 'orb.dart';
+import 'padlock.dart';
 import 'pegs.dart';
+import 'pen.dart';
+import 'rainstick.dart';
+import 'ratchet.dart';
 import 'safe.dart';
 import 'sand.dart';
+import 'scratch.dart';
 import 'sequins.dart';
+import 'slime.dart';
 import 'spinner.dart';
 import 'strings.dart';
 import 'switchboard.dart';
+import 'tape.dart';
 import 'textures.dart';
 import 'velcro.dart';
 import 'wheels.dart';
+import 'yoyo.dart';
 import 'zipper.dart';
 
 /// Every toy, in the order shown on the home screen.
@@ -90,7 +100,27 @@ enum Toy {
     Mirrors.new,
   ),
   drums('Drums', 'Tap a beat', Icons.album_rounded, Drums.new),
-  lava('Lava', 'Warm and stir', Icons.local_fire_department_rounded, Lava.new);
+  lava('Lava', 'Warm and stir', Icons.local_fire_department_rounded, Lava.new),
+  slime('Slime', 'Stretch and squish', Icons.water_rounded, Slime.new),
+  tape('Tape', 'Peel and snap', Icons.album_outlined, Tape.new),
+  pen('Pen', 'Click click click', Icons.edit_rounded, Pen.new),
+  ratchet('Ratchet', 'Grip and click', Icons.build_rounded, Ratchet.new),
+  yoyo('Yo-yo', 'Throw and catch', Icons.swipe_down_rounded, Yoyo.new),
+  bowl('Singing bowl', 'Circle the rim', Icons.ramen_dining_rounded, Bowl.new),
+  rainstick(
+    'Rainstick',
+    'Tip and trickle',
+    Icons.grain_outlined,
+    Rainstick.new,
+  ),
+  marbleRun(
+    'Marble run',
+    'Roll and return',
+    Icons.route_rounded,
+    MarbleRun.new,
+  ),
+  scratch('Scratch', 'Scrape it clean', Icons.brush_rounded, Scratch.new),
+  padlock('Padlock', 'Slide, turn, clunk', Icons.key_rounded, Padlock.new);
 
   const Toy(this.title, this.hint, this.icon, this.build);
 

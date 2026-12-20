@@ -103,7 +103,7 @@ class _OrbState extends ToyState<Orb> {
           : 'Out',
       center,
       unit * .28,
-      color: Colors.white,
+      color: look.on(look.color(4)),
     );
   }
 }

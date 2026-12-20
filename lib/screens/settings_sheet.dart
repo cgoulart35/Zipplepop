@@ -65,6 +65,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
               children: [
                 for (final look in Look.values)
                   RadioListTile<Look>(
+                    visualDensity: VisualDensity.compact,
                     value: look,
                     title: Text(look.title),
                     subtitle: Text(look.blurb),
@@ -101,6 +102,50 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                         scope.feel.play(Sfx.chime, buzz: Buzz.medium);
                       },
                     ),
+                ],
+              ),
+            ),
+          const ListTile(
+            title: Text('Background sound'),
+            subtitle: Text('Keeps playing while you fidget'),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final hum in [null, ...Hum.values])
+                  ChoiceChip(
+                    label: Text(hum?.title ?? 'None'),
+                    selected: settings.hum == hum,
+                    onSelected: (_) {
+                      settings.hum = hum;
+                      scope.feel.play(Sfx.click, buzz: Buzz.medium);
+                    },
+                  ),
+              ],
+            ),
+          ),
+          if (settings.hum != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  const SizedBox(width: 8),
+                  const Icon(Icons.volume_down_rounded),
+                  Expanded(
+                    child: Slider(
+                      value: settings.humVolume,
+                      min: .1,
+                      label: 'Background volume',
+                      semanticFormatterCallback: (value) =>
+                          'Background volume ${(value * 100).round()}%',
+                      onChanged: (value) => settings.humVolume = value,
+                    ),
+                  ),
+                  const Icon(Icons.volume_up_rounded),
+                  const SizedBox(width: 8),
                 ],
               ),
             ),

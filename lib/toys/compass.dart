@@ -118,9 +118,7 @@ class _CompassState extends ToyState<Compass> {
       canvas,
       _center,
       _radius * .8,
-      look.finish == Finish.glow
-          ? look.background[1]
-          : shade(look.background.first, .4),
+      look.dark ? look.background[1] : shade(look.background.first, .4),
       lift: 0,
     );
     final ink = look.ink;

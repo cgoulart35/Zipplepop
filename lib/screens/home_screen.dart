@@ -5,6 +5,7 @@ import '../core/feel.dart';
 import '../core/look.dart';
 import '../core/scope.dart';
 import '../toys/catalog.dart';
+import 'backdrop.dart';
 import 'pocket_screen.dart';
 import 'settings_sheet.dart';
 import 'toy_screen.dart';
@@ -112,8 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!popped) _setEditing(false);
       },
       child: Scaffold(
-        body: DecoratedBox(
-          decoration: BoxDecoration(gradient: look.backdrop),
+        body: Backdrop(
           child: SafeArea(
             bottom: false,
             child: Center(
@@ -304,9 +304,7 @@ class _ToyCardState extends State<_ToyCard> {
     final look = Scope.of(context).look;
     final toy = widget.toy;
     final color = look.color(toy.index);
-    final onColor = color.computeLuminance() > .35 && look.finish != Finish.glow
-        ? const Color(0xFF2A2440)
-        : Colors.white;
+    final onColor = look.on(color);
 
     Widget line(String text, double fontSize, FontWeight weight) => Text(
       text,

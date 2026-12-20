@@ -23,6 +23,7 @@ enum Sfx {
   rip,
   splash,
   grain,
+  bowl,
 }
 
 /// Haptic strengths, lightest first.
@@ -30,7 +31,9 @@ enum Buzz { none, tick, light, medium, heavy }
 
 /// Plays the sound and vibration behind every interaction.
 class Feel {
-  Feel(this.settings);
+  Feel(this.settings) {
+    settings.addListener(_updateHum);
+  }
 
   final Settings settings;
   static const _vibrator = MethodChannel('zipplepop/buzz');
@@ -40,21 +43,76 @@ class Feel {
   int _lastBuzz = -1000;
   bool _ready = false;
 
+  final _hums = <Hum, Future<AudioSource>>{};
+  Hum? _humming;
+  SoundHandle? _humHandle;
+  bool _hushed = false;
+
   /// Loads sounds. If audio is unavailable the app simply stays silent.
   Future<void> init() async {
     try {
       await SoLoud.instance.init(bufferSize: 1024);
       SoLoud.instance.setMaxActiveVoiceCount(32);
-      await Future.wait([
-        for (final pack in Look.values)
+      _ready = true;
+      _updateHum();
+      // The sounds in use come first, so the toys aren't silent meanwhile.
+      final current = settings.sounds;
+      for (final pack in {current, ...Look.values}) {
+        await Future.wait([
           for (final sfx in Sfx.values)
             SoLoud.instance
                 .loadAsset('assets/sounds/${pack.name}/${sfx.name}.wav')
                 .then((source) => _sounds[(pack, sfx)] = source),
-      ]);
-      _ready = true;
+        ]);
+      }
     } catch (error) {
       debugPrint('Audio unavailable: $error');
+    }
+  }
+
+  /// Silences the background sound for a while without changing the setting.
+  void hush(bool on) {
+    _hushed = on;
+    _updateHum();
+  }
+
+  /// Starts, stops or adjusts the background sound to match the settings.
+  Future<void> _updateHum() async {
+    if (!_ready) return;
+    final wanted = _hushed ? null : settings.hum;
+    // Squared, because ears hear loudness on a curve.
+    final volume = settings.humVolume * settings.humVolume;
+    try {
+      if (wanted == _humming) {
+        final handle = _humHandle;
+        if (handle != null) SoLoud.instance.setVolume(handle, volume);
+        return;
+      }
+      _humming = wanted;
+      final old = _humHandle;
+      _humHandle = null;
+      if (old != null) {
+        const fade = Duration(milliseconds: 500);
+        SoLoud.instance.fadeVolume(old, 0, fade);
+        SoLoud.instance.scheduleStop(old, fade);
+      }
+      if (wanted == null) return;
+      final source = await (_hums[wanted] ??= SoLoud.instance.loadAsset(
+        'assets/sounds/hum/${wanted.name}.wav',
+      ));
+      // Another choice may have been made while this one was loading.
+      if (_humming != wanted || _humHandle != null) return;
+      final handle = SoLoud.instance.play(source, volume: 0, looping: true);
+      _humHandle = handle;
+      // Keeps a burst of pops from cutting it off.
+      SoLoud.instance.setProtectVoice(handle, true);
+      SoLoud.instance.fadeVolume(
+        handle,
+        settings.humVolume * settings.humVolume,
+        const Duration(milliseconds: 900),
+      );
+    } catch (error) {
+      debugPrint('Background sound failed: $error');
     }
   }
 

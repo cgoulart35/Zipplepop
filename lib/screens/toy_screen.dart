@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/feel.dart';
 import '../core/scope.dart';
 import '../toys/catalog.dart';
+import 'backdrop.dart';
 
 /// Shows one toy with as little around it as possible.
 class ToyScreen extends StatefulWidget {
@@ -25,8 +26,7 @@ class _ToyScreenState extends State<ToyScreen> {
     final next = _toy.next(settings);
     final favorite = settings.isFavorite(_toy.name);
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(gradient: look.backdrop),
+      body: Backdrop(
         child: SafeArea(
           child: Column(
             children: [

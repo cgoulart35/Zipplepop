@@ -1,7 +1,7 @@
 name: zipplepop
 description: "A colorful pocketful of satisfying fidgets."
 publish_to: 'none'
-version: 0.5.0+1
+version: 0.6.0+1
 
 environment:
   sdk: ^3.14.0
@@ -26,6 +26,12 @@ flutter:
     - assets/sounds/neon/
     - assets/sounds/pastel/
     - assets/sounds/retro/
+    - assets/sounds/wood/
+    - assets/sounds/space/
+    - assets/sounds/ocean/
+    - assets/sounds/paper/
+    - assets/sounds/mono/
+    - assets/sounds/hum/
     - assets/fonts/OFL.txt
   fonts:
     - family: Fredoka

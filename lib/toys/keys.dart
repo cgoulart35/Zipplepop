@@ -126,7 +126,7 @@ class _KeysState extends ToyState<Keys> {
         _letters[i % _letters.length],
         cap.center,
         key.width * .34,
-        color: look.finish == Finish.glow ? look.ink : const Color(0xFF2A2440),
+        color: look.on(look.color(i ~/ _columns)),
       );
     }
   }

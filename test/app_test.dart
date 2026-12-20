@@ -245,6 +245,32 @@ void main() {
     });
   }
 
+  testWidgets('a background sound can be chosen and is remembered', (
+    tester,
+  ) async {
+    useFakeDevice(tester);
+    final settings = await pumpApp(tester, screens['small phone']!);
+    expect(settings.hum, isNull);
+    await tester.tap(find.byTooltip('Looks and settings'));
+    await frames(tester, 40);
+    expect(find.byType(Slider), findsNothing);
+    await tester.ensureVisible(find.text('Purring cat'));
+    await frames(tester, 20);
+    await tester.tap(find.text('Purring cat'));
+    await frames(tester, 20);
+    await tester.drag(find.byType(Slider), const Offset(60, 0));
+    await frames(tester, 5);
+    expect(settings.humVolume, greaterThan(.5));
+    final reloaded = await Settings.load();
+    expect(reloaded.hum, Hum.purr);
+    expect(reloaded.humVolume, settings.humVolume);
+    await tester.ensureVisible(find.text('None'));
+    await frames(tester, 20);
+    await tester.tap(find.text('None'));
+    expect(settings.hum, isNull);
+    expect((await Settings.load()).hum, isNull);
+  });
+
   testWidgets('hiding every toy still leaves a way back', (tester) async {
     useFakeDevice(tester);
     final settings = await pumpApp(tester, screens['phone']!);

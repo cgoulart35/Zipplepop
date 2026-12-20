@@ -12,7 +12,8 @@ first=${2:-1}
 app=io.github.cgoulart35.zipplepop
 toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle
   Textures Gears Keys Liquid "Pull cord" Sequins Safe Sand Chimes Orb
-  Dominoes Pegs Velcro Magnet Coil Strings Abacus Mirrors Drums Lava)
+  Dominoes Pegs Velcro Magnet Coil Strings Abacus Mirrors Drums Lava
+  Slime Tape Pen Ratchet Yo-yo "Singing bowl" Rainstick "Marble run" Scratch Padlock)
 out=build/smoke
 mkdir -p "$out"
 
@@ -102,6 +103,16 @@ sleep 2
 alive "after coming back from the background"
 
 tap_on "Back to all toys"
+tap_on "Looks and settings"
+sleep 1
+adb shell input swipe $((w / 2)) $((h * 85 / 100)) $((w / 2)) $((h * 25 / 100)) 400
+sleep 1
+tap_on "Rain"
+sleep 2
+adb exec-out screencap -p > "$out/settings.png"
+adb shell input keyevent KEYCODE_BACK
+echo "Played rain"
+
 tap_on "Pocket mode"
 tap_on "Start"
 # Android explains full screen the first time any app uses it.
@@ -114,7 +125,7 @@ alive "in pocket mode"
 adb exec-out screencap -p > "$out/pocket.png"
 echo "Played pocket mode"
 
-if adb logcat -d | grep -E "E flutter|FATAL EXCEPTION|Audio unavailable"; then
+if adb logcat -d | grep -E "E flutter|FATAL EXCEPTION|Audio unavailable|[Ss]ound failed"; then
   echo "Errors were logged while playing."
   exit 1
 fi

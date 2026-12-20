@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/feel.dart';
 import '../core/scope.dart';
 import '../core/settings.dart';
+import 'backdrop.dart';
 
 /// Explains pocket mode before starting it, since there is nothing to read
 /// once the screen goes dark.
@@ -26,8 +27,7 @@ class PocketIntro extends StatelessWidget {
     );
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(gradient: look.backdrop),
+      body: Backdrop(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
@@ -169,6 +169,8 @@ class PocketScreen extends StatefulWidget {
 class _PocketScreenState extends State<PocketScreen> {
   static const _display = MethodChannel('zipplepop/display');
 
+  Feel? _feel;
+
   final _fingers = <int, _Finger>{};
   Timer? _heartbeat;
   Timer? _echo;
@@ -188,7 +190,16 @@ class _PocketScreenState extends State<PocketScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_feel != null) return;
+    final scope = Scope.of(context);
+    _feel = scope.feel..hush(!scope.settings.pocketSound);
+  }
+
+  @override
   void dispose() {
+    _feel?.hush(false);
     _heartbeat?.cancel();
     _echo?.cancel();
     _leaving?.cancel();

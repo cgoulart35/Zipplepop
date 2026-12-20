@@ -228,9 +228,11 @@ class _SandState extends ToyState<Sand> {
 
   @override
   void draw(Canvas canvas) {
-    final glow = look.finish == Finish.glow;
+    final glow = look.dark;
     final sand = glow
         ? Color.lerp(look.background[1], look.color(2), .14)!
+        : look.finish == Finish.plain
+        ? const Color(0xFFE4E4E4)
         : Color.lerp(look.color(2), const Color(0xFFFFF3DC), .68)!;
     canvas.drawRect(Offset.zero & size, Paint()..color = sand);
     canvas.save();
@@ -294,7 +296,7 @@ class _SandState extends ToyState<Sand> {
         'Smooth',
         _button.center,
         19,
-        color: glow ? look.ink : const Color(0xFF2A2440),
+        color: look.on(look.color(1)),
       );
     }
   }

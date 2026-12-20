@@ -80,6 +80,19 @@ def string(freq, seconds, softness, seed):
     return lambda t: samples[int(t * RATE)]
 
 
+def bowl(partials, swell):
+    """A sung note that swells in and shimmers as it fades."""
+    return lambda t: sum(
+        (sine(f, t) + 0.6 * sine(f * 1.004, t)) / (i + 1) ** 1.3 * decay(t, 1.2 + i)
+        for i, f in enumerate(partials)) * min(1, t / swell)
+
+
+def echo(voice, gap=0.085, fade=0.42, repeats=3):
+    """Repeats a tone, quieter each time, as if in a huge empty room."""
+    return lambda t: sum(
+        voice(t - i * gap) * fade ** i for i in range(repeats + 1) if t >= i * gap)
+
+
 def candy():
     """Bright and bubbly."""
     glide, hiss = sweep(260, 1050, 38), noise(1, 0.7)
@@ -125,6 +138,7 @@ def candy():
                        sweep(f, f * 1.6, 30)(u)) * decay(u, 38))(t)),
         "grain": (0.045, lambda t: sugar(t) * decay(t, 90) * min(1, t / 0.002)
                   + 0.2 * sine(1100, t) * decay(t, 130)),
+        "bowl": (2.4, bowl((392, 788, 1180), 0.35)),
     }
 
 
@@ -158,6 +172,7 @@ def neon():
         "splash": (0.36, lambda t: math.sin(dive(t) + 1.5 * sine(34, t))
                    * decay(t, 11)),
         "grain": (0.045, fm(520, 1.5, 2.5, 100, 120)),
+        "bowl": (2.4, lambda t: fm(294, 2.0, 1.6, 1.2, 0.8)(t) * min(1, t / 0.25)),
     }
 
 
@@ -193,6 +208,7 @@ def pastel():
         "splash": (0.4, lambda t: math.sin(ripple(t)) * decay(t, 11)
                    * min(1, t / 0.012)),
         "grain": (0.06, lambda t: silk(t) * decay(t, 60) * min(1, t / 0.009)),
+        "bowl": (2.4, bowl((262, 525), 0.5)),
     }
 
 
@@ -231,6 +247,166 @@ def retro():
                    + spill(t) * decay(t, 18)),
         "grain": (0.04, lambda t: grit(t) * decay(t, 100)
                   + 0.4 * square(TAU * 300 * t) * decay(t, 120)),
+        "bowl": (2.4, lambda t: math.tanh(1.6 * bowl((330, 662), 0.2)(t))),
+    }
+
+
+def wood():
+    """Knocks on carved blocks, and a marimba."""
+    def block(freq, fade):
+        return lambda t: (sine(freq, t) * decay(t, fade)
+                          + 0.45 * sine(freq * 3.93, t) * decay(t, fade * 2.4)
+                          + 0.18 * sine(freq * 9.2, t) * decay(t, fade * 5))
+
+    tap, knock, saw = noise(41, 0.35), noise(42, 0.2), noise(43, 0.22)
+    dust, splinter, rub = noise(44, 0.16), noise(45, 0.3), noise(46, 0.14)
+    hollow, bend = sweep(290, 520, 40), sweep(150, 88, 25)
+    return {
+        "pop": (0.13, lambda t: math.sin(hollow(t)) * decay(t, 38)
+                + 0.4 * sine(1480, t) * decay(t, 120)),
+        "click": (0.06, lambda t: block(980, 95)(t) + 0.3 * tap(t) * decay(t, 400)),
+        "clack": (0.11, lambda t: block(410, 52)(t) + 0.5 * knock(t) * decay(t, 260)),
+        "tick": (0.03, block(1650, 210)),
+        "zip": (0.05, lambda t: saw(t) * decay(t, 110) + 0.5 * block(620, 120)(t)),
+        "boing": (0.5, lambda t: math.sin(
+            TAU * 165 * t + 3 * decay(t, 6) * sine(21, t)) * decay(t, 7.5)
+            + 0.3 * sine(660, t) * decay(t, 30)),
+        "thud": (0.24, lambda t: math.sin(bend(t)) * decay(t, 20)
+                 + 0.35 * sine(340, t) * decay(t, 45)
+                 + 0.5 * dust(t) * decay(t, 80)),
+        "chime": (1.2, melody((523.3, 659.3, 784.0, 1046.5), 0.085,
+                              lambda f, t: block(f, 8)(t))),
+        "clink": (0.22, block(1250, 30)),
+        "pluck": (1.0, lambda t: block(440, 7)(t)),
+        "rip": (0.07, lambda t: splinter(t) * decay(t, 50)
+                + 0.4 * block(300, 70)(t)),
+        "splash": (0.32, lambda t: math.sin(hollow(t) * 0.8) * decay(t, 18)
+                   + melody((520, 700), 0.08, lambda f, u: 0.4 * block(f, 40)(u))(t)),
+        "grain": (0.05, lambda t: rub(t) * decay(t, 75) * min(1, t / 0.004)),
+        "bowl": (2.4, bowl((220, 872), 0.25)),
+    }
+
+
+def space():
+    """Low, floating tones that echo away."""
+    def pad(freq, fade, wobble=5):
+        return lambda t: (math.sin(TAU * freq * t + 0.5 * sine(wobble, t))
+                          + 0.3 * sine(freq * 2.01, t)) * decay(t, fade)
+
+    rise, dive, sink = sweep(170, 620, 18), sweep(720, 130, 11), sweep(190, 58, 14)
+    static, dustcloud = noise(51, 0.12), noise(52, 0.1)
+    return {
+        "pop": (0.42, echo(lambda t: math.sin(rise(t)) * decay(t, 30))),
+        "click": (0.2, echo(pad(720, 85), 0.06)),
+        "clack": (0.34, echo(pad(290, 48), 0.08)),
+        "tick": (0.035, pad(1500, 180)),
+        "zip": (0.05, pad(540, 95, 60)),
+        "boing": (0.7, echo(lambda t: math.sin(
+            TAU * 120 * t + 4 * decay(t, 4) * sine(6, t)) * decay(t, 8), 0.14)),
+        "thud": (0.45, echo(lambda t: math.sin(sink(t)) * decay(t, 16), 0.12, 0.3)),
+        "chime": (1.8, echo(melody((392.0, 587.3, 784.0, 1174.7), 0.12,
+                                   lambda f, t: pad(f, 5)(t)), 0.21, 0.4)),
+        "clink": (0.5, echo(pad(1180, 26), 0.1)),
+        "pluck": (1.2, echo(pad(440, 7), 0.16, 0.35)),
+        "rip": (0.09, lambda t: static(t) * decay(t, 38)
+                + 0.5 * math.sin(dive(t)) * decay(t, 40)),
+        "splash": (0.6, echo(lambda t: math.sin(dive(t)) * decay(t, 13), 0.12)),
+        "grain": (0.06, lambda t: dustcloud(t) * decay(t, 60) * min(1, t / 0.006)),
+        "bowl": (2.6, bowl((196, 294, 588), 0.5)),
+    }
+
+
+def ocean():
+    """Bubbles, drips and soft washes."""
+    def bubble(low, high, speed, fade):
+        glide = sweep(low, high, speed)
+        return lambda t: math.sin(glide(t)) * decay(t, fade) * min(1, t / 0.0015)
+
+    foam, wash, spray = noise(61, 0.14), noise(62, 0.1), noise(63, 0.12)
+    sand, deep = noise(64, 0.15), sweep(160, 70, 16)
+    return {
+        "pop": (0.14, bubble(380, 1250, 30, 34)),
+        "click": (0.06, bubble(900, 1700, 60, 90)),
+        "clack": (0.12, lambda t: bubble(300, 520, 40, 48)(t)
+                  + 0.4 * foam(t) * decay(t, 120)),
+        "tick": (0.03, bubble(1500, 2600, 90, 190)),
+        "zip": (0.05, bubble(520, 1000, 60, 90)),
+        "boing": (0.5, lambda t: math.sin(
+            TAU * 190 * t + 6 * decay(t, 4) * sine(9, t)) * decay(t, 8)),
+        "thud": (0.26, lambda t: math.sin(deep(t)) * decay(t, 17)
+                 + 0.5 * wash(t) * decay(t, 35)),
+        "chime": (1.1, melody((587.3, 740.0, 880.0, 1174.7), 0.09,
+                              lambda f, t: math.sin(sweep(f * 0.9, f, 60)(t))
+                              * decay(t, 6.5))),
+        "clink": (0.22, bubble(1300, 1900, 70, 30)),
+        "pluck": (0.9, lambda t: math.sin(sweep(400, 440, 50)(t)) * decay(t, 7)
+                  + 0.25 * sine(1320, t) * decay(t, 20)),
+        "rip": (0.08, lambda t: spray(t) * decay(t, 42) * min(1, t / 0.004)),
+        "splash": (0.42, lambda t: 0.9 * foam(t) * decay(t, 12) * min(1, t / 0.008)
+                   + bubble(260, 900, 14, 16)(t)
+                   + melody((480, 820), 0.1, lambda f, u: 0.5 * bubble(
+                       f, f * 1.9, 30, 32)(u))(t)),
+        "grain": (0.06, lambda t: sand(t) * decay(t, 65) * min(1, t / 0.005)),
+        "bowl": (2.4, bowl((330, 496), 0.4)),
+    }
+
+
+def paper():
+    """Rustles, taps and pencil strokes."""
+    def tap(freq, fade, seed, smooth):
+        hit = noise(seed, smooth)
+        return lambda t: (hit(t) * decay(t, fade)
+                          + 0.35 * sine(freq, t) * decay(t, fade * 0.9))
+
+    crease, scribble, crumple = noise(71, 0.16), noise(72, 0.13), noise(73, 0.12)
+    shuffle, flap = noise(74, 0.12), sweep(230, 110, 30)
+    return {
+        "pop": (0.1, lambda t: tap(520, 60, 75, 0.25)(t)
+                + 0.6 * math.sin(sweep(420, 760, 50)(t)) * decay(t, 55)),
+        "click": (0.04, tap(1500, 190, 76, 0.2)),
+        "clack": (0.08, tap(430, 85, 77, 0.13)),
+        "tick": (0.02, tap(2100, 380, 78, 0.25)),
+        "zip": (0.045, lambda t: scribble(t) * decay(t, 85) * min(1, t / 0.004)),
+        "boing": (0.4, lambda t: math.sin(TAU * 210 * t + 2 * sine(26, t))
+                  * decay(t, 9) + 0.4 * shuffle(t) * decay(t, 30)),
+        "thud": (0.18, lambda t: math.sin(flap(t)) * decay(t, 26)
+                 + 0.9 * crumple(t) * decay(t, 45)),
+        "chime": (0.9, melody((659.3, 784.0, 987.8, 1318.5), 0.075,
+                              lambda f, t: sine(f, t) * decay(t, 10)
+                              + 0.2 * sine(f * 2, t) * decay(t, 25))),
+        "clink": (0.14, lambda t: sine(1760, t) * decay(t, 42)
+                  + 0.5 * tap(2400, 160, 79, 0.4)(t)),
+        "pluck": (0.8, string(440, 0.9, 12, 80)),
+        "rip": (0.08, lambda t: crease(t) * decay(t, 34)
+                * (0.6 + 0.4 * sine(95, t))),
+        "splash": (0.3, lambda t: shuffle(t) * decay(t, 14)
+                   * (0.6 + 0.4 * sine(31, t)) * min(1, t / 0.006)),
+        "grain": (0.05, lambda t: crumple(t) * decay(t, 70)
+                  * min(1, t / 0.005)),
+        "bowl": (2.2, bowl((349, 700), 0.3)),
+    }
+
+
+def mono():
+    """Tiny, dry and exact."""
+    def dot(freq, fade):
+        return lambda t: sine(freq, t) * decay(t, fade)
+
+    return {
+        "pop": (0.06, dot(620, 80)),
+        "click": (0.025, dot(1250, 230)),
+        "clack": (0.05, dot(520, 110)),
+        "tick": (0.015, dot(1900, 420)),
+        "zip": (0.025, dot(900, 220)),
+        "boing": (0.25, lambda t: math.sin(sweep(260, 180, 14)(t)) * decay(t, 16)),
+        "thud": (0.12, dot(150, 38)),
+        "chime": (0.5, melody((784.0, 1174.7), 0.11, lambda f, t: dot(f, 12)(t))),
+        "clink": (0.08, dot(1568, 70)),
+        "pluck": (0.4, dot(440, 14)),
+        "rip": (0.035, lambda t: dot(380, 130)(t) + 0.4 * dot(1140, 190)(t)),
+        "splash": (0.14, lambda t: math.sin(sweep(420, 260, 30)(t)) * decay(t, 32)),
+        "grain": (0.02, dot(700, 260)),
+        "bowl": (2.0, bowl((262,), 0.3)),
     }
 
 
@@ -241,9 +417,11 @@ LOUDNESS = {
     "pop": -14, "click": -20, "clack": -16, "tick": -27, "zip": -26,
     "boing": -12, "thud": -10.5, "chime": -16, "clink": -19, "pluck": -15,
     "rip": -21, "splash": -15, "grain": -28,
+    "bowl": -19,
 }
-# Pastel promises calm, so it is always the quietest.
-OFFSET = {"pastel": -5}
+# Pastel promises calm, so it is always the quietest. Mono is for when
+# everything else is too much.
+OFFSET = {"pastel": -5, "mono": -3}
 
 
 def loudest(samples):
@@ -268,13 +446,118 @@ def save(path, seconds, loudness, sample):
         f.writeframes(data)
 
 
+HUM_RATE = 22050
+HUM_SECONDS = 16
+
+
+def bed(seed, low, high):
+    """Steady noise between two smoothing amounts, joined into a loop.
+
+    The end fades into the start, so there is no click or gap.
+    """
+    rng = random.Random(seed)
+    total, fade = HUM_RATE * HUM_SECONDS, HUM_RATE * 2
+    fast = slow = 0.0
+    out = []
+    for _ in range(total + fade):
+        fast += (rng.uniform(-1, 1) - fast) * high
+        slow += (fast - slow) * low
+        out.append(fast - slow)
+    for i in range(fade):
+        mix = i / fade * math.pi / 2
+        out[i] = out[i] * math.sin(mix) + out[total + i] * math.cos(mix)
+    out = out[:total]
+    level = math.sqrt(sum(s * s for s in out) / total)
+    return [s / level for s in out]
+
+
+def scatter(out, seed, count, voice):
+    """Adds [count] short sounds at random moments, wrapping past the end."""
+    rng = random.Random(seed)
+    for _ in range(count):
+        at, (seconds, sample) = rng.randrange(len(out)), voice(rng)
+        for i in range(int(seconds * HUM_RATE)):
+            out[(at + i) % len(out)] += sample(i / HUM_RATE)
+
+
+def swell(i, period, sharpness=1.0):
+    """Rises and falls from 0 to 1. [period] must divide the loop length."""
+    phase = i / HUM_RATE / period % 1
+    return (0.5 - 0.5 * math.cos(TAU * phase)) ** sharpness
+
+
+def rain():
+    out = [0.8 * s for s in bed(101, 0.08, 0.55)]
+
+    def drop(rng):
+        freq, size = rng.uniform(900, 3200), rng.uniform(0.3, 1.6)
+        return 0.03, lambda t: size * sine(freq, t) * decay(t, 170)
+
+    scatter(out, 102, 900, drop)
+    return out
+
+
+def waves():
+    deep, foam = bed(111, 0.01, 0.07), bed(112, 0.05, 0.4)
+    return [d * (0.35 + 0.9 * swell(i, 8)) + f * 0.75 * swell(i + HUM_RATE, 8, 3)
+            for i, (d, f) in enumerate(zip(deep, foam))]
+
+
+def brown():
+    return bed(121, 0.004, 0.035)
+
+
+def fire():
+    low, hiss = bed(131, 0.006, 0.05), bed(132, 0.2, 0.6)
+    out = [0.7 * a + 0.12 * b for a, b in zip(low, hiss)]
+
+    def crackle(rng):
+        size, fade = rng.uniform(0.8, 4) * rng.random(), rng.uniform(250, 900)
+        grit = random.Random(rng.random())
+        return 0.02, lambda t: size * grit.uniform(-1, 1) * decay(t, fade)
+
+    scatter(out, 133, 260, crackle)
+    return out
+
+
+def purr():
+    # Throaty pulses 26 times a second, louder breathing in than out.
+    body, breath = bed(141, 0.02, 0.16), bed(142, 0.1, 0.3)
+    out = []
+    for i, (b, air) in enumerate(zip(body, breath)):
+        phase = i / HUM_RATE / 3.2 % 1
+        into = phase < 0.45
+        part = phase / 0.45 if into else (phase - 0.45) / 0.55
+        shape = math.sin(math.pi * part) ** 0.5 * (1.0 if into else 0.7)
+        beat = i / HUM_RATE * (26.25 if into else 23.75) % 1
+        pulse = min(1, beat / 0.15) * math.exp(-6 * beat)
+        out.append(shape * (b * pulse * 2.2 + 0.05 * air))
+    return out
+
+
+def save_hum(name, samples):
+    level = math.sqrt(sum(s * s for s in samples) / len(samples))
+    gain = 10 ** (-20 / 20) / level
+    # Round off the odd loud crackle instead of letting it jump out.
+    data = b"".join(struct.pack("<h", int(math.tanh(s * gain * 1.4) / 1.4 * 32767))
+                    for s in samples)
+    with wave.open(str(OUT / "hum" / f"{name}.wav"), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(HUM_RATE)
+        f.writeframes(data)
+
+
 def main():
-    for pack in (candy, neon, pastel, retro):
+    for pack in (candy, neon, pastel, retro, wood, space, ocean, paper, mono):
         folder = OUT / pack.__name__
         folder.mkdir(parents=True, exist_ok=True)
         for name, (seconds, sample) in pack().items():
             loudness = LOUDNESS[name] + OFFSET.get(pack.__name__, 0)
             save(folder / f"{name}.wav", seconds, loudness, sample)
+    (OUT / "hum").mkdir(exist_ok=True)
+    for hum in (rain, waves, brown, fire, purr):
+        save_hum(hum.__name__, hum())
 
 
 if __name__ == "__main__":
