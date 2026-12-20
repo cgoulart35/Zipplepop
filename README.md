@@ -74,6 +74,7 @@ flutter test tool/icon_test.dart       # regenerate the app icons
 ## Release
 
 ```sh
+# First say what changed in CHANGELOG.md, which becomes the release page.
 git tag -m "Zipplepop v0.2.0" v0.2.0 && git push origin v0.2.0
 ```
 
@@ -83,4 +84,4 @@ GitHub then tests the app, builds it, signs it and publishes a [release](https:/
 
 Open this folder in Claude Code and use `/add-toy`, `/fix-bug`, `/qa`, `/security-check` or `/release`.
 
-[Privacy](PRIVACY.md) · [Security](SECURITY.md) · The Fredoka font is used under the [Open Font License](assets/fonts/OFL.txt).
+[What's new](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · The Fredoka font is used under the [Open Font License](assets/fonts/OFL.txt).

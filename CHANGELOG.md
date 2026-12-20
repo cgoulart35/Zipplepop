@@ -1,0 +1,53 @@
+# What's new
+
+Every release needs a section here. Its text is shown on the release page.
+
+## v0.8.0
+
+- **Eight new background sounds:** distant thunder, stream, underwater, wind in the trees, night crickets, fan, train and heartbeat. None of them gets loud suddenly.
+- Release pages now say what changed.
+
+## v0.7.0
+
+- **Ten new toys:** Spinning top, Kinetic sand, Seat belt, Roulette, Spirit level, Rainy window, Maraca, Snap bracelet, Bubble wand and Music box. That makes fifty.
+- **Five new looks,** each with its own sounds: Plush, Garden, Ice, Steampunk and Candlelight.
+- **Better sounds:** sand, rainstick, scratching, sequins, fabric, velcro and tape each have their own sound in every look. They used to share two, which were harsh and loud in some looks.
+- **Calm motion does much more:** bounces and wobbles settle sooner, and screens fade instead of moving.
+- Looks are now grouped by mood.
+
+## v0.6.0
+
+- **Background sounds:** rain, waves, brown noise, a campfire or a purring cat, with their own volume.
+- **Five new looks,** each with its own sounds: Wood, Space, Ocean, Paper and Mono.
+- **Ten new toys:** Slime, Tape, Pen, Ratchet, Yo-yo, Singing bowl, Rainstick, Marble run, Scratch and Padlock.
+
+## v0.5.0
+
+- **Pocket mode:** turns the whole dark screen into one fidget you can use without looking.
+- Put your favorites in any order by holding and dragging them.
+- Every sound was retuned to suit its look. Pastel is now the quietest, as it should be.
+- Settings has a **Check for updates** button.
+
+## v0.4.0
+
+- **Ten new toys:** Dominoes, Pegs, Velcro, Magnet, Coil, Strings, Abacus, Mirrors, Drums and Lava.
+- Each toy shows a short hint until you touch it.
+- **Sand:** stones plow through the sand and push each other, and you can smooth it all out.
+- **Liquid:** the balls float, splash and can be thrown.
+- Fixed toys that could freeze when first opened.
+
+## v0.3.0
+
+- **Ten new toys:** Textures, Gears, Keys, Liquid, Pull cord, Sequins, Safe, Sand, Chimes and Orb.
+- Star your favorite toys to keep them on top, and hide the ones you don't use.
+- Vibration is stronger, with more levels to choose from.
+
+## v0.2.0
+
+- Choose any look's sounds, whichever look you're using.
+- Choose how strong the vibration is.
+- Fixed tilt going the wrong way when the phone is sideways.
+
+## v0.1.0
+
+- The first release, with ten toys (Bubbles, Zipper, Switches, Spinner, Blob, Wheels, Marbles, Compass, Glitter and Cradle) and four looks (Candy, Glow, Pastel and Retro).
