@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/settings.dart';
 import 'abacus.dart';
+import 'accordion.dart';
 import 'balloon.dart';
 import 'beams.dart';
+import 'beatgrid.dart';
 import 'belt.dart';
 import 'blob.dart';
 import 'bonsai.dart';
@@ -12,6 +14,7 @@ import 'bowling.dart';
 import 'bubbles.dart';
 import 'bubblewand.dart';
 import 'camera.dart';
+import 'cards.dart';
 import 'chimes.dart';
 import 'chopper.dart';
 import 'coil.dart';
@@ -36,10 +39,13 @@ import 'koi.dart';
 import 'lava.dart';
 import 'level.dart';
 import 'liquid.dart';
+import 'loom.dart';
+import 'loops.dart';
 import 'magnet.dart';
 import 'maraca.dart';
 import 'marblerun.dart';
 import 'marbles.dart';
+import 'marbling.dart';
 import 'maze.dart';
 import 'mirrors.dart';
 import 'musicbox.dart';
@@ -51,8 +57,11 @@ import 'pen.dart';
 import 'phone.dart';
 import 'pinball.dart';
 import 'pingpong.dart';
+import 'pipes.dart';
 import 'plugboard.dart';
 import 'popcorn.dart';
+import 'pottery.dart';
+import 'railway.dart';
 import 'rainstick.dart';
 import 'ratchet.dart';
 import 'record.dart';
@@ -66,6 +75,7 @@ import 'slidetiles.dart';
 import 'slime.dart';
 import 'snapband.dart';
 import 'spinner.dart';
+import 'stones.dart';
 import 'strings.dart';
 import 'suitcase.dart';
 import 'switchboard.dart';
@@ -325,7 +335,42 @@ enum Toy {
     FlipBoard.new,
   ),
   umbrella('Umbrella', 'Pop it open', Icons.beach_access_rounded, Umbrella.new),
-  beams('Light beams', 'Bounce the light', Icons.flare_rounded, LightBeams.new);
+  beams('Light beams', 'Bounce the light', Icons.flare_rounded, LightBeams.new),
+  pottery('Pottery wheel', 'Shape the clay', Icons.coffee_rounded, Pottery.new),
+  loom('Loom', 'Weave a cloth', Icons.checkroom_rounded, Loom.new),
+  marbling(
+    'Ink marbling',
+    'Swirl and print',
+    Icons.palette_rounded,
+    Marbling.new,
+  ),
+  loops(
+    'Loop drawer',
+    'Roll round loops',
+    Icons.blur_circular_rounded,
+    LoopDrawer.new,
+  ),
+  beatGrid('Beat grid', 'Build a beat', Icons.apps_rounded, BeatGrid.new),
+  accordion(
+    'Accordion',
+    'Squeeze a tune',
+    Icons.calendar_view_week_rounded,
+    Accordion.new,
+  ),
+  railway('Toy railway', 'Draw the track', Icons.train_rounded, Railway.new),
+  pipes('Pipes', 'Let it flow', Icons.plumbing_rounded, Pipes.new),
+  stoneStack(
+    'Stone stack',
+    'Balance pebbles',
+    Icons.terrain_rounded,
+    StoneStack.new,
+  ),
+  cards(
+    'Card shuffler',
+    'Riffle and deal',
+    Icons.style_rounded,
+    CardShuffler.new,
+  );
 
   const Toy(this.title, this.hint, this.icon, this.build);
 

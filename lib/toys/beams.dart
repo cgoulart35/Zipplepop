@@ -67,7 +67,6 @@ class _LightBeamsState extends ToyState<LightBeams> {
         _mirrors.add((Offset.zero, pi / 4 + i * .9));
         _notch.add(0);
       }
-      _place();
     }
     for (var i = 0; i < 4; i++) {
       _mirrors[i] = (
@@ -75,10 +74,12 @@ class _LightBeamsState extends ToyState<LightBeams> {
         _mirrors[i].$2,
       );
     }
-    _trace();
+    // Nothing lights up until the player turns something.
+    _trace(light: false);
+    if (_gems.isEmpty) _place();
   }
 
-  /// New gems, kept clear of the mirrors and each other.
+  /// New gems, kept clear of the mirrors, each other, and the beam as it is.
   void _place() {
     final gems = <_Gem>[];
     final count = 5 + _round % 2;
@@ -88,6 +89,9 @@ class _LightBeamsState extends ToyState<LightBeams> {
         .08 + random.nextDouble() * .84,
       );
       if (gems.any((gem) => (gem.at - at).distance < .17)) continue;
+      final spot = Offset(at.dx * size.width, at.dy * size.height);
+      if (_mirrors.any((m) => (m.$1 - spot).distance < _long * .7)) continue;
+      if (_nearBeam(spot) < _gem * 3) continue;
       gems.add(_Gem(at, look.color(gems.length + _round)));
     }
     _gems = gems;
@@ -98,7 +102,27 @@ class _LightBeamsState extends ToyState<LightBeams> {
       Offset(gem.at.dx * size.width, gem.at.dy * size.height);
 
   /// Follows the light from the lamp round the mirrors, lighting gems.
-  void _trace() {
+  /// How close the beam comes to [spot].
+  double _nearBeam(Offset spot) {
+    var near = double.infinity;
+    for (var i = 0; i + 1 < _beam.length; i++) {
+      near = min(near, _toSegment(spot, _beam[i], _beam[i + 1]));
+    }
+    return near;
+  }
+
+  double _toSegment(Offset p, Offset a, Offset b) {
+    final line = b - a;
+    final long = line.distanceSquared;
+    if (long < 1) return (p - a).distance;
+    final t = (((p - a).dx * line.dx + (p - a).dy * line.dy) / long).clamp(
+      0.0,
+      1.0,
+    );
+    return (a + line * t - p).distance;
+  }
+
+  void _trace({bool light = true}) {
     var at = _source + const Offset(12, 0);
     var way = (_mirrors.first.$1 - at).direction;
     // The lamp always aims at the first mirror.
@@ -120,12 +144,12 @@ class _LightBeamsState extends ToyState<LightBeams> {
       }
       final wall = _toWall(at, dir);
       if (hit == null || wall < nearest) {
-        _light(at, at + dir * wall);
+        if (light) _light(at, at + dir * wall);
         points.add(at + dir * wall);
         break;
       }
       final end = at + dir * nearest;
-      _light(at, end);
+      if (light) _light(at, end);
       points.add(end);
       final normal = Offset.fromDirection(_mirrors[hit].$2 + pi / 2);
       final dot = dir.dx * normal.dx + dir.dy * normal.dy;
@@ -227,7 +251,6 @@ class _LightBeamsState extends ToyState<LightBeams> {
         _cheer = 0;
         _round++;
         _place();
-        _trace();
         feel.play(Sfx.pop, buzz: Buzz.light);
       }
       moving = true;

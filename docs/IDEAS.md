@@ -5,7 +5,7 @@
 **Toys, 40**
 - Jobs (built): Apple peeler, Veggie chopper, Toaster, Popcorn, Cake icing, Hammer and nails, Hole punch, Wax seal, Suitcase, Bonsai
 - Gadgets (built): Rotary phone, Cash register, Vending machine, Instant camera, Gear stick, Plug board, Record player, Flip board, Umbrella, Light beams
-- Making: Pottery wheel, Loom, Ink marbling, Loop drawer, Beat grid, Accordion, Toy railway, Pipes, Stone stack, Card shuffler
+- Making (built): Pottery wheel, Loom, Ink marbling, Loop drawer, Beat grid, Accordion, Toy railway, Pipes, Stone stack, Card shuffler
 - Play and nature: Claw machine, Digger, Water rings, Skipping stones, Paper plane, Wind-up robot, Nesting dolls, Dandelion, Flytrap, Hedgehog
 - Spares: Balance scale, Origami, Constellations, Egg crack
 

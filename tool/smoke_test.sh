@@ -20,7 +20,9 @@ toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle
   "Apple peeler" "Veggie chopper" Toaster Popcorn "Cake icing" "Hammer and nails"
   "Hole punch" "Wax seal" Suitcase Bonsai "Rotary phone" "Cash register"
   "Vending machine" "Instant camera" "Gear stick" "Plug board" "Record player"
-  "Flip board" Umbrella "Light beams")
+  "Flip board" Umbrella "Light beams" "Pottery wheel" Loom "Ink marbling"
+  "Loop drawer" "Beat grid" Accordion "Toy railway" Pipes "Stone stack"
+  "Card shuffler")
 out=build/smoke
 mkdir -p "$out"
 

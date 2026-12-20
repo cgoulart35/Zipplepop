@@ -28,7 +28,11 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       await pumpApp(tester, size);
       await frames(tester, 5);
-      await tester.scrollUntilVisible(find.text(Toy.values.last.title), 200);
+      await tester.scrollUntilVisible(
+        find.text(Toy.values.last.title),
+        200,
+        maxScrolls: Toy.values.length * 4,
+      );
       expect(tester.takeException(), isNull);
     });
   }
