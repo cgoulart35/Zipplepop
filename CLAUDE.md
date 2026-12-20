@@ -17,7 +17,12 @@ These are things the owner has asked for more than once, or asked to have checke
 - **The toy answers with motion, sound and vibration,** works in every look, screen shape and orientation, respects Calm motion, and says how to play in one plain sentence. If it makes a mess, it can be reset.
 - **Objects react to each other** as they look like they should (balls to water, stones to sand).
 - **Fixing one thing means checking the same thing everywhere,** in every toy and look.
-- **Keep variety across toys,** and don't copy other products.
+- **Check every idea for repeats before suggesting it,** without being asked. Run `tool/inventory.sh` and compare what things *do*, not their names:
+  - A toy repeats another if the finger does the same thing for the same payoff, whatever it's dressed as. "Stretch the cat" was Blob, and "mow the lawn" was Scratch.
+  - A look repeats another if its sounds or its material do. Pixel was Retro, and bamboo is already in Jungle.
+  - A background sound repeats another if it's the same kind of place. Whale songs were already in Underwater.
+  - Compare the new ideas with each other too, and with the dropped ones in `docs/IDEAS.md`. Show the owner what was dropped and why, and replace it.
+- **Keep variety across toys,** and don't copy other products. Prefer toys that do something useful or mechanical.
 - **Text stays readable** on every look's colors. Look at pictures, not just test results.
 - **Tell players what changed** in `CHANGELOG.md`, which becomes the release page. Update the README's counts, lists and pictures.
 - **A feature release adds about the same as the ones before:** ten toys, five looks with their sounds, and five to eight background sounds, until the owner says otherwise.

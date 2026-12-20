@@ -3,7 +3,7 @@ name: add-toy
 description: Design and build a new fidget toy for Zipplepop, or add a feature to an existing one. Use when asked for a new toy, idea, look, sound or interaction.
 ---
 
-1. If no toy was named, suggest three from `docs/IDEAS.md` that differ from what exists, and ask which.
+1. If no toy was named, suggest three from `docs/IDEAS.md`, and ask which. Before suggesting or building anything, do the repeats check in `CLAUDE.md` with `tool/inventory.sh`, and add what you drop to `docs/IDEAS.md` with the reason.
 2. Read `lib/toys/toy_state.dart` and the closest existing toy: `wheels.dart` for momentum, `marbles.dart` for tilt and collisions, `blob.dart` for soft bodies, `switchboard.dart` for several controls at once.
 3. Write down what each touch does, sounds like and feels like before coding. Save `Buzz.heavy` for big moments such as hitting an end.
 4. Create `lib/toys/<name>.dart` extending `ToyState`:
