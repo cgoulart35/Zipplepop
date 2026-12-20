@@ -45,39 +45,42 @@ class _SettingsSheetState extends State<_SettingsSheet> {
       },
     );
 
+    String packTitle(Look? pack) =>
+        pack == null ? 'Match look' : '${pack.title} sounds';
+    String humTitle(Hum? hum) => hum?.title ?? 'None';
+
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Text('Looks', style: Theme.of(context).textTheme.titleLarge),
-          ),
-          RadioGroup<Look>(
-            groupValue: settings.look,
-            onChanged: (look) {
-              if (look == null) return;
-              settings.look = look;
-              scope.feel.play(Sfx.pop, buzz: Buzz.medium);
-            },
-            child: Column(
-              children: [
-                for (final look in Look.values)
-                  RadioListTile<Look>(
-                    visualDensity: VisualDensity.compact,
-                    value: look,
-                    title: Text(look.title),
-                    subtitle: Text(look.blurb),
-                    secondary: CustomPaint(
-                      size: const Size(96, 34),
-                      painter: _SwatchPainter(look),
+          _Section(
+            title: 'Look',
+            choice: settings.look.title,
+            child: RadioGroup<Look>(
+              groupValue: settings.look,
+              onChanged: (look) {
+                if (look == null) return;
+                settings.look = look;
+                scope.feel.play(Sfx.pop, buzz: Buzz.medium);
+              },
+              child: Column(
+                children: [
+                  for (final look in Look.values)
+                    RadioListTile<Look>(
+                      visualDensity: VisualDensity.compact,
+                      value: look,
+                      title: Text(look.title),
+                      subtitle: Text(look.blurb),
+                      secondary: CustomPaint(
+                        size: const Size(96, 34),
+                        painter: _SwatchPainter(look),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-          const Divider(height: 24),
           toggle(
             'Sound',
             'Pops, clicks and chimes',
@@ -85,91 +88,78 @@ class _SettingsSheetState extends State<_SettingsSheet> {
             (on) => settings.sound = on,
           ),
           if (settings.sound)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final pack in [null, ...Look.values])
-                    ChoiceChip(
-                      label: Text(
-                        pack == null ? 'Match look' : '${pack.title} sounds',
-                      ),
-                      selected: settings.soundPack == pack,
-                      onSelected: (_) {
-                        settings.soundPack = pack;
-                        scope.feel.play(Sfx.chime, buzz: Buzz.medium);
-                      },
-                    ),
-                ],
+            _Section(
+              title: 'Sound style',
+              choice: packTitle(settings.soundPack),
+              child: _Choices(
+                values: [null, ...Look.values],
+                selected: settings.soundPack,
+                label: packTitle,
+                onSelected: (pack) {
+                  settings.soundPack = pack;
+                  scope.feel.play(Sfx.chime, buzz: Buzz.medium);
+                },
               ),
             ),
-          const ListTile(
-            title: Text('Background sound'),
-            subtitle: Text('Keeps playing while you fidget'),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
+          _Section(
+            title: 'Background sound',
+            choice: humTitle(settings.hum),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final hum in [null, ...Hum.values])
-                  ChoiceChip(
-                    label: Text(hum?.title ?? 'None'),
-                    selected: settings.hum == hum,
-                    onSelected: (_) {
-                      settings.hum = hum;
-                      scope.feel.play(Sfx.click, buzz: Buzz.medium);
-                    },
+                _Choices(
+                  values: [null, ...Hum.values],
+                  selected: settings.hum,
+                  label: humTitle,
+                  onSelected: (hum) {
+                    settings.hum = hum;
+                    scope.feel.play(Sfx.click, buzz: Buzz.medium);
+                  },
+                ),
+                if (settings.hum != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.volume_down_rounded),
+                        Expanded(
+                          child: Slider(
+                            value: settings.humVolume,
+                            min: .1,
+                            label: 'Background volume',
+                            semanticFormatterCallback: (value) =>
+                                'Background volume ${(value * 100).round()}%',
+                            onChanged: (value) => settings.humVolume = value,
+                          ),
+                        ),
+                        const Icon(Icons.volume_up_rounded),
+                      ],
+                    ),
                   ),
               ],
             ),
           ),
-          if (settings.hum != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: [
-                  const SizedBox(width: 8),
-                  const Icon(Icons.volume_down_rounded),
-                  Expanded(
-                    child: Slider(
-                      value: settings.humVolume,
-                      min: .1,
-                      label: 'Background volume',
-                      semanticFormatterCallback: (value) =>
-                          'Background volume ${(value * 100).round()}%',
-                      onChanged: (value) => settings.humVolume = value,
-                    ),
-                  ),
-                  const Icon(Icons.volume_up_rounded),
-                  const SizedBox(width: 8),
-                ],
-              ),
-            ),
-          const ListTile(
-            title: Text('Vibration'),
-            subtitle: Text(
-              'Feel nothing? Check vibration in your phone settings',
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 4,
+          _Section(
+            title: 'Vibration',
+            choice: settings.buzz.title,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final level in BuzzLevel.values)
-                  ChoiceChip(
-                    label: Text(level.title),
-                    selected: settings.buzz == level,
-                    onSelected: (_) {
-                      settings.buzz = level;
-                      scope.feel.play(Sfx.clack, buzz: Buzz.heavy);
-                    },
+                _Choices(
+                  values: BuzzLevel.values,
+                  selected: settings.buzz,
+                  label: (level) => level.title,
+                  onSelected: (level) {
+                    settings.buzz = level;
+                    scope.feel.play(Sfx.clack, buzz: Buzz.heavy);
+                  },
+                ),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Text(
+                    'Feel nothing? Check vibration in your phone settings',
                   ),
+                ),
               ],
             ),
           ),
@@ -198,6 +188,59 @@ class _SettingsSheetState extends State<_SettingsSheet> {
       ),
     );
   }
+}
+
+/// A folded group of choices that shows the current one until it's opened.
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    required this.choice,
+    required this.child,
+  });
+
+  final String title;
+  final String choice;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ExpansionTile(
+    key: PageStorageKey(title),
+    title: Text(title),
+    subtitle: Text(choice),
+    shape: const Border(),
+    children: [child],
+  );
+}
+
+class _Choices<T> extends StatelessWidget {
+  const _Choices({
+    required this.values,
+    required this.selected,
+    required this.label,
+    required this.onSelected,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T) label;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+    child: Wrap(
+      spacing: 8,
+      runSpacing: 4,
+      children: [
+        for (final value in values)
+          ChoiceChip(
+            label: Text(label(value)),
+            selected: value == selected,
+            onSelected: (_) => onSelected(value),
+          ),
+      ],
+    ),
+  );
 }
 
 class _SwatchPainter extends CustomPainter {

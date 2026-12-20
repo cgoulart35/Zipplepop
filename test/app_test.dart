@@ -12,6 +12,14 @@ import 'package:zipplepop/toys/gears.dart';
 
 import 'support.dart';
 
+/// Unfolds a part of the settings.
+Future<void> openSection(WidgetTester tester, String title) async {
+  await tester.ensureVisible(find.text(title));
+  await frames(tester, 20);
+  await tester.tap(find.text(title));
+  await frames(tester, 30);
+}
+
 void main() {
   for (final MapEntry(key: name, value: size) in screens.entries) {
     testWidgets('home fits a $name, even with huge text', (tester) async {
@@ -42,13 +50,20 @@ void main() {
     final settings = await pumpApp(tester, screens['phone']!);
     await tester.tap(find.byTooltip('Looks and settings'));
     await frames(tester, 40);
+    expect(find.text('Retro'), findsNothing);
+    await openSection(tester, 'Look');
     await tester.tap(find.text('Retro'));
     await frames(tester, 20);
     expect(settings.look, Look.retro);
-    for (final choice in ['Pastel sounds', 'Strong']) {
-      await tester.ensureVisible(find.text(choice));
+    for (final (section, choice) in [
+      ('Sound style', 'Pastel sounds'),
+      ('Vibration', 'Strong'),
+    ]) {
+      await openSection(tester, section);
+      final chip = find.widgetWithText(ChoiceChip, choice);
+      await tester.ensureVisible(chip);
       await frames(tester, 20);
-      await tester.tap(find.text(choice));
+      await tester.tap(chip);
       await frames(tester, 20);
     }
 
@@ -253,6 +268,7 @@ void main() {
     expect(settings.hum, isNull);
     await tester.tap(find.byTooltip('Looks and settings'));
     await frames(tester, 40);
+    await openSection(tester, 'Background sound');
     expect(find.byType(Slider), findsNothing);
     await tester.ensureVisible(find.text('Purring cat'));
     await frames(tester, 20);

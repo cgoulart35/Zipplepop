@@ -28,6 +28,7 @@ SURFACES = ["grain", "bead", "scrape", "shimmer", "rub", "rip", "peel",
             "squeak", "shake"]
 REPEATED = {"tick", "zip", *SURFACES}
 GAP = {"pastel": 0.045}
+PUFFS = {("steam", "pop"), ("steam", "thud"), ("steam", "splash")}
 SIZE = 2048
 
 
@@ -126,8 +127,9 @@ def main():
             static = hiss(power)
             rows["hiss"].append(f"{static:9.2f}")
             rows["pitch"].append(f"{centre * 44100 / SIZE:9.0f}")
-            # A shaker is meant to be a little grainy.
-            if static > (0.2 if name == "shake" else 0.12) and look != "paper":
+            # A shaker is meant to be a little grainy, and steam has to hiss.
+            most = 0.2 if name == "shake" else 0.12
+            if static > most and look != "paper" and (look, name) not in PUFFS:
                 problems.append(f"{look} {name} is mostly static ({static:.2f})")
             if name in REPEATED:
                 rows["drag"].append(f"{loud:9.1f}")

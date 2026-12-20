@@ -2,6 +2,12 @@
 
 Every release needs a section here. Its text is shown on the release page.
 
+## v0.9.0
+
+- **Looks sound like themselves:** Steampunk has steam puffs, clanging metal, ratchets and a steam organ. Garden has birdsong and a frog, Ocean has sonar and dolphins, Ice cracks like a frozen lake, and most other looks have new sounds too.
+- **Background sounds you can tell apart:** thunder, heartbeat, underwater, wind, campfire, train and others were remade, because phone speakers were only playing their hiss.
+- **Tidier settings:** each section folds away and shows what you picked.
+
 ## v0.8.0
 
 - **Eight new background sounds:** distant thunder, stream, underwater, wind in the trees, night crickets, fan, train and heartbeat. None of them gets loud suddenly.

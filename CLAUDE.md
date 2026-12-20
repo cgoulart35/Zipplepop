@@ -21,6 +21,7 @@ A Flutter fidget-toy app for Android and iOS, aimed at people with ADHD or autis
 - Sensor toys must also work by touch.
 - Each look has its own sound pack, which players can mix and match. Sounds are synthesized in `tool/make_sounds.py`, never downloaded. After changing one, run `python3 tool/audit_sounds.py --check`: it fails on harsh static, sounds that get loud when repeated, and sounds that are the same in two looks.
 - Toys that repeat a sound under a moving finger use the surface sounds (`grain` sand, `bead` rainstick, `scrape` scratching, `shimmer` sequins, `rub` fabric, `rip` velcro, `peel` tape, `squeak` wet glass, `shake` maraca). Give a new kind of surface its own.
+- Phone speakers barely play anything below about 400 Hz. Every sound, background ones included, needs its character above that, or only its hiss is left and it sounds like rain.
 - GitHub Actions are pinned to commit hashes. The Flutter version lives only in `.github/actions/setup/action.yml`.
 
 ## Before finishing any change

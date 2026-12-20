@@ -51,12 +51,12 @@ see() {
   exit 1
 }
 
-# Taps the button with this description or text.
+# Taps the button with this description or text. It may have a second line.
 tap_on() {
   see "$1"
   local box
   box=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null |
-    grep -ioE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*" | head -1 |
+    grep -ioE "(text|content-desc)=\"$1(&#10;[^\"]*)?\"[^>]*bounds=\"[^\"]*" | head -1 |
     grep -oE '[0-9]+,[0-9]+' | tr '\n' ',')
   local x1 y1 x2 y2
   IFS=, read -r x1 y1 x2 y2 _ <<< "$box"
@@ -107,12 +107,8 @@ alive "after coming back from the background"
 tap_on "Back to all toys"
 tap_on "Looks and settings"
 sleep 1
-# Slow phones scroll less for each swipe, so go on until the last choice shows.
-for _ in 1 2 3 4 5 6; do
-  adb shell input swipe $((w / 2)) $((h * 75 / 100)) $((w / 2)) $((h * 40 / 100)) 500
-  sleep 1
-  [[ "$(adb exec-out uiautomator dump /dev/tty 2> /dev/null || true)" == *"Night crickets"* ]] && break
-done
+tap_on "Background sound"
+sleep 1
 tap_on "Rain"
 sleep 2
 adb exec-out screencap -p > "$out/settings.png"
