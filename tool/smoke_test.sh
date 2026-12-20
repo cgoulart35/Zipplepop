@@ -107,8 +107,12 @@ alive "after coming back from the background"
 tap_on "Back to all toys"
 tap_on "Looks and settings"
 sleep 1
-adb shell input swipe $((w / 2)) $((h * 85 / 100)) $((w / 2)) $((h * 25 / 100)) 400
-sleep 1
+# Slow phones scroll less for each swipe, so go on until the last choice shows.
+for _ in 1 2 3 4 5 6; do
+  adb shell input swipe $((w / 2)) $((h * 75 / 100)) $((w / 2)) $((h * 40 / 100)) 500
+  sleep 1
+  [[ "$(adb exec-out uiautomator dump /dev/tty 2> /dev/null || true)" == *"Purring cat"* ]] && break
+done
 tap_on "Rain"
 sleep 2
 adb exec-out screencap -p > "$out/settings.png"
