@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/settings.dart';
 import 'abacus.dart';
 import 'balloon.dart';
+import 'beams.dart';
 import 'belt.dart';
 import 'blob.dart';
 import 'bonsai.dart';
@@ -10,6 +11,7 @@ import 'bowl.dart';
 import 'bowling.dart';
 import 'bubbles.dart';
 import 'bubblewand.dart';
+import 'camera.dart';
 import 'chimes.dart';
 import 'chopper.dart';
 import 'coil.dart';
@@ -19,7 +21,9 @@ import 'cradle.dart';
 import 'dice.dart';
 import 'dominoes.dart';
 import 'drums.dart';
+import 'flipboard.dart';
 import 'gears.dart';
+import 'gearstick.dart';
 import 'glitter.dart';
 import 'gyroscope.dart';
 import 'hammer.dart';
@@ -44,11 +48,15 @@ import 'padlock.dart';
 import 'peeler.dart';
 import 'pegs.dart';
 import 'pen.dart';
+import 'phone.dart';
 import 'pinball.dart';
 import 'pingpong.dart';
+import 'plugboard.dart';
 import 'popcorn.dart';
 import 'rainstick.dart';
 import 'ratchet.dart';
+import 'record.dart';
+import 'register.dart';
 import 'roulette.dart';
 import 'safe.dart';
 import 'sand.dart';
@@ -65,7 +73,9 @@ import 'tape.dart';
 import 'textures.dart';
 import 'toaster.dart';
 import 'top.dart';
+import 'umbrella.dart';
 import 'velcro.dart';
+import 'vending.dart';
 import 'waxseal.dart';
 import 'wheels.dart';
 import 'window.dart';
@@ -265,7 +275,57 @@ enum Toy {
     Icons.luggage_rounded,
     Suitcase.new,
   ),
-  bonsai('Bonsai', 'Grow and snip', Icons.park_rounded, Bonsai.new);
+  bonsai('Bonsai', 'Grow and snip', Icons.park_rounded, Bonsai.new),
+  rotaryPhone(
+    'Rotary phone',
+    'Dial and whirr',
+    Icons.dialpad_rounded,
+    RotaryPhone.new,
+  ),
+  register(
+    'Cash register',
+    'Ka-ching',
+    Icons.point_of_sale_rounded,
+    Register.new,
+  ),
+  vending(
+    'Vending machine',
+    'Twist and clunk',
+    Icons.local_drink_rounded,
+    Vending.new,
+  ),
+  camera(
+    'Instant camera',
+    'Snap and shake',
+    Icons.photo_camera_rounded,
+    InstantCamera.new,
+  ),
+  gearStick(
+    'Gear stick',
+    'Clunk through gears',
+    Icons.swap_calls_rounded,
+    GearStick.new,
+  ),
+  plugBoard(
+    'Plug board',
+    'Plug in and glow',
+    Icons.cable_rounded,
+    PlugBoard.new,
+  ),
+  record(
+    'Record player',
+    'Spin and scratch',
+    Icons.radio_rounded,
+    RecordPlayer.new,
+  ),
+  flipBoard(
+    'Flip board',
+    'Clatter to new words',
+    Icons.view_agenda_rounded,
+    FlipBoard.new,
+  ),
+  umbrella('Umbrella', 'Pop it open', Icons.beach_access_rounded, Umbrella.new),
+  beams('Light beams', 'Bounce the light', Icons.flare_rounded, LightBeams.new);
 
   const Toy(this.title, this.hint, this.icon, this.build);
 
