@@ -689,13 +689,13 @@ HUM_RATE = 22050
 HUM_SECONDS = 16
 
 
-def bed(seed, low, high):
+def bed(seed, low, high, seconds=HUM_SECONDS):
     """Steady noise between two smoothing amounts, joined into a loop.
 
     The end fades into the start, so there is no click or gap.
     """
     rng = random.Random(seed)
-    total, fade = HUM_RATE * HUM_SECONDS, HUM_RATE * 2
+    total, fade = HUM_RATE * seconds, HUM_RATE * 2
     fast = slow = 0.0
     out = []
     for _ in range(total + fade):
@@ -774,9 +774,139 @@ def purr():
     return out
 
 
+def ring(out, start, seconds, voice):
+    """Adds a sound at a set moment, wrapping past the end of the loop."""
+    first = int(start * HUM_RATE)
+    for i in range(int(seconds * HUM_RATE)):
+        out[(first + i) % len(out)] += voice(i / HUM_RATE)
+
+
+def crickets():
+    out = [0.16 * s for s in bed(151, 0.02, 0.2)]
+    # Each cricket has its own pitch, distance and pace. Paces divide the loop.
+    for freq, size, every, pulses, shift in (
+            (3150, 0.55, 1.0, 3, 0.1), (3420, 0.3, 0.8, 3, 0.45),
+            (2880, 0.35, 1.6, 4, 0.9), (3650, 0.16, 0.64, 2, 0.3)):
+        def chirp(t, freq=freq, size=size, pulses=pulses):
+            beat = t / 0.045
+            if beat >= pulses:
+                return 0.0
+            return size * math.sin(math.pi * (beat % 1)) ** 2 * sine(freq, t)
+
+        for n in range(round(HUM_SECONDS / every)):
+            ring(out, n * every + shift, pulses * 0.045, chirp)
+    return out
+
+
+def thunder():
+    # A longer loop, so the rolls don't come round too often.
+    seconds = 32
+    far, shower = bed(161, 0.012, 0.06, seconds), bed(162, 0.06, 0.4, seconds)
+    out = [0.0] * len(far)
+    for i, (low, wet) in enumerate(zip(far, shower)):
+        t, roll = i / HUM_RATE, 0.12
+        # Each roll swells slowly, so there is never a sudden crack.
+        for start, size, rise, fall in ((4, 1.0, 1.6, 0.5), (14.5, 0.6, 2.2, 0.6),
+                                        (22, 0.85, 1.9, 0.55)):
+            since = t - start
+            if since > 0:
+                rumble = 0.75 + 0.25 * math.sin(7.3 * since + 2 * math.sin(2.9 * since))
+                roll += (size * rumble * min(1, since / rise) ** 2
+                         * math.exp(-fall * max(0, since - rise)))
+        # The last roll has to be over before the loop starts again.
+        roll *= min(1, (seconds - t) / 1.5) * 0.9 + 0.1
+        out[i] = low * roll * 1.25 + 0.26 * wet
+    return out
+
+
+def stream():
+    out = [0.45 * s for s in bed(171, 0.06, 0.45)]
+
+    def burble(rng):
+        freq, size = rng.uniform(380, 1300), rng.uniform(0.15, 0.75)
+        glide, fade = sweep(freq, freq * rng.uniform(1.2, 1.8), 18), rng.uniform(28, 60)
+        return 0.14, lambda t: (size * math.sin(glide(t)) * decay(t, fade)
+                                * min(1, t / 0.004))
+
+    scatter(out, 172, 620, burble)
+    return out
+
+
+def fan():
+    air, body = bed(181, 0.03, 0.22), bed(182, 0.008, 0.05)
+    out = []
+    for i, (a, b) in enumerate(zip(air, body)):
+        t = i / HUM_RATE
+        blades = 0.86 + 0.14 * sine(11, t)
+        motor = 0.16 * sine(118, t) + 0.08 * sine(236, t)
+        out.append((0.7 * a + 0.6 * b) * blades + motor)
+    return out
+
+
+def train():
+    rumble, air = bed(191, 0.01, 0.07), bed(192, 0.04, 0.25)
+    out = [0.75 * r * (0.85 + 0.15 * sine(1.25, i / HUM_RATE)) + 0.16 * a
+           for i, (r, a) in enumerate(zip(rumble, air))]
+    grit = noise(193, 0.2)
+
+    def clack(size):
+        return lambda t: size * (sine(150, t) + 0.6 * sine(310, t)
+                                 + 0.7 * grit(t)) * decay(t, 42) * min(1, t / 0.004)
+
+    # Two wheels over a joint in the rails, then two more.
+    for n in range(10):
+        for after, size in ((0, 1.1), (0.17, 0.9), (0.62, 0.8), (0.79, 0.65)):
+            ring(out, n * 1.6 + after, 0.12, clack(size))
+    return out
+
+
+def wind():
+    low, leaves = bed(201, 0.015, 0.11), bed(202, 0.14, 0.5)
+    out = []
+    for i, (a, b) in enumerate(zip(low, leaves)):
+        gust = (0.5 * swell(i, 16) + 0.3 * swell(i + 3 * HUM_RATE, 8)
+                + 0.2 * swell(i + HUM_RATE, 16 / 3))
+        out.append(a * (0.35 + 0.8 * gust) + 0.6 * b * gust ** 2)
+    return out
+
+
+def heart():
+    out = [0.05 * s for s in bed(211, 0.01, 0.06)]
+
+    def beat(freq, size):
+        # Overtones, because small speakers can't play the lowest notes.
+        return lambda t: size * min(1, t / 0.03) * (
+            sine(freq, t) + 0.8 * sine(freq * 2, t) * decay(t, 4)
+            + 0.25 * sine(freq * 3, t) * decay(t, 14)) * decay(t, 17)
+
+    for n in range(HUM_SECONDS):
+        ring(out, n + 0.1, 0.4, beat(74, 1.0))
+        ring(out, n + 0.42, 0.35, beat(90, 0.65))
+    return out
+
+
+def underwater():
+    deep, murk = bed(221, 0.006, 0.035), bed(222, 0.02, 0.1)
+    out = [d * (0.7 + 0.4 * swell(i, 8)) + 0.35 * m * (0.6 + 0.5 * swell(i, 16 / 3))
+           for i, (d, m) in enumerate(zip(deep, murk))]
+
+    def bubble(rng):
+        freq, size = rng.uniform(170, 480), rng.uniform(0.2, 0.9)
+        glide = sweep(freq, freq * 2, 9)
+        return 0.24, lambda t: (size * math.sin(glide(t)) * decay(t, 19)
+                                * min(1, t / 0.012))
+
+    scatter(out, 223, 75, bubble)
+    return out
+
+
+# These have gaps between sounds, so their loud parts need holding back.
+HUM_LOUDNESS = {"heart": -26, "crickets": -25, "thunder": -22}
+
+
 def save_hum(name, samples):
     level = math.sqrt(sum(s * s for s in samples) / len(samples))
-    gain = 10 ** (-20 / 20) / level
+    gain = 10 ** (HUM_LOUDNESS.get(name, -20) / 20) / level
     # Round off the odd loud crackle instead of letting it jump out.
     data = b"".join(struct.pack("<h", int(math.tanh(s * gain * 1.4) / 1.4 * 32767))
                     for s in samples)
@@ -789,7 +919,8 @@ def save_hum(name, samples):
 
 PACKS = (candy, neon, pastel, retro, wood, space, ocean, paper, mono,
          candle, garden, ice, steam, plush)
-HUMS = (rain, waves, brown, fire, purr)
+HUMS = (rain, waves, brown, fire, purr, crickets, thunder, stream, fan,
+        train, wind, heart, underwater)
 
 
 def make_pack(index):

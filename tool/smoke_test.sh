@@ -111,7 +111,7 @@ sleep 1
 for _ in 1 2 3 4 5 6; do
   adb shell input swipe $((w / 2)) $((h * 75 / 100)) $((w / 2)) $((h * 40 / 100)) 500
   sleep 1
-  [[ "$(adb exec-out uiautomator dump /dev/tty 2> /dev/null || true)" == *"Purring cat"* ]] && break
+  [[ "$(adb exec-out uiautomator dump /dev/tty 2> /dev/null || true)" == *"Night crickets"* ]] && break
 done
 tap_on "Rain"
 sleep 2

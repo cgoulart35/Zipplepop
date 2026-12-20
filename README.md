@@ -20,7 +20,7 @@
 - **Every touch answers** with motion, sound and vibration, right away.
 - **Fourteen looks,** each with its own material and its own sounds. Mix and match them.
 - **Calm when you need it:** adjustable vibration, a Calm motion setting, and no scores, streaks or timers.
-- **Background sounds:** rain, waves, brown noise, a campfire or a purring cat.
+- **Background sounds:** rain, distant thunder, waves, a stream, underwater, wind in the trees, night crickets, a campfire, a fan, a train, brown noise, a purring cat or a heartbeat.
 - **Pocket mode** turns the dark screen into one big fidget you can use without looking.
 - **Make it yours:** star and reorder your favorites, and hide the rest.
 - **Private:** free, works offline, with no ads, accounts or tracking. The only permission it asks for is vibration.

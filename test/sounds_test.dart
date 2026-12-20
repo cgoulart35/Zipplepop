@@ -69,5 +69,29 @@ void main() {
       final seam = (sample(0) - sample(count - 1)).abs();
       expect(seam, lessThan(change / count * 4));
     });
+
+    test('${hum.name} never gets loud suddenly', () {
+      final bytes = ByteData.sublistView(
+        File('assets/sounds/hum/${hum.name}.wav').readAsBytesSync(),
+      );
+      final count = (bytes.lengthInBytes - 44) ~/ 2;
+      // Average loudness of each tenth of a second.
+      const width = 2205;
+      final levels = [
+        for (var i = 0; i + width <= count; i += width)
+          sqrt(
+            Iterable.generate(width, (n) {
+                  final s = bytes.getInt16(44 + (i + n) * 2, Endian.little);
+                  return s / 32768 * (s / 32768);
+                }).reduce((a, b) => a + b) /
+                width,
+          ),
+      ];
+      expect(levels.reduce(max), lessThan(.25));
+      for (var i = 0; i < levels.length; i++) {
+        final next = levels[(i + 1) % levels.length];
+        expect(next - levels[i], lessThan(.11), reason: 'at ${i / 10} s');
+      }
+    });
   }
 }
