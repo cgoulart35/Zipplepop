@@ -11,7 +11,7 @@ A Flutter fidget-toy app for Android and iOS, aimed at people with ADHD or autis
 ## Every new look, sound, toy or feature
 These are things the owner has asked for more than once, or asked to have checked. Go through all of them every time, without being asked:
 - **Sounds match their look.** Every look has its own version of all sounds, recognizable from its name alone, and clearly different from the other looks. Use more than a tuned beep: what would that place really sound like?
-- **Sounds are what they say on a phone speaker.** Thunder must not pass for rain, and animals must not sound electronic, so let their pitch, loudness and timing wander. `tool/audit_sounds.py --check` covers the first part. Nobody here can hear, so say which sounds need the owner's ears.
+- **Sounds are what they say on a phone speaker.** Thunder must not pass for rain, and animals must not sound electronic, so let their pitch, loudness and timing wander. `tool/audit_sounds.py --check` covers the first part, but passing it doesn't mean a sound is good. Never bend a sound just to satisfy it. Nobody here can hear, so say which sounds need the owner's ears.
 - **Nothing is harsh or loud,** above all sounds that repeat under a finger. Pastel stays the quietest.
 - **Looks and their sounds are listed in the same, sensible order** (playful, natural, dark, plain). Background sounds are grouped too.
 - **The toy answers with motion, sound and vibration,** works in every look, screen shape and orientation, respects Calm motion, and says how to play in one plain sentence. If it makes a mess, it can be reset.
@@ -36,7 +36,7 @@ These are things the owner has asked for more than once, or asked to have checke
 - Material widgets come from `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
 - `step` must return false once a toy is at rest. Toys that animate forever drain the battery, and a test checks this.
 - Sensor toys must also work by touch.
-- Each look has its own sound pack, which players can mix and match. Sounds are synthesized in `tool/make_sounds.py`, never downloaded. After changing one, run `python3 tool/audit_sounds.py --check`: it fails on harsh static, sounds that get loud when repeated, and sounds that are the same in two looks.
+- Each look has its own sound pack, which players can mix and match. Toy sounds are synthesized in `tool/make_sounds.py`. Nature and machines are better as real recordings (public domain or CC0 only, listed in `docs/RECORDINGS.md`), cut by `tool/cut_recordings.py`: the owner could always tell the imitations. After changing one, run `python3 tool/audit_sounds.py --check`: it fails on harsh static, sounds that get loud when repeated, and sounds that are the same in two looks.
 - Toys that repeat a sound under a moving finger use the surface sounds (`grain` sand, `bead` rainstick, `scrape` scratching, `shimmer` sequins, `rub` fabric, `rip` velcro, `peel` tape, `squeak` wet glass, `shake` maraca). Give a new kind of surface its own.
 - Phone speakers barely play anything below about 400 Hz. Every sound, background ones included, needs its character above that, or only its hiss is left and it sounds like rain.
 - GitHub Actions are pinned to commit hashes. The Flutter version lives only in `.github/actions/setup/action.yml`.

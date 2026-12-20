@@ -22,7 +22,7 @@ enum Hum {
   // Weather and water, creatures, cozy things, machines, then plain noise from
   // the brightest to the deepest.
   rain('Rain'),
-  thunder('Distant thunder'),
+  thunder('Thunder'),
   waves('Waves'),
   stream('Stream'),
   underwater('Underwater'),
@@ -36,7 +36,7 @@ enum Hum {
   chimes('Wind chimes'),
   drift('Drifting notes'),
   clock('Ticking clock'),
-  train('Train'),
+  train('Steam train'),
   fan('Fan'),
   white('White noise'),
   pink('Pink noise'),

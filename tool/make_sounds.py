@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Synthesizes every sound effect into assets/sounds/<pack>. Standard library only.
+"""Synthesizes the sounds in assets/sounds. Standard library only.
 
-All sounds are original, so there is nothing to license or credit.
+These are all original. A few background sounds are real recordings instead:
+see cut_recordings.py.
 Run from the repo root: python3 tool/make_sounds.py
 """
 import math
@@ -1235,32 +1236,6 @@ def brown():
     return bed(121, 0.004, 0.035)
 
 
-def fire():
-    glow, air = tuned(131, 230, 1), bed(132, 0.2, 0.6)
-    out = [0.12 * a * f + 0.012 * b
-           for a, b, f in zip(glow, air, flutter(134, 0.0012))]
-
-    def crackle(rng):
-        size, fade = 5 * rng.random() ** 3 + 0.25, rng.uniform(350, 1100)
-        freq, grit = rng.uniform(900, 2200), random.Random(rng.random())
-        return 0.018, lambda t: size * decay(t, fade) * (
-            0.5 * grit.uniform(-1, 1) + 0.9 * sine(freq, t))
-
-    def snap(rng):
-        # A log popping, with a few sparks straight after it.
-        freq, size = rng.uniform(450, 900), rng.uniform(1.3, 2.1)
-        grit = random.Random(rng.random())
-        sparks = [rng.uniform(0.02, 0.3) for _ in range(7)]
-        return 0.34, lambda t: size * (
-            sine(freq, t) * decay(t, 70) + 0.7 * grit.uniform(-1, 1) * decay(t, 160)
-            + sum(0.5 * grit.uniform(-1, 1) * decay(t - at, 420)
-                  for at in sparks if t >= at))
-
-    scatter(out, 133, 210, crackle)
-    scatter(out, 135, 15, snap)
-    return out
-
-
 def purr():
     # Throaty pulses 26 times a second, louder breathing in than out.
     body, breath = tuned(141, 420, 1.4), bed(142, 0.1, 0.3)
@@ -1316,37 +1291,6 @@ def alive(seed, wander=0.004, rough=0.3):
         return size * (math.sin(TAU * turn) + 0.18 * math.sin(2 * TAU * turn))
 
     return sample
-
-
-def crickets():
-    rng = random.Random(152)
-    # A whole field of them, too far off to pick out.
-    field, stir = tuned(153, 3900, 9), flutter(154, 0.02)
-    out = [0.028 * a * f + 0.012 * b
-           for a, f, b in zip(field, stir, bed(151, 0.02, 0.2))]
-    # A few nearby. Wings rub about 30 times a second, never quite evenly.
-    for n, (freq, size, every, pulses) in enumerate((
-            (3350, 0.5, 1.15, 3), (3620, 0.24, 0.83, 4), (3080, 0.3, 1.7, 3))):
-        voice, at = alive(155 + n, 0.003, 0.35), rng.uniform(0, 1)
-        while at < HUM_SECONDS:
-            loud = size * rng.uniform(0.55, 1)
-            start, pitch = at, freq * rng.uniform(0.99, 1.01)
-            for pulse in range(pulses + rng.choice((-1, 0, 0, 0, 1))):
-                length = rng.uniform(0.016, 0.022)
-
-                def rub(t, e=loud * (0.6 + 0.2 * min(pulse, 2)), z=length, f=pitch):
-                    part = t / z
-                    if part >= 1:
-                        return 0.0
-                    # Quick to start, slower to stop, sagging in pitch.
-                    shape = min(1, part / 0.25) * (1 - part) ** 0.8
-                    return e * shape * voice(f * (1.015 - 0.045 * part))
-
-                ring(out, start, length, rub)
-                start += length + rng.uniform(0.013, 0.02)
-            at += every * rng.uniform(0.82, 1.25) + (
-                every * 2 if rng.random() < 0.12 else 0)
-    return outdoors(out, 158, 0.35)
 
 
 def frogs():
@@ -1490,39 +1434,6 @@ def green():
     return [a + 0.5 * b for a, b in zip(tuned(288, 560, 0.9), tuned(289, 900, 1))]
 
 
-def thunder():
-    # A longer loop, so the rolls don't come round too often.
-    seconds = 32
-    deep, mid = tuned(161, 150, 1.1, seconds), tuned(162, 430, 1.3, seconds)
-    night = bed(163, 0.03, 0.2, seconds)
-    rng = random.Random(164)
-    rolls = [0.0] * len(deep)
-    for start, size, length in ((2, 1.0, 5.5), (11, 0.55, 4), (18, 0.85, 6),
-                                (26.5, 0.45, 2.5)):
-        # A roll is many overlapping booms, and each one swells gently.
-        for n in range(int(length * 5)):
-            at = start + length * rng.random() ** 1.4
-            force = size * rng.uniform(0.25, 1) * (1 - 0.75 * (at - start) / length)
-            rise, fall = rng.uniform(0.1, 0.3), rng.uniform(2.2, 6)
-            ring(rolls, at, 1.9, lambda t, f=force, r=rise, d=fall:
-                 f * min(1, t / r) * decay(max(0, t - r), d) * min(1, (1.9 - t) / 0.3))
-    return [math.tanh(0.9 * r * low) + 1.1 * r * m * 0.6 + 0.012 * n
-            for r, low, m, n in zip(rolls, deep, mid, night)]
-
-
-def stream():
-    out = [0.1 * s for s in bed(171, 0.06, 0.45)]
-
-    def burble(rng):
-        freq, size = rng.uniform(420, 1500), rng.random() ** 2 + 0.12
-        glide, fade = sweep(freq, freq * rng.uniform(1.25, 2), 16), rng.uniform(22, 55)
-        return 0.16, lambda t: (size * math.sin(glide(t)) * decay(t, fade)
-                                * min(1, t / 0.004))
-
-    scatter(out, 172, 720, burble)
-    return out
-
-
 def fan():
     air = tuned(181, 620, 0.7)
     out = []
@@ -1532,34 +1443,6 @@ def fan():
         motor = sum(size * sine(freq, t) for freq, size in (
             (120, 0.5), (240, 0.45), (360, 0.3), (480, 0.34), (720, 0.14)))
         out.append((0.27 * a + 0.8 * motor) * blades)
-    return out
-
-
-def train():
-    seconds = 32
-    rumble, sway = tuned(191, 260, 1.2, seconds), flutter(192, 0.001, seconds)
-    out = [0.3 * r * f for r, f in zip(rumble, sway)]
-    grit = noise(193, 0.3)
-
-    def clack(size, freq):
-        return lambda t: size * min(1, t / 0.003) * (
-            sine(freq, t) * decay(t, 55) + 0.7 * sine(freq * 1.63, t) * decay(t, 75)
-            + 0.8 * sine(170, t) * decay(t, 30) + 0.5 * grit(t) * decay(t, 120))
-
-    # Two wheels over a joint in the rails, then two more.
-    for n in range(20):
-        for after, size, freq in ((0, 1.5, 560), (0.17, 1.2, 640),
-                                  (0.62, 1.1, 520), (0.79, 0.9, 600)):
-            ring(out, n * 1.6 + after, 0.16, clack(size, freq))
-
-    def whistle(length):
-        # Far away down the line.
-        return lambda t: 0.3 * sum(
-            sine(f * (1 + 0.004 * sine(5, t)), t) + 0.35 * sine(2 * f, t)
-            for f in (466.2, 554.4, 698.5)) * min(1, t / 0.25, (length - t) / 0.5)
-
-    ring(out, 12.2, 1.7, whistle(1.7))
-    ring(out, 14.2, 2.6, whistle(2.6))
     return out
 
 
@@ -1577,24 +1460,6 @@ def wind():
     for i, (a, b, c, f) in enumerate(zip(howl, moan, leaves, flutter(204, 0.004))):
         g = gust(i / HUM_RATE)
         out.append(a * (0.12 + g ** 1.5) + 0.45 * b * g ** 2 + 0.16 * c * f * f * g ** 3)
-    return out
-
-
-def heart():
-    out = [0.0] * HUM_RATE * HUM_SECONDS
-    thump = noise(211, 0.12)
-
-    def beat(freq, size):
-        # Phones can't play a real heartbeat's notes, but ears fill them in
-        # from the overtones.
-        return lambda t: size * min(1, t / 0.055) * (
-            sum(sine(freq * n, t) * level * decay(t, 11 + 2.5 * n) for n, level in (
-                (1, 0.55), (2, 0.8), (3, 0.9), (4, 0.9), (5, 0.8), (6, 0.6)))
-            + 0.6 * thump(t) * decay(t, 30))
-
-    for n in range(HUM_SECONDS):
-        ring(out, n + 0.1, 0.4, beat(82, 1.0))
-        ring(out, n + 0.42, 0.35, beat(101, 0.6))
     return out
 
 
@@ -1642,9 +1507,8 @@ def underwater():
 
 
 # These have gaps between sounds, so their loud parts need holding back.
-HUM_LOUDNESS = {"heart": -28, "crickets": -25, "thunder": -23, "fire": -25,
-                "train": -22, "underwater": -22, "frogs": -25, "birds": -25,
-                "chimes": -24, "clock": -31, "drift": -22, "white": -24}
+HUM_LOUDNESS = {"underwater": -22, "frogs": -25, "birds": -25, "chimes": -24,
+                "clock": -31, "drift": -22, "white": -24}
 
 
 def save_hum(name, samples):
@@ -1662,9 +1526,9 @@ def save_hum(name, samples):
 
 PACKS = (candy, neon, pastel, retro, wood, space, ocean, paper, mono,
          candle, garden, ice, steam, plush, comic, bakery, chalk, haunted, jungle)
-HUMS = (rain, waves, brown, fire, purr, crickets, thunder, stream, fan,
-        train, wind, heart, underwater, frogs, birds, chimes, clock, drift,
-        white, pink, green)
+# The rest are real recordings, made by cut_recordings.py.
+HUMS = (rain, waves, brown, purr, fan, wind, underwater, frogs, birds, chimes,
+        clock, drift, white, pink, green)
 
 
 def make_pack(index):

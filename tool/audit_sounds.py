@@ -217,7 +217,8 @@ def main():
             print(f"  {name:11} drops {lost:4.1f} dB, loud parts x{peaks:4.1f}, "
                   f"quiet parts x{lulls:4.2f}, changes {busy:4.2f}, {like:.0%} like rain")
         # Either the pitches or the rhythm has to set it apart.
-        if name not in STEADY and (like > 0.9 or like > 0.87 and peaks < 2 and lulls > 0.4):
+        # Rain never stops and starts, as a crackling fire does.
+        if name not in STEADY and busy < 0.6 and (like > 0.9 or like > 0.87 and peaks < 2 and lulls > 0.4):
             problems.append(f"{name} sounds like rain on a phone ({like:.0%})")
         if lost > 13:
             problems.append(f"{name} is too deep for a phone ({lost:.1f} dB lost)")

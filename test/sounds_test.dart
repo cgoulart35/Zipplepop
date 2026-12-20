@@ -88,9 +88,11 @@ void main() {
           ),
       ];
       expect(levels.reduce(max), lessThan(.25));
+      // Thunder has to crack, but no louder than anything else gets.
+      final most = hum == Hum.thunder ? .2 : .11;
       for (var i = 0; i < levels.length; i++) {
         final next = levels[(i + 1) % levels.length];
-        expect(next - levels[i], lessThan(.11), reason: 'at ${i / 10} s');
+        expect(next - levels[i], lessThan(most), reason: 'at ${i / 10} s');
       }
     });
   }

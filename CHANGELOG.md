@@ -2,6 +2,11 @@
 
 Every release needs a section here. Its text is shown on the release page.
 
+## v0.9.1
+
+- **Six background sounds are now real recordings:** thunder, campfire, stream, crickets, heartbeat and train. The old ones were made by a computer, and on a phone speaker they sounded like static or a keyboard.
+- **Thunder** now cracks, then crumbles away. The **train** is an old steam engine, chuffing along.
+
 ## v0.9.0
 
 - **Five new looks,** each with its own sounds: Bakery, Comic, Jungle, Haunted and Chalkboard. That makes nineteen.
