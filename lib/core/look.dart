@@ -4,10 +4,26 @@ import 'package:material_ui/material_ui.dart';
 
 /// How a look renders solid shapes. This is what makes the looks feel like
 /// different materials rather than recolored copies of each other.
-enum Finish { glossy, glow, soft, chunky, carved, planet, glass, cutout, plain }
+enum Finish {
+  glossy,
+  glow,
+  soft,
+  chunky,
+  carved,
+  planet,
+  glass,
+  cutout,
+  plain,
+  waxy,
+  leaf,
+  frost,
+  metal,
+  stitched,
+}
 
 /// A complete visual style ("look") the player can pick.
 enum Look {
+  // In the order they are offered: playful, natural, dark, then plain.
   candy(
     title: 'Candy',
     blurb: 'Bright and squishy',
@@ -24,42 +40,6 @@ enum Look {
       Color(0xFF35CF8D),
       Color(0xFF36B3FF),
       Color(0xFF9A6BFF),
-    ],
-  ),
-  neon(
-    title: 'Glow',
-    blurb: 'Dark and electric',
-    finish: Finish.glow,
-    brightness: Brightness.dark,
-    background: [Color(0xFF0B0720), Color(0xFF150C36), Color(0xFF071B2E)],
-    ink: Color(0xFFF1EBFF),
-    card: Color(0x1FFFFFFF),
-    well: Color(0x24FFFFFF),
-    palette: [
-      Color(0xFFFF3D9A),
-      Color(0xFFFF8A2B),
-      Color(0xFFF7F052),
-      Color(0xFF39FF9C),
-      Color(0xFF2BE0FF),
-      Color(0xFFB07CFF),
-    ],
-  ),
-  pastel(
-    title: 'Pastel',
-    blurb: 'Soft and calm',
-    finish: Finish.soft,
-    brightness: Brightness.light,
-    background: [Color(0xFFF8F1EC), Color(0xFFEFEFF7), Color(0xFFEAF3EF)],
-    ink: Color(0xFF55506A),
-    card: Color(0xE6FFFFFF),
-    well: Color(0x1A55506A),
-    palette: [
-      Color(0xFFF2B5C4),
-      Color(0xFFF6CDAE),
-      Color(0xFFF1E0A4),
-      Color(0xFFB4DDC2),
-      Color(0xFFAED1EC),
-      Color(0xFFCBBDEB),
     ],
   ),
   retro(
@@ -80,6 +60,60 @@ enum Look {
       Color(0xFF7D4FC0),
     ],
   ),
+  plush(
+    title: 'Plush',
+    blurb: 'Stitched and huggable',
+    finish: Finish.stitched,
+    brightness: Brightness.light,
+    background: [Color(0xFFFBEFE6), Color(0xFFF6E3E4), Color(0xFFE9E1F2)],
+    ink: Color(0xFF5A4038),
+    card: Color(0xF2FFFAF5),
+    well: Color(0x2E5A4038),
+    palette: [
+      Color(0xFFEF8E9B),
+      Color(0xFFF4B183),
+      Color(0xFFF3D58A),
+      Color(0xFF9CCBA0),
+      Color(0xFF8DBBE0),
+      Color(0xFFBDA3DC),
+    ],
+  ),
+  pastel(
+    title: 'Pastel',
+    blurb: 'Soft and calm',
+    finish: Finish.soft,
+    brightness: Brightness.light,
+    background: [Color(0xFFF8F1EC), Color(0xFFEFEFF7), Color(0xFFEAF3EF)],
+    ink: Color(0xFF55506A),
+    card: Color(0xE6FFFFFF),
+    well: Color(0x1A55506A),
+    palette: [
+      Color(0xFFF2B5C4),
+      Color(0xFFF6CDAE),
+      Color(0xFFF1E0A4),
+      Color(0xFFB4DDC2),
+      Color(0xFFAED1EC),
+      Color(0xFFCBBDEB),
+    ],
+  ),
+  paper(
+    title: 'Paper',
+    blurb: 'Cut out and scribbled',
+    finish: Finish.cutout,
+    brightness: Brightness.light,
+    background: [Color(0xFFFCF9F0), Color(0xFFF8F4E8), Color(0xFFF3EEDF)],
+    ink: Color(0xFF3B3B46),
+    card: Color(0xFFFFFEF9),
+    well: Color(0x1F3B3B46),
+    palette: [
+      Color(0xFFEE7272),
+      Color(0xFFF5A65B),
+      Color(0xFFF5D356),
+      Color(0xFF78C081),
+      Color(0xFF64A7DE),
+      Color(0xFFA687D0),
+    ],
+  ),
   wood(
     title: 'Wood',
     blurb: 'Warm and hand carved',
@@ -98,22 +132,22 @@ enum Look {
       Color(0xFF93648C),
     ],
   ),
-  space(
-    title: 'Space',
-    blurb: 'Deep, dark and floaty',
-    finish: Finish.planet,
-    brightness: Brightness.dark,
-    background: [Color(0xFF060919), Color(0xFF0E1638), Color(0xFF1D1247)],
-    ink: Color(0xFFE9ECFF),
-    card: Color(0x1FFFFFFF),
-    well: Color(0x29FFFFFF),
+  garden(
+    title: 'Garden',
+    blurb: 'Leafy and fresh',
+    finish: Finish.leaf,
+    brightness: Brightness.light,
+    background: [Color(0xFFF1F6DC), Color(0xFFDCEFC9), Color(0xFFC3E4C4)],
+    ink: Color(0xFF274029),
+    card: Color(0xD9FFFFFF),
+    well: Color(0x2E274029),
     palette: [
-      Color(0xFFEA6F95),
-      Color(0xFFF0A05C),
-      Color(0xFFF2D188),
-      Color(0xFF5CCFB9),
-      Color(0xFF6A8BFF),
-      Color(0xFFA67AFA),
+      Color(0xFFE4688A),
+      Color(0xFFF09A4E),
+      Color(0xFFF2CB4B),
+      Color(0xFF5FAE5B),
+      Color(0xFF5AA5C9),
+      Color(0xFF9C7BC8),
     ],
   ),
   ocean(
@@ -134,22 +168,94 @@ enum Look {
       Color(0xFF7574E8),
     ],
   ),
-  paper(
-    title: 'Paper',
-    blurb: 'Cut out and scribbled',
-    finish: Finish.cutout,
+  ice(
+    title: 'Ice',
+    blurb: 'Frosty and clear',
+    finish: Finish.frost,
     brightness: Brightness.light,
-    background: [Color(0xFFFCF9F0), Color(0xFFF8F4E8), Color(0xFFF3EEDF)],
-    ink: Color(0xFF3B3B46),
-    card: Color(0xFFFFFEF9),
-    well: Color(0x1F3B3B46),
+    background: [Color(0xFFF2FAFF), Color(0xFFDCEEFB), Color(0xFFC2DFF4)],
+    ink: Color(0xFF1F3C5C),
+    card: Color(0xD9FFFFFF),
+    well: Color(0x2B1F3C5C),
     palette: [
-      Color(0xFFEE7272),
-      Color(0xFFF5A65B),
-      Color(0xFFF5D356),
-      Color(0xFF78C081),
-      Color(0xFF64A7DE),
-      Color(0xFFA687D0),
+      Color(0xFFE79BBE),
+      Color(0xFFF2C1A0),
+      Color(0xFFEFE3A6),
+      Color(0xFF84D3C6),
+      Color(0xFF6FB2E8),
+      Color(0xFF9C9FEA),
+    ],
+  ),
+  neon(
+    title: 'Glow',
+    blurb: 'Dark and electric',
+    finish: Finish.glow,
+    brightness: Brightness.dark,
+    background: [Color(0xFF0B0720), Color(0xFF150C36), Color(0xFF071B2E)],
+    ink: Color(0xFFF1EBFF),
+    card: Color(0x1FFFFFFF),
+    well: Color(0x24FFFFFF),
+    palette: [
+      Color(0xFFFF3D9A),
+      Color(0xFFFF8A2B),
+      Color(0xFFF7F052),
+      Color(0xFF39FF9C),
+      Color(0xFF2BE0FF),
+      Color(0xFFB07CFF),
+    ],
+  ),
+  space(
+    title: 'Space',
+    blurb: 'Deep, dark and floaty',
+    finish: Finish.planet,
+    brightness: Brightness.dark,
+    background: [Color(0xFF060919), Color(0xFF0E1638), Color(0xFF1D1247)],
+    ink: Color(0xFFE9ECFF),
+    card: Color(0x1FFFFFFF),
+    well: Color(0x29FFFFFF),
+    palette: [
+      Color(0xFFEA6F95),
+      Color(0xFFF0A05C),
+      Color(0xFFF2D188),
+      Color(0xFF5CCFB9),
+      Color(0xFF6A8BFF),
+      Color(0xFFA67AFA),
+    ],
+  ),
+  steam(
+    title: 'Steampunk',
+    blurb: 'Brass and rivets',
+    finish: Finish.metal,
+    brightness: Brightness.dark,
+    background: [Color(0xFF1F1712), Color(0xFF2E221A), Color(0xFF3D2C1E)],
+    ink: Color(0xFFF4E3C3),
+    card: Color(0x24FFE2B0),
+    well: Color(0x33FFDFA8),
+    palette: [
+      Color(0xFFB5573C),
+      Color(0xFFC98339),
+      Color(0xFFD9B150),
+      Color(0xFF6F9A7E),
+      Color(0xFF5F8CA0),
+      Color(0xFF94708F),
+    ],
+  ),
+  candle(
+    title: 'Candlelight',
+    blurb: 'Dim and cozy',
+    finish: Finish.waxy,
+    brightness: Brightness.dark,
+    background: [Color(0xFF1A0F0B), Color(0xFF2A1710), Color(0xFF3A2012)],
+    ink: Color(0xFFFFE9CF),
+    card: Color(0x1FFFE2BF),
+    well: Color(0x29FFD9AE),
+    palette: [
+      Color(0xFFD9705A),
+      Color(0xFFE08A3E),
+      Color(0xFFF0B85A),
+      Color(0xFF9BA36A),
+      Color(0xFF7F95A8),
+      Color(0xFFA97C9C),
     ],
   ),
   mono(
@@ -479,6 +585,186 @@ enum Look {
             ..strokeWidth = light ? 1.5 : 2.5
             ..color = ink,
         );
+      case Finish.waxy:
+        // Lit from inside, like wax around a flame.
+        if (!light) {
+          canvas.drawPath(
+            path,
+            Paint()
+              ..color = const Color(0xFFFFA64D).withValues(alpha: .22)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+          );
+        }
+        fill.shader = RadialGradient(
+          center: const Alignment(0, -.35),
+          radius: .5 * (box.width + box.height) / box.shortestSide,
+          colors: [
+            Color.lerp(color, const Color(0xFFFFE3A8), .38)!,
+            color,
+            shade(color, -.42),
+          ],
+          stops: const [0, .5, 1],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+      case Finish.leaf:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [shade(color, .24), color, shade(color, -.12)],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          _veins(canvas, box, Colors.white.withValues(alpha: .25));
+          canvas.restore();
+        }
+        _edge(canvas, path, shade(color, -.28), light ? 1.2 : 2);
+      case Finish.frost:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [shade(color, .62), shade(color, .12), shade(color, .4)],
+          stops: const [0, .55, 1],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          // Flat faces, as if cut from a block.
+          final face = Paint()..color = const Color(0x38FFFFFF);
+          Offset at(double x, double y) =>
+              Offset(box.left + box.width * x, box.top + box.height * y);
+          for (final corners in [
+            [at(0, 0), at(.62, 0), at(.28, 1), at(0, 1)],
+            [at(.62, 0), at(1, .34), at(.46, .5)],
+            [at(1, 1), at(.55, 1), at(.46, .5), at(1, .62)],
+          ]) {
+            canvas.drawPath(Path()..addPolygon(corners, true), face);
+          }
+          canvas.restore();
+        }
+        _edge(canvas, path, const Color(0xE6FFFFFF), light ? 1.5 : 3);
+        _edge(canvas, path, shade(color, -.3).withValues(alpha: .5), 1);
+      case Finish.metal:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            shade(color, .42),
+            shade(color, -.12),
+            shade(color, .22),
+            shade(color, -.38),
+          ],
+          stops: const [0, .36, .58, 1],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          // A raised rim, with the path's own outline drawn twice.
+          canvas.save();
+          canvas.clipPath(path);
+          _edge(canvas, path, shade(color, -.45), 11);
+          _edge(canvas, path, shade(color, .3), 7);
+          canvas.restore();
+        }
+        _edge(canvas, path, const Color(0xFF120B07), light ? 1.2 : 2);
+      case Finish.stitched:
+        _dropShadow(canvas, path, lift, light);
+        canvas.drawPath(path, fill..color = color);
+        if (light) return;
+        canvas.save();
+        canvas.clipPath(path);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 16
+            ..color = shade(color, -.3).withValues(alpha: .3)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
+        );
+        canvas.restore();
+        _stitches(canvas, path, box, shade(color, .6));
+    }
+  }
+
+  void _dropShadow(Canvas canvas, Path path, double lift, bool light) {
+    if (lift <= 0) return;
+    final shadow = Paint()
+      ..color = (dark ? Colors.black : ink).withValues(alpha: dark ? .45 : .24);
+    if (!light) {
+      shadow.maskFilter = MaskFilter.blur(BlurStyle.normal, lift * .7);
+    }
+    canvas.drawPath(path.shift(Offset(0, lift * .8)), shadow);
+  }
+
+  static void _edge(Canvas canvas, Path path, Color color, double width) =>
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = width
+          ..color = color,
+      );
+
+  /// A leaf's middle rib, with smaller ones branching off it.
+  static void _veins(Canvas canvas, Rect box, Color color) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2
+      ..color = color;
+    final tall = box.height >= box.width;
+    final along = tall ? box.height : box.width;
+    final across = tall ? box.width : box.height;
+    Offset at(double a, double b) => tall
+        ? Offset(box.center.dx + b, box.bottom - a)
+        : Offset(box.left + a, box.center.dy + b);
+    canvas.drawLine(at(0, 0), at(along, 0), paint);
+    paint.strokeWidth = 1.4;
+    final gap = max(12.0, across * .26);
+    for (var a = gap * .4; a < along; a += gap) {
+      for (final side in const [-1, 1]) {
+        canvas.drawLine(
+          at(a, 0),
+          at(a + across * .38, side * across * .5),
+          paint,
+        );
+      }
+    }
+  }
+
+  /// Thread running just inside the edge. Shrinking the outline toward its
+  /// middle is close enough for simple shapes; detailed ones go without.
+  static void _stitches(Canvas canvas, Path path, Rect box, Color color) {
+    if (box.shortestSide < 26) return;
+    const inset = 6.0;
+    final squeeze = Matrix4.identity()
+      ..translateByDouble(box.center.dx, box.center.dy, 0, 1)
+      ..scaleByDouble(
+        1 - 2 * inset / box.width,
+        1 - 2 * inset / box.height,
+        1,
+        1,
+      )
+      ..translateByDouble(-box.center.dx, -box.center.dy, 0, 1);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2
+      ..color = color;
+    for (final line in path.transform(squeeze.storage).computeMetrics()) {
+      final count = (line.length / 11).round().clamp(1, 60);
+      final stride = line.length / count;
+      for (var i = 0; i < count; i++) {
+        canvas.drawPath(
+          line.extractPath(i * stride, i * stride + stride * .55),
+          paint,
+        );
+      }
     }
   }
 
@@ -566,6 +852,85 @@ enum Look {
         }
         for (var y = 26.0; y < size.height; y += 26) {
           canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+        }
+      case Finish.waxy:
+        // Candles out of focus in a dark room.
+        for (var i = 0; i < 16; i++) {
+          final at = anywhere();
+          final radius = 24 + random.nextDouble() * 70;
+          final around = Rect.fromCircle(center: at, radius: radius);
+          canvas.drawCircle(
+            at,
+            radius,
+            Paint()
+              ..shader = RadialGradient(
+                colors: [
+                  const Color(0xFFFFB35C).withValues(alpha: .16),
+                  const Color(0x00FFB35C),
+                ],
+              ).createShader(around),
+          );
+        }
+      case Finish.leaf:
+        for (var i = 0; i < 22; i++) {
+          final length = 30 + random.nextDouble() * 50;
+          canvas.save();
+          final at = anywhere();
+          canvas.translate(at.dx, at.dy);
+          canvas.rotate(random.nextDouble() * 2 * pi);
+          canvas.drawPath(
+            Path()
+              ..quadraticBezierTo(length * .5, -length * .36, length, 0)
+              ..quadraticBezierTo(length * .5, length * .36, 0, 0),
+            paint..color = palette[3].withValues(alpha: .13),
+          );
+          canvas.restore();
+        }
+      case Finish.frost:
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 1.6
+          ..color = Colors.white.withValues(alpha: .75);
+        for (var i = 0; i < 20; i++) {
+          final at = anywhere();
+          final reach = 8 + random.nextDouble() * 18;
+          final turn = random.nextDouble();
+          for (var arm = 0; arm < 6; arm++) {
+            final way = Offset.fromDirection(turn + arm * pi / 3, reach);
+            canvas.drawLine(at, at + way, paint);
+            for (final side in const [-.6, .6]) {
+              final twig = Offset.fromDirection(
+                way.direction + side,
+                reach * .3,
+              );
+              canvas.drawLine(at + way * .6, at + way * .6 + twig, paint);
+            }
+          }
+        }
+      case Finish.metal:
+        // Riveted plates.
+        const plate = 170.0;
+        final rivet = ink.withValues(alpha: .13);
+        paint.color = Colors.black.withValues(alpha: .3);
+        for (var y = 0.0; y < size.height; y += plate) {
+          canvas.drawRect(Rect.fromLTWH(0, y, size.width, 2), paint);
+          for (var x = 17.0; x < size.width; x += 34) {
+            canvas.drawCircle(Offset(x, y + 14), 3, Paint()..color = rivet);
+          }
+        }
+      case Finish.stitched:
+        // Quilting.
+        paint
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 2
+          ..color = ink.withValues(alpha: .1);
+        for (var d = -size.height; d < size.width; d += 84) {
+          for (var t = 0.0; t < size.height; t += 12) {
+            canvas.drawLine(Offset(d + t, t), Offset(d + t + 6, t + 6), paint);
+            final x = size.width - d - t;
+            canvas.drawLine(Offset(x, t), Offset(x - 6, t + 6), paint);
+          }
         }
       default:
     }

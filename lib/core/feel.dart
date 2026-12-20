@@ -23,6 +23,7 @@ enum Sfx {
   rip,
   splash,
   bowl,
+  note,
   // The rest repeat quickly under a moving finger. Each kind of surface has its
   // own, so that toys don't all sound alike.
   grain,
@@ -31,6 +32,8 @@ enum Sfx {
   shimmer,
   rub,
   peel,
+  squeak,
+  shake,
 }
 
 /// Haptic strengths, lightest first.

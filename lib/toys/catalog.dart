@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/settings.dart';
 import 'abacus.dart';
+import 'belt.dart';
 import 'blob.dart';
 import 'bowl.dart';
 import 'bubbles.dart';
+import 'bubblewand.dart';
 import 'chimes.dart';
 import 'coil.dart';
 import 'compass.dart';
@@ -15,30 +17,38 @@ import 'drums.dart';
 import 'gears.dart';
 import 'glitter.dart';
 import 'keys.dart';
+import 'kinetic.dart';
 import 'lava.dart';
+import 'level.dart';
 import 'liquid.dart';
 import 'magnet.dart';
+import 'maraca.dart';
 import 'marblerun.dart';
 import 'marbles.dart';
 import 'mirrors.dart';
+import 'musicbox.dart';
 import 'orb.dart';
 import 'padlock.dart';
 import 'pegs.dart';
 import 'pen.dart';
 import 'rainstick.dart';
 import 'ratchet.dart';
+import 'roulette.dart';
 import 'safe.dart';
 import 'sand.dart';
 import 'scratch.dart';
 import 'sequins.dart';
 import 'slime.dart';
+import 'snapband.dart';
 import 'spinner.dart';
 import 'strings.dart';
 import 'switchboard.dart';
 import 'tape.dart';
 import 'textures.dart';
+import 'top.dart';
 import 'velcro.dart';
 import 'wheels.dart';
+import 'window.dart';
 import 'yoyo.dart';
 import 'zipper.dart';
 
@@ -120,7 +130,47 @@ enum Toy {
     MarbleRun.new,
   ),
   scratch('Scratch', 'Scrape it clean', Icons.brush_rounded, Scratch.new),
-  padlock('Padlock', 'Slide, turn, clunk', Icons.key_rounded, Padlock.new);
+  padlock('Padlock', 'Slide, turn, clunk', Icons.key_rounded, Padlock.new),
+  top('Spinning top', 'Flick and wobble', Icons.toys_rounded, Top.new),
+  kinetic(
+    'Kinetic sand',
+    'Slice and squash',
+    Icons.content_cut_rounded,
+    Kinetic.new,
+  ),
+  belt(
+    'Seat belt',
+    'Pull, click, release',
+    Icons.airline_seat_recline_normal_rounded,
+    Belt.new,
+  ),
+  roulette(
+    'Roulette',
+    'Rattle and settle',
+    Icons.donut_large_rounded,
+    Roulette.new,
+  ),
+  level('Spirit level', 'Find the flat', Icons.straighten_rounded, Level.new),
+  window('Rainy window', 'Wipe the fog', Icons.window_rounded, RainyWindow.new),
+  maraca(
+    'Maraca',
+    'Shake, shake, shake',
+    Icons.celebration_rounded,
+    Maraca.new,
+  ),
+  snapBand(
+    'Snap bracelet',
+    'Straighten and slap',
+    Icons.watch_rounded,
+    SnapBand.new,
+  ),
+  bubbleWand(
+    'Bubble wand',
+    'Blow and pop',
+    Icons.bubble_chart_outlined,
+    BubbleWand.new,
+  ),
+  musicBox('Music box', 'Crank a lullaby', Icons.piano_rounded, MusicBox.new);
 
   const Toy(this.title, this.hint, this.icon, this.build);
 

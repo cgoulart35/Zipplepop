@@ -17,12 +17,15 @@ import math
 import random
 import sys
 import wave
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 SOUNDS = Path(__file__).resolve().parent.parent / "assets" / "sounds"
-LOOKS = "candy neon pastel retro wood space ocean paper mono".split()
+LOOKS = ("candy neon pastel retro wood space ocean paper mono "
+         "candle garden ice steam plush").split()
 # Sounds that toys repeat many times a second.
-SURFACES = ["grain", "bead", "scrape", "shimmer", "rub", "rip", "peel"]
+SURFACES = ["grain", "bead", "scrape", "shimmer", "rub", "rip", "peel",
+            "squeak", "shake"]
 REPEATED = {"tick", "zip", *SURFACES}
 GAP = {"pastel": 0.045}
 SIZE = 2048
@@ -99,25 +102,34 @@ def alike(a, b):
     return sum(x * y for x, y in zip(a, b))
 
 
+def measure(key):
+    look, name = key
+    samples, loud = load(look, name), None
+    if name in REPEATED:
+        loud = dragging(
+            samples, GAP.get(look, 0.032 if name in SURFACES else 0.018))
+    return key, (spectrum(samples), fingerprint(samples), loud)
+
+
 def main():
     check = "--check" in sys.argv
     names = sorted(p.stem for p in (SOUNDS / "candy").glob("*.wav"))
     prints, problems = {}, []
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        measured = dict(pool.map(
+            measure, itertools.product(LOOKS, names), chunksize=8))
     for name in names:
         rows = {"hiss": [], "pitch": [], "drag": []}
         for look in LOOKS:
-            samples = load(look, name)
-            power = spectrum(samples)
-            prints[look, name] = fingerprint(samples)
+            power, prints[look, name], loud = measured[look, name]
             centre = sum(p * i for i, p in enumerate(power, 1)) / sum(power)
             static = hiss(power)
             rows["hiss"].append(f"{static:9.2f}")
             rows["pitch"].append(f"{centre * 44100 / SIZE:9.0f}")
-            if static > 0.12 and look != "paper":
+            # A shaker is meant to be a little grainy.
+            if static > (0.2 if name == "shake" else 0.12) and look != "paper":
                 problems.append(f"{look} {name} is mostly static ({static:.2f})")
             if name in REPEATED:
-                gap = GAP.get(look, 0.032 if name in SURFACES else 0.018)
-                loud = dragging(samples, gap)
                 rows["drag"].append(f"{loud:9.1f}")
                 if loud > -20:
                     problems.append(f"{look} {name} is loud when repeated ({loud:.1f} dB)")

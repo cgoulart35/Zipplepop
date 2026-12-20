@@ -123,6 +123,48 @@ void main() {
     expect(await picture(tester), clean);
   });
 
+  testWidgets('calm motion makes a wobble settle sooner', (tester) async {
+    Future<int> wobble({required bool calm}) async {
+      useFakeDevice(tester);
+      final settings = await pumpApp(tester, screens['phone']!);
+      settings.calm = calm;
+      await openToy(tester, Toy.coil);
+      await tester.dragFrom(
+        stage(tester, Toy.coil).center,
+        const Offset(0, 150),
+      );
+      var count = 0;
+      while (tester.binding.transientCallbackCount > 0) {
+        await frames(tester, 1);
+        count++;
+      }
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await frames(tester, 40);
+      return count;
+    }
+
+    final lively = await wobble(calm: false);
+    expect(await wobble(calm: true), lessThan(lively * .6));
+  });
+
+  testWidgets('a seat belt clicks in, holds, and lets go', (tester) async {
+    useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.belt);
+    final area = stage(tester, Toy.belt);
+    final open = await picture(tester);
+    await tester.dragFrom(area.center, Offset(0, area.height * .8));
+    await frames(tester, 120);
+    final locked = await picture(tester);
+    expect(locked, isNot(open));
+    await tester.dragFrom(area.center, const Offset(0, -200));
+    await frames(tester, 120);
+    expect(await picture(tester), locked);
+    await tester.tapAt(area.bottomCenter.translate(0, -area.height * .2));
+    await frames(tester, 120);
+    expect(await picture(tester), isNot(locked));
+  });
+
   testWidgets('the hint goes away on first touch', (tester) async {
     useFakeDevice(tester);
     await pumpApp(tester, screens['small phone']!);

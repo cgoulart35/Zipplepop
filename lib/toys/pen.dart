@@ -96,7 +96,7 @@ class _PenState extends ToyState<Pen> {
     _button = ease(_button, pushed);
     _tip = ease(_tip, shown);
     if (_flicking == null) {
-      _clipSpeed += (-_clip * 2600 - _clipSpeed * 9) * dt;
+      _clipSpeed += (-_clip * 2600 - _clipSpeed * settle(9)) * dt;
       _clip += _clipSpeed * dt;
       if (_clip.abs() < .004 && _clipSpeed.abs() < .2) {
         _clip = _clipSpeed = 0;

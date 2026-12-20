@@ -123,7 +123,7 @@ class _BlobState extends ToyState<Blob> {
           }
           force += (pull - before[i]) * weight * 700;
         }
-        _velocities[i] = (_velocities[i] + force * h) * exp(-4.2 * h);
+        _velocities[i] = (_velocities[i] + force * h) * exp(-settle(4.2) * h);
         _offsets[i] += _velocities[i] * h;
         energy = max(
           energy,

@@ -1,24 +1,21 @@
 # Toy ideas
 
 **Momentum**
-- Spinning top and gyroscope that wobble as they slow
-- Roulette wheel with a ball that rattles to a stop
+- Gyroscope
 - Infinite scroll wheel that feels like a heavy mouse wheel
 
 **Sensors**
-- Spirit level with a bubble that clicks at perfectly flat
 - Barometer balloon that swells as you climb stairs
-- Maraca: shake in rhythm
 
 **Texture**
 - Bubble wrap roll
-- Kinetic sand: slice, squash, rake
 
 **Clicks**
-- Light switch, seat belt buckle
+- Light switch
 
-**Calm**
-- Rain on a window
+**Web app (planned, not started)**
+- The same toys in a browser, so iPhones work without the App Store. Own domain, free hosting on GitHub Pages, works offline once added to the home screen.
+- Browsers limit it: no vibration on iPhone, no vibration strength on Android, and iPhones ask before allowing tilt.
 
 **Around the toys**
 - Left- and right-handed layouts

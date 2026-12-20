@@ -106,7 +106,7 @@ class _YoyoState extends ToyState<Yoyo> {
           feel.play(Sfx.clack, buzz: Buzz.heavy, pitch: .9);
         }
     }
-    _swingSpeed += (-sin(_swing) * 11 - _swingSpeed * .9) * dt;
+    _swingSpeed += (-sin(_swing) * 11 - _swingSpeed * settle(.9)) * dt;
     _swing = (_swing + _swingSpeed * dt).clamp(-.5, .5);
     if (_swing.abs() < .002 && _swingSpeed.abs() < .01) {
       _swing = _swingSpeed = 0;

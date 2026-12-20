@@ -43,10 +43,11 @@ void main() {
         final (volume, brightness) = measure(look, sfx);
         // Pastel is "soft and calm", so it is always the quietest.
         expect(calmVolume, lessThan(volume - 1.5), reason: look.name);
-        // Mono is meant to be gentle too.
-        if (look == Look.mono) continue;
+        // Mono and Candlelight are meant to be gentle too.
+        if (look == Look.mono || look == Look.candle) continue;
         volumes.add(volume);
-        if (look.index > Look.retro.index) continue;
+        const bright = {Look.candy, Look.neon, Look.retro};
+        if (!bright.contains(look)) continue;
         expect(calmBrightness, lessThan(brightness * 1.2), reason: look.name);
       }
       // Changing looks shouldn't change the volume.

@@ -8,6 +8,7 @@ import math
 import random
 import struct
 import wave
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 RATE = 44100
@@ -114,7 +115,19 @@ def textures(voice, base, seed, tail=0.03):
         "rub": part(0.45, 0.5, 1, 0.001),
         "rip": part(0.6, 1.9, 4, 0.034),
         "peel": part(1.05, 1.35, 2, 0.012),
+        "shake": part(1.9, 3.1, 6, 0.055),
+        # Catching and slipping quickly, like a wet finger on glass.
+        "squeak": (0.05 + tail, lambda t: sum(
+            voice(base * 1.1 * 1.1 ** i, t - 0.012 * i)
+            for i in range(5) if t >= 0.012 * i)),
     }
+
+
+def tine(freq, partials, fade, attack=0.001):
+    """One music box note. Partials are (multiple of the pitch, loudness)."""
+    return lambda t: min(1, t / attack) * sum(
+        size * sine(freq * ratio, t) * decay(t, fade * (0.6 + 0.4 * ratio))
+        for ratio, size in partials)
 
 
 def echo(voice, gap=0.085, fade=0.42, repeats=3):
@@ -167,6 +180,7 @@ def candy():
         "bowl": (2.4, bowl((392, 788, 1180), 0.35)),
         **textures(lambda f, t: math.sin(sweep(f, f * 1.7, 70)(t)) * decay(t, 130),
                    900, 200),
+        "note": (1.1, tine(1046.5, ((1, 1), (2.76, 0.3)), 5)),
     }
 
 
@@ -200,6 +214,7 @@ def neon():
         "bowl": (2.4, lambda t: fm(294, 2.0, 1.6, 1.2, 0.8)(t) * min(1, t / 0.25)),
         **textures(lambda f, t: fm(f, 1.5, 1.6, 110, 140)(t),
                    600, 210),
+        "note": (1.1, lambda t: fm(523.3, 3.0, 1.6, 5, 7)(t)),
     }
 
 
@@ -236,6 +251,7 @@ def pastel():
         "bowl": (2.4, bowl((262, 525), 0.5)),
         **textures(lambda f, t: sine(f, t) * decay(t, 85) * min(1, t / 0.006),
                    400, 220, 0.05),
+        "note": (1.1, tine(392, ((1, 1),), 4.5, 0.006)),
     }
 
 
@@ -274,6 +290,7 @@ def retro():
         "bowl": (2.4, lambda t: math.tanh(1.6 * bowl((330, 662), 0.2)(t))),
         **textures(lambda f, t: square(TAU * f * t) * decay(t, 120),
                    480, 230),
+        "note": (1.1, lambda t: square(TAU * 523.3 * t) * decay(t, 7)),
     }
 
 
@@ -309,6 +326,7 @@ def wood():
         "bowl": (2.4, bowl((220, 872), 0.25)),
         **textures(lambda f, t: block(f, 130)(t),
                    620, 240),
+        "note": (1.1, tine(523.3, ((1, 1), (3.93, 0.5), (9.2, 0.15)), 9)),
     }
 
 
@@ -338,6 +356,7 @@ def space():
         "bowl": (2.6, bowl((196, 294, 588), 0.5)),
         **textures(lambda f, t: pad(f, 42, 9)(t) * min(1, t / 0.003),
                    520, 250, 0.12),
+        "note": (1.1, echo(pad(349.2, 5), 0.18, 0.4)),
     }
 
 
@@ -373,6 +392,8 @@ def ocean():
         "bowl": (2.4, bowl((330, 496), 0.4)),
         **textures(lambda f, t: bubble(f * 0.7, f * 1.9, 45, 85)(t),
                    640, 260, 0.045),
+        "note": (1.1, lambda t: math.sin(sweep(470, 523.3, 40)(t)) * decay(t, 5)
+        + 0.45 * sine(1046.5, t) * decay(t, 7)),
     }
 
 
@@ -388,6 +409,7 @@ def paper():
         return lambda t: soft(t) * decay(t, fade) * min(1, t / 0.006)
 
     rub, pencil = hush(86, 0.12), rustle(83, 0.2, 55)
+    seeds = rustle(89, 0.6, 30)
     crease, scribble, crumple = noise(71, 0.16), noise(72, 0.13), noise(73, 0.12)
     shuffle, flap = noise(74, 0.12), sweep(230, 110, 30)
     return {
@@ -419,6 +441,11 @@ def paper():
         "rip": (0.07, lambda t: crease(t) * decay(t, 50) * abs(sine(70, t))),
         "peel": (0.06, lambda t: 0.5 * rub(t) * decay(t, 65)
                  + 0.5 * math.sin(sweep(700, 1000, 30)(t)) * decay(t, 80)),
+        "note": (1.1, string(523.3, 1.1, 4, 88)),
+        "shake": (0.07, lambda t: seeds(t) * abs(sine(45, t))),
+        "squeak": (0.07, lambda t: 0.4 * rub(t) * decay(t, 60)
+                   + math.sin(sweep(900, 1500, 18)(t) + sine(120, t))
+                   * decay(t, 45)),
     }
 
 
@@ -442,6 +469,182 @@ def mono():
         "bowl": (2.0, bowl((466,), 0.3)),
         **textures(lambda f, t: dot(f, 240)(t),
                    760, 280, 0.02),
+        "note": (1.1, dot(880, 11)),
+    }
+
+
+def candle():
+    """Low, round and hushed, for winding down."""
+    def glow(freq, fade, attack=0.004):
+        return lambda t: ((sine(freq, t) + 0.35 * sine(freq * 0.5, t)
+                           + 0.15 * sine(freq * 2, t) * decay(t, 30))
+                          * decay(t, fade) * min(1, t / attack))
+
+    flame, wax = hush(301, 0.12), sweep(300, 190, 16)
+    return {
+        "pop": (0.16, lambda t: math.sin(sweep(180, 300, 20)(t)) * decay(t, 26)
+                * min(1, t / 0.004) + 0.3 * flame(t) * decay(t, 60)),
+        "click": (0.07, glow(440, 75, 0.002)),
+        "clack": (0.14, glow(250, 38, 0.002)),
+        "tick": (0.04, glow(700, 130, 0.002)),
+        "zip": (0.05, glow(360, 90, 0.003)),
+        "boing": (0.55, lambda t: math.sin(
+            TAU * 115 * t + 1.6 * decay(t, 4) * sine(5, t)) * decay(t, 6.5)
+            * min(1, t / 0.01)),
+        "thud": (0.32, lambda t: (sine(98, t) + 0.4 * sine(196, t)) * decay(t, 13)
+                 * min(1, t / 0.005)),
+        "chime": (1.7, melody((293.7, 370.0, 440.0, 587.3), 0.15,
+                              lambda f, t: glow(f, 4)(t))),
+        "clink": (0.35, glow(830, 15)),
+        "pluck": (1.2, lambda t: glow(440, 5, 0.008)(t)),
+        "splash": (0.45, lambda t: math.sin(wax(t)) * decay(t, 10)
+                   * min(1, t / 0.015)),
+        "bowl": (2.6, bowl((147, 294, 441), 0.6)),
+        "note": (1.5, glow(523.3, 3.5, 0.004)),
+        **textures(lambda f, t: glow(f, 80)(t), 330, 300, 0.05),
+    }
+
+
+def garden():
+    """Chirps, petals and snapping twigs."""
+    def chirp(low, high, fade, flutter=28):
+        glide = sweep(low, high, 45)
+        return lambda t: (math.sin(glide(t) + 0.9 * sine(flutter, t))
+                          * decay(t, fade) * min(1, t / 0.002))
+
+    twig, leaf = noise(311, 0.3), hush(312, 0.2)
+    trill = melody((2100, 2500, 2200), 0.05,
+                   lambda f, t: chirp(f, f * 1.25, 45)(t))
+    return {
+        "pop": (0.12, lambda t: chirp(700, 1700, 45)(t)
+                + 0.3 * sine(350, t) * decay(t, 60)),
+        "click": (0.05, lambda t: 0.5 * twig(t) * decay(t, 330)
+                  + sine(1750, t) * decay(t, 130) + 0.5 * sine(820, t) * decay(t, 120)),
+        "clack": (0.1, lambda t: 0.5 * twig(t) * decay(t, 200)
+                  + sine(620, t) * decay(t, 65) + 0.5 * sine(1510, t) * decay(t, 90)),
+        "tick": (0.03, chirp(2700, 1800, 170)),
+        "zip": (0.045, chirp(1100, 1900, 100)),
+        "boing": (0.45, lambda t: math.sin(sweep(330, 240, 6)(t)
+                                           + 2.5 * sine(17, t) * decay(t, 5))
+                  * decay(t, 9)),
+        "thud": (0.22, lambda t: sine(125, t) * decay(t, 24)
+                 + 0.6 * sine(255, t) * decay(t, 34) + 0.6 * leaf(t) * decay(t, 40)),
+        "chime": (1.1, lambda t: trill(t) * 0.5 + melody(
+            (880.0, 1108.7, 1318.5), 0.1,
+            lambda f, u: chirp(f * 0.96, f, 7, 6)(u))(t)),
+        "clink": (0.2, chirp(2300, 1900, 28, 40)),
+        "pluck": (0.9, string(440, 1.0, 30, 313)),
+        "splash": (0.35, lambda t: leaf(t) * 1.2 * decay(t, 14) * min(1, t / 0.01)
+                   + 0.5 * trill(t) + 0.4 * sine(420, t) * decay(t, 16)),
+        "bowl": (2.4, bowl((587, 880), 0.3)),
+        "note": (1.0, lambda t: chirp(740, 784, 6, 7)(t)
+                 + 0.3 * sine(1568, t) * decay(t, 14)),
+        **textures(lambda f, t: 0.7 * chirp(f * 1.5, f, 110, 60)(t)
+                   + 0.6 * sine(f * 0.5, t) * decay(t, 110), 1250, 310),
+    }
+
+
+def ice():
+    """Crystal pings and tiny cracks."""
+    def ping(freq, fade):
+        return lambda t: (sine(freq, t) * decay(t, fade)
+                          + 0.55 * sine(freq * 2.32, t) * decay(t, fade * 1.5)
+                          + 0.35 * sine(freq * 4.25, t) * decay(t, fade * 2.2))
+
+    crack = noise(321, 0.5)
+    return {
+        "pop": (0.16, lambda t: ping(920, 30)(t) + 0.25 * crack(t) * decay(t, 500)),
+        "click": (0.06, ping(1650, 85)),
+        "clack": (0.12, lambda t: ping(700, 45)(t) + 0.4 * crack(t) * decay(t, 320)),
+        "tick": (0.035, ping(2450, 160)),
+        "zip": (0.05, ping(1150, 105)),
+        "boing": (0.5, lambda t: math.sin(TAU * 300 * t + 1.8 * sine(11, t))
+                  * decay(t, 8) + 0.3 * sine(1274, t) * decay(t, 14)),
+        "thud": (0.24, lambda t: sine(175, t) * decay(t, 19)
+                 + 0.35 * ping(520, 40)(t)),
+        "chime": (1.5, melody((1046.5, 1318.5, 1568.0, 2093.0), 0.085,
+                              lambda f, t: ping(f, 5)(t))),
+        "clink": (0.35, ping(2050, 16)),
+        "pluck": (1.1, ping(440, 6)),
+        "splash": (0.4, melody((1400, 1100, 1750, 900), 0.045,
+                               lambda f, t: ping(f, 26)(t))),
+        "bowl": (2.6, bowl((784, 1822), 0.2)),
+        "note": (1.4, ping(1046.5, 4)),
+        **textures(lambda f, t: ping(f, 115)(t), 1000, 320),
+    }
+
+
+def steam():
+    """Brass, clockwork and a little puff of steam."""
+    def brass(freq, fade):
+        return lambda t: sum(
+            sine(freq * ratio, t) * size * decay(t, fade * (0.7 + 0.3 * i))
+            for i, (ratio, size) in enumerate(
+                ((1, 1), (1.52, 0.6), (2.44, 0.5), (3.41, 0.3))))
+
+    puff, gear = hush(331, 0.3), noise(332, 0.35)
+    return {
+        "pop": (0.14, lambda t: math.sin(sweep(520, 300, 30)(t)) * decay(t, 34)
+                + 0.9 * puff(t) * decay(t, 60)),
+        "click": (0.06, lambda t: brass(900, 100)(t)
+                  + 0.3 * gear(t) * decay(t, 400)),
+        "clack": (0.13, lambda t: brass(380, 42)(t)
+                  + 0.4 * gear(t) * decay(t, 250)),
+        "tick": (0.03, brass(1300, 170)),
+        "zip": (0.045, brass(560, 105)),
+        "boing": (0.55, lambda t: brass(140, 7)(t) * (0.7 + 0.3 * sine(15, t))),
+        "thud": (0.28, lambda t: sine(110, t) * decay(t, 17)
+                 + 0.4 * brass(230, 30)(t)),
+        "chime": (1.4, melody((440.0, 554.4, 659.3, 880.0), 0.11,
+                              lambda f, t: brass(f, 4.5)(t))),
+        "clink": (0.3, brass(1080, 20)),
+        "pluck": (1.0, brass(220, 7)),
+        "splash": (0.4, lambda t: 1.6 * puff(t) * decay(t, 13) * min(1, t / 0.01)
+                   + 0.7 * math.sin(sweep(260, 420, 12)(t)) * decay(t, 13)),
+        "bowl": (2.5, bowl((247, 375, 603), 0.15)),
+        "note": (1.3, lambda t: sine(523.3, t) * decay(t, 5)
+                 + 0.9 * sine(1569.9, t) * decay(t, 7)
+                 + 0.5 * sine(2826, t) * decay(t, 14)),
+        **textures(lambda f, t: brass(f, 125)(t), 800, 337),
+    }
+
+
+def plush():
+    """Muffled squeaks and soft little boops."""
+    def boop(freq, fade, bend=1.35):
+        glide = sweep(freq * bend, freq, 35)
+        return lambda t: ((math.sin(glide(t)) + 0.25 * math.sin(3 * glide(t)))
+                          * decay(t, fade) * min(1, t / 0.005))
+
+    fluff = hush(341, 0.16)
+
+    def toy_squeak(t):
+        up = sweep(620, 1250, 22)(t)
+        return (math.sin(up) + 0.45 * math.sin(2 * up)) * math.sin(
+            math.pi * min(1, t / 0.16)) if t < 0.16 else 0.0
+
+    return {
+        "pop": (0.18, toy_squeak),
+        "click": (0.07, boop(680, 75)),
+        "clack": (0.13, lambda t: boop(360, 40)(t) + 0.7 * fluff(t) * decay(t, 60)),
+        "tick": (0.04, boop(1080, 140)),
+        "zip": (0.05, boop(500, 95, 0.7)),
+        "boing": (0.5, lambda t: math.sin(sweep(170, 320, 5)(t)
+                                          + 1.2 * sine(10, t)) * decay(t, 7)
+                  * min(1, t / 0.008)),
+        "thud": (0.26, lambda t: boop(120, 22, 1.5)(t) + 0.6 * boop(250, 30)(t)
+                 + 1.6 * fluff(t) * decay(t, 35)),
+        "chime": (1.2, melody((698.5, 880.0, 1046.5), 0.13,
+                              lambda f, t: boop(f, 9, 1.12)(t))),
+        "clink": (0.2, boop(1400, 30, 0.8)),
+        "pluck": (0.8, boop(440, 10, 1.25)),
+        "splash": (0.4, melody((420, 560, 340), 0.07,
+                               lambda f, t: boop(f, 24, 0.6)(t))),
+        "bowl": (2.2, bowl((349, 1047), 0.45)),
+        "note": (0.9, lambda t: (sine(659.3, t) + 0.3 * sine(1978, t)
+                                 + 0.4 * sine(329.6, t)) * decay(t, 9)
+                 * min(1, t / 0.006)),
+        **textures(lambda f, t: boop(f, 95)(t), 560, 340, 0.045),
     }
 
 
@@ -453,11 +656,11 @@ LOUDNESS = {
     "boing": -12, "thud": -10.5, "chime": -16, "clink": -19, "pluck": -15,
     "splash": -15, "bowl": -19,
     "grain": -29, "bead": -27, "scrape": -27, "shimmer": -29, "rub": -24,
-    "rip": -25, "peel": -26,
+    "rip": -25, "peel": -26, "squeak": -27, "shake": -27, "note": -17,
 }
 # Pastel promises calm, so it is always the quietest. Mono is for when
-# everything else is too much.
-OFFSET = {"pastel": -5, "mono": -3}
+# everything else is too much, and Candlelight is for bedtime.
+OFFSET = {"pastel": -5, "mono": -3, "candle": -3}
 
 
 def loudest(samples):
@@ -584,16 +787,29 @@ def save_hum(name, samples):
         f.writeframes(data)
 
 
+PACKS = (candy, neon, pastel, retro, wood, space, ocean, paper, mono,
+         candle, garden, ice, steam, plush)
+HUMS = (rain, waves, brown, fire, purr)
+
+
+def make_pack(index):
+    pack = PACKS[index]
+    folder = OUT / pack.__name__
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, (seconds, sample) in pack().items():
+        loudness = LOUDNESS[name] + OFFSET.get(pack.__name__, 0)
+        save(folder / f"{name}.wav", seconds, loudness, sample)
+
+
+def make_hum(index):
+    save_hum(HUMS[index].__name__, HUMS[index]())
+
+
 def main():
-    for pack in (candy, neon, pastel, retro, wood, space, ocean, paper, mono):
-        folder = OUT / pack.__name__
-        folder.mkdir(parents=True, exist_ok=True)
-        for name, (seconds, sample) in pack().items():
-            loudness = LOUDNESS[name] + OFFSET.get(pack.__name__, 0)
-            save(folder / f"{name}.wav", seconds, loudness, sample)
-    (OUT / "hum").mkdir(exist_ok=True)
-    for hum in (rain, waves, brown, fire, purr):
-        save_hum(hum.__name__, hum())
+    (OUT / "hum").mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        list(pool.map(make_pack, range(len(PACKS))))
+        list(pool.map(make_hum, range(len(HUMS))))
 
 
 if __name__ == "__main__":

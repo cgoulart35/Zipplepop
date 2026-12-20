@@ -75,7 +75,7 @@ class _StringsState extends ToyState<Strings> {
       if (_swing[i] == 0) continue;
       busy = true;
       _phase[i] += dt * (calm ? 22 : 48);
-      _swing[i] *= exp(-2.6 * dt);
+      _swing[i] *= exp(-settle(2.6) * dt);
       if (_swing[i] < .01) _swing[i] = 0;
     }
     return busy;

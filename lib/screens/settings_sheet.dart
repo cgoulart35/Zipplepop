@@ -175,7 +175,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           ),
           toggle(
             'Calm motion',
-            'Less blur, drifting and twinkling',
+            'Less bounce, wobble, blur and drifting',
             settings.calm,
             (on) => settings.calm = on,
           ),

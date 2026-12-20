@@ -117,7 +117,7 @@ class _ChimesState extends ToyState<Chimes> {
     for (var i = 0; i < _count; i++) {
       final pull = 9 * _longest / _length(i);
       _speeds[i] += -pull * sin(_angles[i] - _lean) * dt;
-      _speeds[i] *= exp(-.75 * dt);
+      _speeds[i] *= exp(-settle(.75) * dt);
       _angles[i] = (_angles[i] + _speeds[i] * dt).clamp(-.8, .8);
       _shine[i] = max(0, _shine[i] - dt * 1.8);
       energy = max(

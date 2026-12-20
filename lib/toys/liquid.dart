@@ -258,7 +258,7 @@ class _LiquidState extends ToyState<Liquid> {
   bool step(double dt) {
     final off = wrapAngle(_angle - _down);
     final before = _swing;
-    _swing += (-26 * sin(off) - 1.5 * _swing) * dt;
+    _swing += (-26 * sin(off) - settle(1.5) * _swing) * dt;
     _swing = _swing.clamp(-9, 9);
     _angle = wrapAngle(_angle + _swing * dt);
     _peak = max(_peak, _swing.abs());
@@ -287,7 +287,7 @@ class _LiquidState extends ToyState<Liquid> {
         final left = old[max(i - 1, 0)];
         final right = old[min(i + 1, _count - 1)];
         _speeds[i] += ((left + right - 2 * old[i]) * 900 - old[i] * 14) * h;
-        _speeds[i] *= exp(-1.6 * h);
+        _speeds[i] *= exp(-settle(1.6) * h);
         _heights[i] = (old[i] + _speeds[i] * h).clamp(-90, 90);
         busiest = max(busiest, _speeds[i].abs() + _heights[i].abs());
       }

@@ -26,7 +26,9 @@ Future<void> save(WidgetTester tester, String name) async {
   });
 }
 
-void main() {
+void main() => gallery(Look.values);
+
+void gallery(List<Look> looks) {
   setUpAll(() async {
     Future<ByteData> bytes(String path) async =>
         ByteData.sublistView(await File(path).readAsBytes());
@@ -43,7 +45,7 @@ void main() {
     }
   });
 
-  for (final look in Look.values) {
+  for (final look in looks) {
     testWidgets('gallery ${look.name}', (tester) async {
       debugDisableShadows = false;
       useFakeDevice(tester);

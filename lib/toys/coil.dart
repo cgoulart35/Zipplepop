@@ -84,7 +84,7 @@ class _CoilState extends ToyState<Coil> {
   bool step(double dt) {
     if (_pointer != null) return false;
     final before = _speed.dy;
-    _speed += (_pull * -150 - _speed * 1.5) * dt;
+    _speed += (_pull * -150 - _speed * settle(1.5)) * dt;
     _pull += _speed * dt;
     if (before.sign != _speed.dy.sign && _pull.dy.abs() > 14) {
       feel.play(

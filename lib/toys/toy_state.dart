@@ -25,6 +25,10 @@ abstract class ToyState<T extends StatefulWidget> extends State<T>
   bool calm = false;
   Size size = Size.zero;
 
+  /// How quickly bouncing and wobbling should die down: [rate] normally, and
+  /// much sooner when the player prefers less motion.
+  double settle(double rate) => calm ? rate * 3 : rate;
+
   bool _touched = false;
 
   /// Says how to play. Shown until the first touch, and read by screen readers.

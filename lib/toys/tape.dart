@@ -115,7 +115,10 @@ class _TapeState extends ToyState<Tape> {
       scrap
         ..speed = min(700, scrap.speed + 1500 * dt)
         ..angle += sin(scrap.at.dy / 60) * dt * 1.6
-        ..at += Offset(sin(scrap.at.dy / 70) * 130 * dt, scrap.speed * dt);
+        ..at += Offset(
+          sin(scrap.at.dy / 70) * (calm ? 30 : 130) * dt,
+          scrap.speed * dt,
+        );
     }
     _scraps.removeWhere((scrap) => scrap.at.dy > size.height + 30);
     return _scraps.isNotEmpty || _pointer == null && _lean != 0;

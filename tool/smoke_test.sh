@@ -13,7 +13,9 @@ app=io.github.cgoulart35.zipplepop
 toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle
   Textures Gears Keys Liquid "Pull cord" Sequins Safe Sand Chimes Orb
   Dominoes Pegs Velcro Magnet Coil Strings Abacus Mirrors Drums Lava
-  Slime Tape Pen Ratchet Yo-yo "Singing bowl" Rainstick "Marble run" Scratch Padlock)
+  Slime Tape Pen Ratchet Yo-yo "Singing bowl" Rainstick "Marble run" Scratch Padlock
+  "Spinning top" "Kinetic sand" "Seat belt" Roulette "Spirit level" "Rainy window"
+  Maraca "Snap bracelet" "Bubble wand" "Music box")
 out=build/smoke
 mkdir -p "$out"
 

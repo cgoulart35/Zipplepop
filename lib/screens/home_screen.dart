@@ -351,7 +351,7 @@ class _ToyCardState extends State<_ToyCard> {
         onTap: _open,
         onLongPress: widget.onLongPress,
         child: AnimatedScale(
-          scale: _pressed ? .94 : 1,
+          scale: _pressed && !Scope.calmOf(context) ? .94 : 1,
           duration: const Duration(milliseconds: 110),
           curve: Curves.easeOut,
           child: card,
