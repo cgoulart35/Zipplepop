@@ -5,6 +5,8 @@
 #
 # Usage: tool/smoke_test.sh <apk> [number of the toy to start from, 1 to 8]
 set -euo pipefail
+# Some Android versions show button text in capitals.
+shopt -s nocasematch
 apk=$1
 first=${2:-1}
 app=io.github.cgoulart35.zipplepop
@@ -51,7 +53,7 @@ tap_on() {
   see "$1"
   local box
   box=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null |
-    grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*" | head -1 |
+    grep -ioE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*" | head -1 |
     grep -oE '[0-9]+,[0-9]+' | tr '\n' ',')
   local x1 y1 x2 y2
   IFS=, read -r x1 y1 x2 y2 _ <<< "$box"
