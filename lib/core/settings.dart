@@ -28,6 +28,7 @@ class Settings extends ChangeNotifier {
           BuzzLevel.strong,
       _favorites = {...?_prefs.getStringList('favorites')},
       _hidden = {...?_prefs.getStringList('hidden')},
+      _pocketSound = _prefs.getBool('pocketSound') ?? false,
       _calm = _prefs.getBool('calm') ?? false;
 
   static Future<Settings> load() async => Settings(
@@ -41,6 +42,7 @@ class Settings extends ChangeNotifier {
           'calm',
           'favorites',
           'hidden',
+          'pocketSound',
         },
       ),
     ),
@@ -52,6 +54,7 @@ class Settings extends ChangeNotifier {
   Look? _soundPack;
   BuzzLevel _buzz;
   bool _calm;
+  bool _pocketSound;
   final Set<String> _favorites;
   final Set<String> _hidden;
 
@@ -68,6 +71,12 @@ class Settings extends ChangeNotifier {
   /// Reduces decorative motion. The system "reduce motion" setting also does.
   bool get calm => _calm;
 
+  /// Whether pocket mode makes sounds as well as vibrating.
+  bool get pocketSound => _pocketSound;
+
+  /// Favorite toys in the player's order.
+  Iterable<String> get favorites => _favorites;
+
   bool isFavorite(String toy) => _favorites.contains(toy);
   bool isHidden(String toy) => _hidden.contains(toy);
 
@@ -81,6 +90,18 @@ class Settings extends ChangeNotifier {
   void setHidden(String toy, bool on) {
     on ? _hidden.add(toy) : _hidden.remove(toy);
     if (on) _favorites.remove(toy);
+    _saveToys();
+  }
+
+  /// Puts a favorite where [target] is now, shifting the ones in between.
+  void moveFavorite(String toy, String target) {
+    final order = [..._favorites];
+    final to = order.indexOf(target);
+    if (toy == target || to < 0 || !order.remove(toy)) return;
+    order.insert(to, toy);
+    _favorites
+      ..clear()
+      ..addAll(order);
     _saveToys();
   }
 
@@ -113,6 +134,12 @@ class Settings extends ChangeNotifier {
   set buzz(BuzzLevel value) {
     _buzz = value;
     _prefs.setString('buzz', value.name);
+    notifyListeners();
+  }
+
+  set pocketSound(bool value) {
+    _pocketSound = value;
+    _prefs.setBool('pocketSound', value);
     notifyListeners();
   }
 

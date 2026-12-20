@@ -31,5 +31,4 @@
 - Custom color mixer
 - Per-toy tuning: heavier wheels, stiffer blob, more bubbles
 - Background hum to fidget over: brown noise, rain, purring
-- Pocket mode: the whole dark screen is one big toy with strong vibration, for use without looking. Accidental touches cannot leave it
 - Two-player mode: both hands, or two people, on one tablet

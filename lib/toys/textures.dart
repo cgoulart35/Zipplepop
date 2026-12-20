@@ -15,11 +15,11 @@ class Textures extends StatefulWidget {
 
 /// Each material is a pattern of vibrations laid out along the finger's path.
 enum _Material {
-  corduroy('Corduroy', Buzz.medium, Sfx.zip, 1, .5),
+  corduroy('Corduroy', Buzz.medium, Sfx.grain, 1, .5),
   gravel('Gravel', Buzz.heavy, Sfx.clack, .8, .45),
-  sandpaper('Sandpaper', Buzz.light, Sfx.zip, 1.7, .3),
+  sandpaper('Sandpaper', Buzz.light, Sfx.grain, 1.7, .3),
   bumps('Bumps', Buzz.heavy, Sfx.pop, .8, .5),
-  velvet('Velvet', Buzz.tick, Sfx.zip, .5, .15),
+  velvet('Velvet', Buzz.tick, Sfx.grain, .5, .15),
   ice('Cracking ice', Buzz.heavy, Sfx.clink, .7, .5);
 
   const _Material(this.title, this.buzz, this.sound, this.pitch, this.volume);

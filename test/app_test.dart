@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zipplepop/core/look.dart';
 import 'package:zipplepop/core/motion.dart';
 import 'package:zipplepop/core/settings.dart';
+import 'package:zipplepop/screens/pocket_screen.dart';
 import 'package:zipplepop/toys/catalog.dart';
 import 'package:zipplepop/toys/gears.dart';
 
@@ -107,6 +108,107 @@ void main() {
     expect(reloaded.isFavorite('spinner'), isTrue);
     settings.setFavorite('bubbles', true);
     expect(settings.isHidden('bubbles'), isFalse);
+  });
+
+  testWidgets('favorites can be dragged into any order', (tester) async {
+    useFakeDevice(tester);
+    final settings = await pumpApp(tester, screens['phone']!);
+    for (final toy in [Toy.gears, Toy.blob, Toy.zipper]) {
+      settings.setFavorite(toy.name, true);
+    }
+    await frames(tester, 5);
+    Future<void> drag(String from, String to) async {
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text(from)),
+      );
+      await frames(tester, 45);
+      await finger.moveTo(tester.getCenter(find.text(to)));
+      await frames(tester, 5);
+      await finger.up();
+      await frames(tester, 30);
+    }
+
+    await drag('Zipper', 'Gears');
+    expect(settings.favorites, ['zipper', 'gears', 'blob']);
+    await drag('Zipper', 'Blob');
+    expect(settings.favorites, ['gears', 'blob', 'zipper']);
+    // Everything else stays put.
+    await drag('Blob', 'Bubbles');
+    expect(settings.favorites, ['gears', 'blob', 'zipper']);
+    expect(Toy.shown(settings).take(4), [
+      Toy.gears,
+      Toy.blob,
+      Toy.zipper,
+      Toy.bubbles,
+    ]);
+    expect((await Settings.load()).favorites, ['gears', 'blob', 'zipper']);
+  });
+
+  testWidgets('pocket mode fits small screens and large text', (tester) async {
+    useFakeDevice(tester);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await pumpApp(tester, screens['small phone']!);
+    await tester.tap(find.byTooltip('Pocket mode'));
+    await frames(tester, 40);
+    await tester.tap(find.text('Start'));
+    await frames(tester, 40);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(PocketScreen), findsOneWidget);
+  });
+
+  testWidgets('pocket mode only leaves after a two-finger hold', (
+    tester,
+  ) async {
+    final buzzes = useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await tester.tap(find.byTooltip('Pocket mode'));
+    await frames(tester, 40);
+    await tester.tap(find.text('Start'));
+    await frames(tester, 40);
+    final pocket = find.byType(PocketScreen);
+
+    // One finger: taps, slides, long holds and Back never leave.
+    buzzes.clear();
+    final one = await tester.startGesture(const Offset(200, 400));
+    expect(buzzes, hasLength(1));
+    buzzes.clear();
+    for (var i = 0; i < 10; i++) {
+      await one.moveBy(const Offset(0, 22));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+    }
+    expect(buzzes.length, greaterThan(6));
+    buzzes.clear();
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(buzzes, isNotEmpty, reason: 'a resting finger feels a heartbeat');
+    await tester.pump(const Duration(seconds: 5));
+    await tester.binding.handlePopRoute();
+    await frames(tester, 30);
+    expect(pocket, findsOneWidget);
+
+    // Two fingers that let go early, or slide around, don't leave either.
+    var two = await tester.startGesture(const Offset(300, 400), pointer: 7);
+    await tester.pump(const Duration(milliseconds: 1500));
+    await two.up();
+    await tester.pump(const Duration(seconds: 3));
+    expect(pocket, findsOneWidget);
+    two = await tester.startGesture(const Offset(300, 400), pointer: 8);
+    await two.moveBy(const Offset(0, 90));
+    await tester.pump(const Duration(seconds: 3));
+    expect(pocket, findsOneWidget);
+    await two.up();
+
+    two = await tester.startGesture(const Offset(300, 400), pointer: 9);
+    for (var i = 0; i < 9; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    await one.up();
+    await two.up();
+    await frames(tester, 40);
+    expect(pocket, findsNothing);
+    expect(find.text('Bubbles'), findsOneWidget);
   });
 
   testWidgets('hiding every toy still leaves a way back', (tester) async {

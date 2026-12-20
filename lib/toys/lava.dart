@@ -90,9 +90,9 @@ class _LavaState extends ToyState<Lava> {
   void down(int pointer, Offset at) {
     _poke(at, Offset.zero, _unit * 1.3);
     feel.play(
-      Sfx.pop,
+      Sfx.splash,
       buzz: Buzz.medium,
-      pitch: .42 + random.nextDouble() * .12,
+      pitch: .5 + random.nextDouble() * .12,
       volume: .6,
     );
   }

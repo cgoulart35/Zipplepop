@@ -46,6 +46,18 @@ see() {
   exit 1
 }
 
+# Taps the button with this description.
+tap_on() {
+  see "$1"
+  local box
+  box=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null |
+    grep -oE "content-desc=\"$1\"[^>]*bounds=\"[^\"]*" | head -1 |
+    grep -oE '[0-9]+,[0-9]+' | tr '\n' ',')
+  local x1 y1 x2 y2
+  IFS=, read -r x1 y1 x2 y2 _ <<< "$box"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
 # Only emulators can fake a tilt.
 tilt() {
   adb emu sensor set acceleration "$1" < /dev/null > /dev/null 2>&1 ||
@@ -86,6 +98,18 @@ sleep 2
 adb shell am start -W -n "$app/.MainActivity"
 sleep 2
 alive "after coming back from the background"
+
+tap_on "Back to all toys"
+tap_on "Pocket mode"
+tap_on "Start"
+sleep 2
+adb shell input swipe $((w / 2)) $((h / 3)) $((w / 2)) $((h * 2 / 3)) 400
+adb shell input keyevent KEYCODE_BACK
+see "Pocket mode"
+alive "in pocket mode"
+adb exec-out screencap -p > "$out/pocket.png"
+echo "Played pocket mode"
+
 if adb logcat -d | grep -E "E flutter|FATAL EXCEPTION|Audio unavailable"; then
   echo "Errors were logged while playing."
   exit 1

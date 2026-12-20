@@ -1,9 +1,11 @@
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/feel.dart';
 import '../core/look.dart';
 import '../core/scope.dart';
 import '../toys/catalog.dart';
+import 'pocket_screen.dart';
 import 'settings_sheet.dart';
 import 'toy_screen.dart';
 
@@ -38,13 +40,25 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!settings.isFavorite(toy.name)) toy,
     ];
 
-    Widget heading(String text) => SliverPadding(
+    Widget heading(String text, {String? note}) => SliverPadding(
       padding: const EdgeInsets.fromLTRB(22, 12, 20, 0),
       sliver: SliverToBoxAdapter(
         child: Semantics(
           header: true,
-          child: Text(
-            text,
+          child: Text.rich(
+            TextSpan(
+              text: text,
+              children: [
+                if (note != null)
+                  TextSpan(
+                    text: '   $note',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+              ],
+            ),
             style: TextStyle(
               color: look.ink,
               fontSize: 18,
@@ -55,7 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
 
-    Widget grid(List<Toy> toys) => SliverPadding(
+    Widget grid(List<Toy> toys, {bool movable = false}) => SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
       sliver: SliverGrid.builder(
         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -66,12 +80,19 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisExtent: 126 + 54 * MediaQuery.textScalerOf(context).scale(1),
         ),
         itemCount: toys.length,
-        itemBuilder: (context, i) => _ToyCard(
-          key: ValueKey(toys[i]),
-          toy: toys[i],
-          editing: _editing,
-          onLongPress: () => _setEditing(true),
-        ),
+        itemBuilder: (context, i) => movable
+            ? _MovableCard(
+                key: ValueKey(toys[i]),
+                toy: toys[i],
+                before: i > 0 ? toys[i - 1] : null,
+                after: i + 1 < toys.length ? toys[i + 1] : null,
+              )
+            : _ToyCard(
+                key: ValueKey(toys[i]),
+                toy: toys[i],
+                editing: _editing,
+                onLongPress: () => _setEditing(true),
+              ),
       ),
     );
 
@@ -127,6 +148,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               )
                             else ...[
                               button(
+                                'Pocket mode',
+                                Icons.touch_app_rounded,
+                                () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const PocketIntro(),
+                                  ),
+                                ),
+                              ),
+                              button(
                                 'Choose favorites and hide toys',
                                 Icons.star_outline_rounded,
                                 () => _setEditing(true),
@@ -145,8 +175,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       grid(Toy.values)
                     else ...[
                       if (favorites.isNotEmpty) ...[
-                        heading('Favorites'),
-                        grid(favorites),
+                        heading(
+                          'Favorites',
+                          note: favorites.length > 1
+                              ? 'Hold and drag to reorder'
+                              : null,
+                        ),
+                        grid(favorites, movable: favorites.length > 1),
                         if (others.isNotEmpty) heading('More toys'),
                       ],
                       if (others.isNotEmpty) grid(others),
@@ -171,17 +206,84 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+/// A favorite that can be held and dragged onto another to take its place.
+class _MovableCard extends StatelessWidget {
+  const _MovableCard({
+    super.key,
+    required this.toy,
+    required this.before,
+    required this.after,
+  });
+
+  final Toy toy;
+  final Toy? before;
+  final Toy? after;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = Scope.of(context);
+    void move(Toy from, Toy to) {
+      scope.settings.moveFavorite(from.name, to.name);
+      scope.feel.play(Sfx.clack, buzz: Buzz.heavy);
+    }
+
+    final card = _ToyCard(toy: toy, editing: false);
+    return Semantics(
+      // Dragging is hard with a screen reader, so it gets plain actions.
+      customSemanticsActions: {
+        if (before case final before?)
+          const CustomSemanticsAction(label: 'Move earlier'): () =>
+              move(toy, before),
+        if (after case final after?)
+          const CustomSemanticsAction(label: 'Move later'): () =>
+              move(toy, after),
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) => DragTarget<Toy>(
+          onWillAcceptWithDetails: (details) {
+            if (details.data == toy) return false;
+            scope.feel.play(Sfx.tick, buzz: Buzz.medium);
+            return true;
+          },
+          onAcceptWithDetails: (details) => move(details.data, toy),
+          builder: (context, coming, _) => LongPressDraggable<Toy>(
+            data: toy,
+            onDragStarted: () => scope.feel.play(Sfx.pop, buzz: Buzz.heavy),
+            hapticFeedbackOnStart: false,
+            feedback: Material(
+              type: MaterialType.transparency,
+              child: SizedBox.fromSize(
+                size: constraints.biggest,
+                child: Opacity(
+                  opacity: .9,
+                  child: Transform.scale(scale: 1.05, child: card),
+                ),
+              ),
+            ),
+            childWhenDragging: Opacity(opacity: .3, child: card),
+            child: AnimatedScale(
+              scale: coming.isEmpty ? 1 : .88,
+              duration: const Duration(milliseconds: 130),
+              child: card,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ToyCard extends StatefulWidget {
   const _ToyCard({
     super.key,
     required this.toy,
     required this.editing,
-    required this.onLongPress,
+    this.onLongPress,
   });
 
   final Toy toy;
   final bool editing;
-  final VoidCallback onLongPress;
+  final VoidCallback? onLongPress;
 
   @override
   State<_ToyCard> createState() => _ToyCardState();

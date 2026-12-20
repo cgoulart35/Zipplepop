@@ -116,9 +116,9 @@ class _LiquidState extends ToyState<Liquid> {
     _splash(at, 600);
     _toss(local, Offset(sin(_angle), -cos(_angle)) * 620);
     feel.play(
-      Sfx.pop,
+      Sfx.splash,
       buzz: Buzz.medium,
-      pitch: .45 + random.nextDouble() * .25,
+      pitch: .85 + random.nextDouble() * .3,
       volume: .7,
     );
   }
@@ -173,9 +173,9 @@ class _LiquidState extends ToyState<Liquid> {
               min(hit * .5, 420) * (.5 + float.scale * 5),
             );
             feel.play(
-              Sfx.pop,
+              Sfx.splash,
               buzz: hit > 500 ? Buzz.heavy : Buzz.medium,
-              pitch: .9 - float.scale * 4,
+              pitch: 1.5 - float.scale * 6,
               volume: (hit / 900).clamp(.2, .9),
             );
           }

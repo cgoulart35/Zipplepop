@@ -99,9 +99,9 @@ enum Toy {
   final IconData icon;
   final Widget Function({Key? key}) build;
 
-  /// Toys to show, favorites first.
+  /// Toys to show: favorites in the player's order, then the rest.
   static List<Toy> shown(Settings settings) => [
-    ...values.where((toy) => settings.isFavorite(toy.name)),
+    for (final name in settings.favorites) ?values.asNameMap()[name],
     ...values.where(
       (toy) => !settings.isFavorite(toy.name) && !settings.isHidden(toy.name),
     ),

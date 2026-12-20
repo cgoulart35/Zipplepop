@@ -117,7 +117,7 @@ class _SandState extends ToyState<Sand> {
     final mark = _Mark([at]);
     _raking[pointer] = mark;
     _marks.add(mark);
-    feel.play(Sfx.zip, buzz: Buzz.light, pitch: .5, volume: .3);
+    feel.play(Sfx.grain, buzz: Buzz.light, pitch: .7, volume: .8);
     wake();
   }
 
@@ -127,12 +127,12 @@ class _SandState extends ToyState<Sand> {
     final stone = _dragging[pointer];
     if (stone != null) {
       _push(stone, at);
-      _grind(delta.distance, 14, .42, Buzz.medium);
+      _grind(delta.distance, 14, .6, Buzz.medium);
     } else {
       final mark = _raking[pointer];
       if (mark == null || (mark.points.last - at).distance < 5) return;
       mark.points.add(at);
-      _grind(delta.distance, 10, .6, Buzz.light);
+      _grind(delta.distance, 10, .9, Buzz.light);
     }
     _forget();
     wake();
@@ -183,10 +183,10 @@ class _SandState extends ToyState<Sand> {
     if (_travel < every) return;
     _travel = 0;
     feel.play(
-      Sfx.zip,
+      Sfx.grain,
       buzz: buzz,
       pitch: pitch + random.nextDouble() * .15,
-      volume: .3,
+      volume: .8,
     );
   }
 

@@ -74,7 +74,7 @@ class _VelcroState extends ToyState<Velcro> {
     if (_travel > (ripping ? 4 : 11)) {
       _travel = 0;
       feel.play(
-        Sfx.zip,
+        Sfx.rip,
         buzz: ripping ? Buzz.heavy : Buzz.tick,
         pitch: ripping ? .6 + random.nextDouble() * .4 : .4,
         volume: ripping ? 1 : .3,

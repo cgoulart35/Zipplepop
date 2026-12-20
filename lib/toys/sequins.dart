@@ -55,7 +55,7 @@ class _SequinsState extends ToyState<Sequins> {
     }
     if (!changed) return;
     feel.play(
-      Sfx.zip,
+      Sfx.grain,
       buzz: Buzz.medium,
       pitch: (flipped ? 1.2 : .9) + random.nextDouble() * .2,
       volume: .5,
