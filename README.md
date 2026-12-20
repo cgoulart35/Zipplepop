@@ -11,7 +11,7 @@ Free, no ads, no accounts, no tracking, and it works entirely offline.
 1. On your phone, [**download Zipplepop.apk**](https://github.com/cgoulart35/Zipplepop/releases/latest/download/Zipplepop.apk).
 2. Open the file and tap **Install**. The first time, Android asks you to allow installs from your browser.
 
-New versions install over the old one and keep your settings.
+New versions install over the old one and keep your settings. To look for one, open the app's settings and tap **Check for updates**.
 
 ## What's inside
 

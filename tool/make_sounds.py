@@ -188,7 +188,7 @@ def pastel():
             (523.3, 659.3, 784.0, 1046.5), 0.11,
             lambda f, t: wood(f, 4)(t))),
         "clink": (0.28, wood(990, 20)),
-        "pluck": (1.2, string(440, 1.3, 220, 43)),
+        "pluck": (1.2, string(440, 1.3, 600, 43)),
         "rip": (0.08, lambda t: tear(t) * decay(t, 45) * min(1, t / 0.007)),
         "splash": (0.4, lambda t: math.sin(ripple(t)) * decay(t, 11)
                    * min(1, t / 0.012)),

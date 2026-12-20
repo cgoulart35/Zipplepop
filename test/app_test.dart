@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zipplepop/core/look.dart';
@@ -210,6 +211,39 @@ void main() {
     expect(pocket, findsNothing);
     expect(find.text('Bubbles'), findsOneWidget);
   });
+
+  for (final (installer, shown) in [
+    (null, true),
+    ('com.google.android.packageinstaller', true),
+    ('com.android.vending', false),
+    ('com.sec.android.app.samsungapps', false),
+  ]) {
+    testWidgets('update link ${shown ? 'shows' : 'is hidden'} when installed '
+        'by $installer', (tester) async {
+      useFakeDevice(tester);
+      final calls = <String>[];
+      const channel = MethodChannel('zipplepop/install');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        return call.method == 'info'
+            ? {'installer': installer, 'version': '1.2.3'}
+            : true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await pumpApp(tester, screens['phone']!);
+      await tester.tap(find.byTooltip('Looks and settings'));
+      await frames(tester, 40);
+      final link = find.text('Check for updates');
+      expect(link, shown ? findsOneWidget : findsNothing);
+      if (!shown) return;
+      expect(find.textContaining('1.2.3'), findsOneWidget);
+      await tester.ensureVisible(link);
+      await frames(tester, 20);
+      await tester.tap(link);
+      expect(calls, ['info', 'openReleases']);
+    });
+  }
 
   testWidgets('hiding every toy still leaves a way back', (tester) async {
     useFakeDevice(tester);

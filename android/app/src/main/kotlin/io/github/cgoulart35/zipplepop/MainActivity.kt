@@ -1,6 +1,10 @@
 package io.github.cgoulart35.zipplepop
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.hardware.display.DisplayManager
+import android.net.Uri
+import android.os.Build
 import android.view.Display
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
@@ -24,6 +28,20 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zipplepop/install")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "info" -> result.success(
+                        mapOf(
+                            "installer" to installer(),
+                            "version" to packageManager.getPackageInfo(packageName, 0).versionName,
+                        ),
+                    )
+                    "openReleases" -> result.success(openReleases())
+                    else -> result.notImplemented()
+                }
+            }
+
         val buzzer = Buzzer(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zipplepop/buzz")
             .setMethodCallHandler { call, result ->
@@ -35,6 +53,26 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+    }
+
+    /** The app that installed this one, such as the Play Store, or null if unknown. */
+    private fun installer(): String? =
+        if (Build.VERSION.SDK_INT >= 30) {
+            packageManager.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getInstallerPackageName(packageName)
+        }
+
+    /** Opens the browser, so the app itself never needs internet access. */
+    private fun openReleases(): Boolean {
+        val page = Uri.parse("https://github.com/cgoulart35/Zipplepop/releases/latest")
+        return try {
+            startActivity(Intent(Intent.ACTION_VIEW, page))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
     }
 
     /** Keeps the screen on, but as dim as it goes. Only affects this app's window. */

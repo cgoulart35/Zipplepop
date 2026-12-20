@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/feel.dart';
+import '../core/install.dart';
 import '../core/look.dart';
 import '../core/scope.dart';
 import '../core/settings.dart';
@@ -14,8 +15,15 @@ Future<void> showSettings(BuildContext context) => showModalBottomSheet<void>(
   builder: (_) => const _SettingsSheet(),
 );
 
-class _SettingsSheet extends StatelessWidget {
+class _SettingsSheet extends StatefulWidget {
   const _SettingsSheet();
+
+  @override
+  State<_SettingsSheet> createState() => _SettingsSheetState();
+}
+
+class _SettingsSheetState extends State<_SettingsSheet> {
+  late final _version = sideloadedVersion();
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +133,21 @@ class _SettingsSheet extends StatelessWidget {
             'Less blur, drifting and twinkling',
             settings.calm,
             (on) => settings.calm = on,
+          ),
+          FutureBuilder(
+            future: _version,
+            builder: (context, snapshot) => switch (snapshot.data) {
+              null => const SizedBox.shrink(),
+              final version => ListTile(
+                title: const Text('Check for updates'),
+                subtitle: Text('You have $version. Opens GitHub'),
+                trailing: const Icon(Icons.open_in_new_rounded),
+                onTap: () {
+                  scope.feel.play(Sfx.click, buzz: Buzz.medium);
+                  openReleases().ignore();
+                },
+              ),
+            },
           ),
         ],
       ),
