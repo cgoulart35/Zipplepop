@@ -1,0 +1,85 @@
+name: Emulator
+
+# Opens every toy on simulated Android phones.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emulator-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          java: "true"
+          cache: "true"
+      - run: flutter build apk --release
+        env:
+          # Impeller crashes these emulators, though not real phones.
+          ENABLE_IMPELLER: "false"
+      - run: tool/check_apk.sh build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 3
+
+  play:
+    name: Play (${{ matrix.name }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: android14-bubbles, api: 34, first: 1 }
+          - { name: android14-spinner, api: 34, first: 4 }
+          - { name: android15-bubbles, api: 35, first: 1 }
+          - { name: android15-wheels, api: 35, first: 6 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-apk
+          path: build
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: default
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          cores: 4
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: tool/smoke_test.sh build/app-release.apk ${{ matrix.first }}
+      - if: always()
+        run: sudo dmesg | grep -iE 'oom|killed|segfault|qemu' | tail -20 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-${{ matrix.name }}
+          path: build/smoke
+          retention-days: 7

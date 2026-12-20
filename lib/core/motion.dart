@@ -15,9 +15,9 @@ const _display = MethodChannel('zipplepop/display');
 @visibleForTesting
 Vec3 toScreen(double x, double y, double z, int quarterTurns) =>
     switch (quarterTurns % 4) {
-      1 => (x: y, y: -x, z: z),
+      1 => (x: -y, y: x, z: z),
       2 => (x: -x, y: -y, z: z),
-      3 => (x: -y, y: x, z: z),
+      3 => (x: y, y: -x, z: z),
       _ => (x: x, y: y, z: z),
     };
 

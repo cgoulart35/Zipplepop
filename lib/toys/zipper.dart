@@ -43,7 +43,7 @@ class _ZipperState extends ToyState<Zipper> {
   double get _slider => _top + _open * _travel;
 
   @override
-  String get semanticLabel => 'A big zipper. Drag or flick it open and shut.';
+  String get semanticLabel => 'Drag or flick the zipper.';
 
   @override
   void layout() {

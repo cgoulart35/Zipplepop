@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/feel.dart';
 import '../core/look.dart';
 import '../core/scope.dart';
+import '../core/settings.dart';
 
 Future<void> showSettings(BuildContext context) => showModalBottomSheet<void>(
   context: context,
@@ -74,11 +75,50 @@ class _SettingsSheet extends StatelessWidget {
             settings.sound,
             (on) => settings.sound = on,
           ),
-          toggle(
-            'Vibration',
-            'Also needs touch vibration on in your phone settings',
-            settings.haptics,
-            (on) => settings.haptics = on,
+          if (settings.sound)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final pack in [null, ...Look.values])
+                    ChoiceChip(
+                      label: Text(
+                        pack == null ? 'Match look' : '${pack.title} sounds',
+                      ),
+                      selected: settings.soundPack == pack,
+                      onSelected: (_) {
+                        settings.soundPack = pack;
+                        scope.feel.play(Sfx.chime, buzz: Buzz.medium);
+                      },
+                    ),
+                ],
+              ),
+            ),
+          const ListTile(
+            title: Text('Vibration'),
+            subtitle: Text(
+              'Feel nothing? Check vibration in your phone settings',
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final level in BuzzLevel.values)
+                  ChoiceChip(
+                    label: Text(level.title),
+                    selected: settings.buzz == level,
+                    onSelected: (_) {
+                      settings.buzz = level;
+                      scope.feel.play(Sfx.clack, buzz: Buzz.heavy);
+                    },
+                  ),
+              ],
+            ),
           ),
           toggle(
             'Calm motion',

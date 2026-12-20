@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
 # Installs an APK on the connected emulator or phone, opens every toy, plays
-# with it, and fails if the app crashes. Screenshots go to build/smoke.
+# with it, and fails if a toy does not open or the app crashes.
+# Screenshots go to build/smoke.
+#
+# Usage: tool/smoke_test.sh <apk> [number of the toy to start from, 1 to 8]
 set -euo pipefail
 apk=$1
+first=${2:-1}
 app=io.github.cgoulart35.zipplepop
+toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle
+  Textures Gears Keys Liquid "Pull cord" Sequins Safe Sand Chimes Orb
+  Dominoes Pegs Velcro Magnet Coil Strings Abacus Mirrors Drums Lava)
 out=build/smoke
 mkdir -p "$out"
+
+# A dead emulator makes adb wait forever, so give up instead.
+adb_path=$(type -P adb)
+adb() { timeout 60 "$adb_path" "$@"; }
 trap 'adb logcat -d > "$out/logcat.txt"' EXIT
 
 alive() {
@@ -16,28 +27,58 @@ alive() {
   fi
 }
 
+# Waits until something with this description is on screen.
+see() {
+  local screen
+  for _ in 1 2 3 4 5 6; do
+    screen=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null || true)
+    if [[ "$screen" == *"$1"* ]]; then
+      return
+    fi
+    if [[ "$screen" == *"responding"* ]]; then
+      echo "Closing a pop-up from another app"
+      adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null
+    fi
+    sleep 1
+  done
+  adb exec-out screencap -p > "$out/missing.png"
+  echo "Not on screen: $1"
+  exit 1
+}
+
+# Only emulators can fake a tilt.
+tilt() {
+  adb emu sensor set acceleration "$1" < /dev/null > /dev/null 2>&1 ||
+    echo "Could not tilt the device (normal on a real phone)"
+}
+
+# Slow emulators show "not responding" pop-ups for other apps.
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$apk"
 adb logcat -c
 adb shell am start -W -n "$app/.MainActivity"
-sleep 8
+see "Looks and settings"
 alive "on launch"
 adb exec-out screencap -p > "$out/00-home.png"
 
 size=$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+')
 w=${size%x*} h=${size#*x}
-# Open the first toy, then step through the rest with the Next button.
-adb shell input tap $((w / 4)) $((h / 6))
-sleep 2
-for i in $(seq -w 1 10); do
+column=$(((first - 1) % 2)) row=$(((first - 1) / 2))
+adb shell input tap $((w * (1 + 2 * column) / 4)) $((h * (23 + 21 * row) / 100))
+for i in $(seq 0 $((${#toys[@]} - 1))); do
+  toy=${toys[$(((first - 1 + i) % ${#toys[@]}))]}
+  next=${toys[$(((first + i) % ${#toys[@]}))]}
+  echo "Opening $toy"
+  see "Next toy: $next"
   adb shell input swipe $((w / 2)) $((h * 45 / 100)) $((w * 3 / 4)) $((h * 65 / 100)) 120
   adb shell input tap $((w / 2)) $((h / 2))
-  adb emu sensor set acceleration 4:8:3 > /dev/null 2>&1 || true
+  tilt 4:8:3
   sleep 1
-  alive "in toy $i"
-  adb exec-out screencap -p > "$out/$i-toy.png"
-  adb emu sensor set acceleration 0:9.8:0 > /dev/null 2>&1 || true
-  adb shell input tap $((w - w / 14)) $((h * 6 / 100))
-  sleep 1
+  alive "in $toy"
+  adb exec-out screencap -p > "$out/${toy// /-}.png"
+  tilt 0:9.8:0
+  echo "Played $toy"
+  adb shell input tap $((w - w / 14)) $((h * 85 / 1000))
 done
 
 adb shell input keyevent KEYCODE_HOME

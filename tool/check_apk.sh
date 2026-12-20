@@ -5,15 +5,16 @@ set -euo pipefail
 apk=$1
 tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
 
-# Apps define this one themselves. It grants access to nothing.
+# Vibration is the whole point. Apps define the other one themselves, and it
+# grants access to nothing.
 permissions=$("$tools/aapt2" dump permissions "$apk" | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p")
-unexpected=$(grep -v 'DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$' <<< "$permissions" || true)
+unexpected=$(grep -vE '^android\.permission\.VIBRATE$|DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION$' <<< "$permissions" || true)
 if [[ -n "$unexpected" ]]; then
-  echo "Unexpected permissions. Zipplepop promises to need none:"
+  echo "Unexpected permissions. Zipplepop promises to need only vibration:"
   echo "$unexpected"
   exit 1
 fi
-echo "Permissions: none"
+echo "Permissions: vibration only"
 
 certificate=$("$tools/apksigner" verify --print-certs "$apk" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
 echo "Signed by: $certificate"

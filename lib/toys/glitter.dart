@@ -33,8 +33,7 @@ class _GlitterState extends ToyState<Glitter> {
   double _still = 0;
 
   @override
-  String get semanticLabel =>
-      'A glitter jar. Shake your device or swirl with a finger.';
+  String get semanticLabel => 'Shake your phone, or swirl with a finger.';
 
   @override
   Motion createMotion() => Motion(

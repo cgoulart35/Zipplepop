@@ -41,6 +41,12 @@ List<String> useFakeDevice(WidgetTester tester) {
     const MethodChannel('zipplepop/display'),
     (_) async => 0,
   );
+  messenger.setMockMethodCallHandler(const MethodChannel('zipplepop/buzz'), (
+    call,
+  ) async {
+    buzzes.add('${call.arguments}');
+    return null;
+  });
   return buzzes;
 }
 

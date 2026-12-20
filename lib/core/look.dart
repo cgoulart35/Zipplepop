@@ -127,7 +127,7 @@ enum Look {
 
   /// Paints [path] as a solid object made of this look's material.
   ///
-  /// Set [light] for shapes drawn in large numbers each frame: it skips blurs.
+  /// Set [light] for shapes drawn in large numbers each frame: it skips blurs and clips.
   void solid(
     Canvas canvas,
     Path path,
@@ -155,14 +155,25 @@ enum Look {
           stops: const [0, .55, 1],
         ).createShader(box);
         canvas.drawPath(path, fill);
-        canvas.save();
-        canvas.clipPath(path);
-        final shine = Rect.fromLTWH(
-          box.left + box.width * .1,
-          box.top + box.height * .05,
-          box.width * .8,
-          box.height * .4,
-        );
+        // Clipping is slow, so shapes drawn in bulk get a smaller shine that
+        // already fits inside them.
+        final shine = light
+            ? Rect.fromLTWH(
+                box.left + box.width * .2,
+                box.top + box.height * .08,
+                box.width * .6,
+                box.height * .36,
+              )
+            : Rect.fromLTWH(
+                box.left + box.width * .1,
+                box.top + box.height * .05,
+                box.width * .8,
+                box.height * .4,
+              );
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+        }
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             shine,
@@ -175,7 +186,7 @@ enum Look {
               colors: [Color(0x99FFFFFF), Color(0x0DFFFFFF)],
             ).createShader(shine),
         );
-        canvas.restore();
+        if (!light) canvas.restore();
       case Finish.glow:
         final line = Paint()
           ..style = PaintingStyle.stroke

@@ -26,6 +26,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Flutter's Impeller renderer crashes the graphics of GitHub's emulators
+        // (not real phones), so the emulator workflow turns it off.
+        manifestPlaceholders["enableImpeller"] = System.getenv("ENABLE_IMPELLER") ?: "true"
     }
 
     // CI provides these for releases. Without them, builds use the debug key.

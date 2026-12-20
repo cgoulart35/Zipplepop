@@ -15,7 +15,7 @@ New versions install over the old one and keep your settings.
 
 ## What's inside
 
-Ten toys: Bubbles, Zipper, Switches, Spinner, Blob, Wheels, Marbles (tilt), Compass (turn around), Glitter (shake) and Cradle. Each works in four looks: Candy, Glow, Pastel and Retro. More are planned in [docs/IDEAS.md](docs/IDEAS.md).
+Thirty toys: Bubbles, Zipper, Switches, Spinner, Blob, Wheels, Marbles (tilt), Compass (turn around), Glitter (shake), Cradle, Textures, Gears, Keys, Liquid (tilt), Pull cord, Sequins, Safe, Sand, Chimes (sway), Orb, Dominoes, Pegs, Velcro, Magnet, Coil, Strings, Abacus, Mirrors, Drums and Lava. Star your favorites to keep them on top, and hide the rest. Each works in four looks: Candy, Glow, Pastel and Retro. Every look has its own sounds, which you can mix and match, and vibration strength is adjustable. More are planned in [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Develop
 
@@ -34,10 +34,10 @@ flutter test tool/icon_test.dart       # regenerate the app icons
 ## Release
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag -m "Zipplepop v0.2.0" v0.2.0 && git push origin v0.2.0
 ```
 
-GitHub then tests the app on an emulator, builds it, signs it and publishes a [release](https://github.com/cgoulart35/Zipplepop/releases). See [docs/STORES.md](docs/STORES.md) for Google Play and the App Store.
+GitHub then tests the app, builds it, signs it and publishes a [release](https://github.com/cgoulart35/Zipplepop/releases). See [docs/STORES.md](docs/STORES.md) for Google Play and the App Store.
 
 ## Maintain with Claude Code
 

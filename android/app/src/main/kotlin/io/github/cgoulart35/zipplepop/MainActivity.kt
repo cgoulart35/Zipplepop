@@ -19,5 +19,17 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+
+        val buzzer = Buzzer(this)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zipplepop/buzz")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "play") {
+                    val strength = call.argument<Double>("strength") ?: 0.0
+                    buzzer.play(call.argument<String>("kind") ?: "", strength.toFloat())
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 }

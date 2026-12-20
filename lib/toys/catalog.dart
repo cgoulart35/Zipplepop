@@ -1,13 +1,34 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/settings.dart';
+import 'abacus.dart';
 import 'blob.dart';
 import 'bubbles.dart';
+import 'chimes.dart';
+import 'coil.dart';
 import 'compass.dart';
+import 'cord.dart';
 import 'cradle.dart';
+import 'dominoes.dart';
+import 'drums.dart';
+import 'gears.dart';
 import 'glitter.dart';
+import 'keys.dart';
+import 'lava.dart';
+import 'liquid.dart';
+import 'magnet.dart';
 import 'marbles.dart';
+import 'mirrors.dart';
+import 'orb.dart';
+import 'pegs.dart';
+import 'safe.dart';
+import 'sand.dart';
+import 'sequins.dart';
 import 'spinner.dart';
+import 'strings.dart';
 import 'switchboard.dart';
+import 'textures.dart';
+import 'velcro.dart';
 import 'wheels.dart';
 import 'zipper.dart';
 
@@ -29,7 +50,47 @@ enum Toy {
   marbles('Marbles', 'Tilt to roll', Icons.scatter_plot_rounded, Marbles.new),
   compass('Compass', 'Turn around', Icons.explore_rounded, Compass.new),
   glitter('Glitter', 'Shake it up', Icons.auto_awesome_rounded, Glitter.new),
-  cradle('Cradle', 'Swing and clack', Icons.workspaces_rounded, Cradle.new);
+  cradle('Cradle', 'Swing and clack', Icons.workspaces_rounded, Cradle.new),
+  textures(
+    'Textures',
+    'Feel with a finger',
+    Icons.texture_rounded,
+    Textures.new,
+  ),
+  gears('Gears', 'All turn together', Icons.settings_rounded, Gears.new),
+  keys('Keys', 'Click and thock', Icons.keyboard_alt_rounded, Keys.new),
+  liquid('Liquid', 'Tilt and slosh', Icons.water_drop_rounded, Liquid.new),
+  cord(
+    'Pull cord',
+    'Yank and whirr',
+    Icons.vertical_align_bottom_rounded,
+    Cord.new,
+  ),
+  sequins('Sequins', 'Stroke to flip', Icons.grain_rounded, Sequins.new),
+  safe('Safe', 'Crack it by feel', Icons.lock_rounded, Safe.new),
+  sand('Sand', 'Rake and smooth', Icons.waves_rounded, Sand.new),
+  chimes('Chimes', 'Brush or sway', Icons.music_note_rounded, Chimes.new),
+  orb('Orb', 'Hold and breathe', Icons.self_improvement_rounded, Orb.new),
+  dominoes(
+    'Dominoes',
+    'Knock them down',
+    Icons.view_column_rounded,
+    Dominoes.new,
+  ),
+  pegs('Pegs', 'Drop and plink', Icons.change_history_rounded, Pegs.new),
+  velcro('Velcro', 'Rip and stick', Icons.layers_rounded, Velcro.new),
+  magnet('Magnet', 'Needles follow', Icons.near_me_rounded, Magnet.new),
+  coil('Coil', 'Stretch and boing', Icons.all_inclusive_rounded, Coil.new),
+  strings('Strings', 'Strum along', Icons.queue_music_rounded, Strings.new),
+  abacus('Abacus', 'Slide and clack', Icons.linear_scale_rounded, Abacus.new),
+  mirrors(
+    'Mirrors',
+    'Draw patterns',
+    Icons.filter_vintage_rounded,
+    Mirrors.new,
+  ),
+  drums('Drums', 'Tap a beat', Icons.album_rounded, Drums.new),
+  lava('Lava', 'Warm and stir', Icons.local_fire_department_rounded, Lava.new);
 
   const Toy(this.title, this.hint, this.icon, this.build);
 
@@ -38,5 +99,18 @@ enum Toy {
   final IconData icon;
   final Widget Function({Key? key}) build;
 
-  Toy get next => values[(index + 1) % values.length];
+  /// Toys to show, favorites first.
+  static List<Toy> shown(Settings settings) => [
+    ...values.where((toy) => settings.isFavorite(toy.name)),
+    ...values.where(
+      (toy) => !settings.isFavorite(toy.name) && !settings.isHidden(toy.name),
+    ),
+  ];
+
+  /// The toy after this one among those shown.
+  Toy next(Settings settings) {
+    final toys = shown(settings);
+    if (toys.isEmpty) return this;
+    return toys[(toys.indexOf(this) + 1) % toys.length];
+  }
 }
