@@ -32,6 +32,9 @@ class _BubbleWandState extends ToyState<BubbleWand> {
 
   final _bubbles = <_Bubble>[];
   final _growing = <int, _Bubble>{};
+
+  /// Fingers that came down on a bubble. They pop, and leave the wand alone.
+  final _poking = <int>{};
   Offset _wand = Offset.zero;
   double _unit = 40;
   double _time = 0;
@@ -65,6 +68,7 @@ class _BubbleWandState extends ToyState<BubbleWand> {
       if (bubble.popped != null) continue;
       if ((bubble.at - at).distance > bubble.radius + 12) continue;
       _pop(bubble);
+      _poking.add(pointer);
       return wake();
     }
     _wand = at;
@@ -92,7 +96,7 @@ class _BubbleWandState extends ToyState<BubbleWand> {
 
   @override
   void move(int pointer, Offset at, Offset delta, Duration time) {
-    _wand = at;
+    if (!_poking.contains(pointer)) _wand = at;
     final bubble = _growing[pointer];
     if (bubble == null) {
       // Swiping through bubbles pops them too.
@@ -131,6 +135,7 @@ class _BubbleWandState extends ToyState<BubbleWand> {
 
   @override
   void up(int pointer) {
+    _poking.remove(pointer);
     _release(pointer);
     wake();
   }

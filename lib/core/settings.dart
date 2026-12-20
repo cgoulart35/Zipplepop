@@ -19,19 +19,29 @@ enum BuzzLevel {
 
 /// Steady sounds that can play behind the toys.
 enum Hum {
+  // Weather and water, creatures, cozy things, machines, then plain noise from
+  // the brightest to the deepest.
   rain('Rain'),
   thunder('Distant thunder'),
   waves('Waves'),
   stream('Stream'),
   underwater('Underwater'),
   wind('Wind in the trees'),
+  birds('Morning birds'),
   crickets('Night crickets'),
-  fire('Campfire'),
-  fan('Fan'),
-  train('Train'),
-  brown('Brown noise'),
+  frogs('Frog pond'),
   purr('Purring cat'),
-  heart('Heartbeat');
+  heart('Heartbeat'),
+  fire('Campfire'),
+  chimes('Wind chimes'),
+  drift('Drifting notes'),
+  clock('Ticking clock'),
+  train('Train'),
+  fan('Fan'),
+  white('White noise'),
+  pink('Pink noise'),
+  green('Green noise'),
+  brown('Brown noise');
 
   const Hum(this.title);
 

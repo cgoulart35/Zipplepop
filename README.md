@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/ads%20%26%20tracking-none-35cf8d" alt="No ads or tracking">
 </p>
 
-**Fifty fidget toys for busy hands and busy brains.** Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
+**Fifty-two fidget toys for busy hands and busy brains.** Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
 
 <p align="center">
   <a href="https://github.com/cgoulart35/Zipplepop/releases/latest/download/Zipplepop.apk"><b>⬇ Download for Android</b></a>
@@ -18,14 +18,14 @@
 ## Why it feels good
 
 - **Every touch answers** with motion, sound and vibration, right away.
-- **Fourteen looks,** each with its own material and its own sounds. Mix and match them.
+- **Nineteen looks,** each with its own material and its own sounds. Mix and match them.
 - **Calm when you need it:** adjustable vibration, a Calm motion setting, and no scores, streaks or timers.
-- **Background sounds:** rain, distant thunder, waves, a stream, underwater, wind in the trees, night crickets, a campfire, a fan, a train, brown noise, a purring cat or a heartbeat.
+- **Twenty-one background sounds,** from rain, birdsong and a campfire to a purring cat, wind chimes, and white, pink, green or brown noise.
 - **Pocket mode** turns the dark screen into one big fidget you can use without looking.
 - **Make it yours:** star and reorder your favorites, and hide the rest.
 - **Private:** free, works offline, with no ads, accounts or tracking. The only permission it asks for is vibration.
 
-![The same gears in all fourteen looks](docs/images/looks.png)
+![The same gears in all nineteen looks](docs/images/looks.png)
 
 ## The toys
 
@@ -35,8 +35,8 @@
 | **Spin and turn** | Spinner, Wheels, Gears, Safe, Ratchet, Yo-yo, Spinning top, Roulette, Music box |
 | **Pull and snap** | Zipper, Pull cord, Coil, Velcro, Tape, Padlock, Seat belt, Snap bracelet |
 | **Squish and stroke** | Blob, Textures, Sequins, Sand, Slime, Scratch, Kinetic sand, Rainy window |
-| **Drop and slide** | Cradle, Dominoes, Pegs, Abacus, Lava, Magnet, Mirrors |
-| **Tilt, turn and shake** | Marbles, Compass, Glitter, Liquid, Rainstick, Marble run, Spirit level, Maraca |
+| **Drop and slide** | Cradle, Ping pong, Dominoes, Pegs, Abacus, Lava, Magnet, Mirrors |
+| **Tilt, turn and shake** | Marbles, Circle maze, Compass, Glitter, Liquid, Rainstick, Marble run, Spirit level, Maraca |
 | **Ring and strum** | Chimes, Strings, Singing bowl |
 
 More ideas are in [docs/IDEAS.md](docs/IDEAS.md).
@@ -51,8 +51,8 @@ New versions install over the old one and keep your settings. To look for one, o
 ## How it's made
 
 - **Flutter**, with every toy drawn and simulated in code. There are no image files or game engine.
-- **Every sound is synthesized** by [one Python script](tool/make_sounds.py), and an [automatic check](tool/audit_sounds.py) rejects harsh or look-alike ones.
-- **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open all fifty before a release.
+- **Every sound is synthesized** by [one Python script](tool/make_sounds.py), and an [automatic check](tool/audit_sounds.py) rejects any that are harsh, look-alike, or lost on a phone's small speaker.
+- **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open all fifty-two before a release.
 - **Releases are automatic:** GitHub Actions tests, builds, signs and publishes the app.
 
 ## Develop

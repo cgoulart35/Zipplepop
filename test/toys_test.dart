@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -163,6 +165,105 @@ void main() {
     await tester.tapAt(area.bottomCenter.translate(0, -area.height * .2));
     await frames(tester, 120);
     expect(await picture(tester), isNot(locked));
+  });
+
+  testWidgets('popping a bubble leaves the wand where it was', (tester) async {
+    useFakeDevice(tester);
+    final settings = await pumpApp(tester, screens['phone']!);
+    settings.calm = true;
+    await openToy(tester, Toy.bubbleWand);
+    final area = stage(tester, Toy.bubbleWand);
+    Future<List<int>> poke(Offset at) async {
+      final finger = await tester.startGesture(at);
+      // A finger is never perfectly still.
+      await finger.moveBy(const Offset(3, 2));
+      await finger.moveBy(const Offset(-2, 1));
+      await finger.up();
+      await frames(tester, 1500);
+      return picture(tester);
+    }
+
+    final before = await poke(
+      area.topLeft + Offset(area.width * .48, area.height * .34),
+    );
+    expect(await poke(area.center.translate(90, 90)), isNot(before));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await frames(tester, 40);
+    await openToy(tester, Toy.bubbleWand);
+    await tester.tapAt(
+      area.topLeft + Offset(area.width * .22, area.height * .2),
+    );
+    await frames(tester, 1500);
+    expect(await picture(tester), before);
+  });
+
+  testWidgets('kinetic sand can be molded and sliced', (tester) async {
+    useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.kinetic);
+    final area = stage(tester, Toy.kinetic);
+    await tester.tapAt(area.topLeft.translate(20, 20));
+    var last = await picture(tester);
+    for (final x in [-36.0, 36.0, 108.0, -108.0]) {
+      await tester.tapAt(area.bottomCenter.translate(x, -40));
+      await frames(tester, 40);
+      final molded = await picture(tester);
+      expect(molded, isNot(last));
+      await tester.timedDragFrom(
+        Offset(area.left + 10, area.center.dy),
+        Offset(area.width - 20, 30),
+        const Duration(milliseconds: 200),
+      );
+      await frames(tester, 120);
+      last = await picture(tester);
+      expect(last, isNot(molded));
+    }
+  });
+
+  testWidgets('a circle maze can always be finished', (tester) async {
+    final buzzes = useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    for (var round = 0; round < 6; round++) {
+      await openToy(tester, Toy.maze);
+      final area = stage(tester, Toy.maze);
+      buzzes.clear();
+      bool finished() => buzzes.any((buzz) => buzz.contains('heavy'));
+      final finger = await tester.startGesture(area.center.translate(50, 0));
+      // Feel along each wall one way, then back, as a person might.
+      const inside = [.75, .56, .36, .12];
+      for (var i = 0; i < 32000 && !finished(); i++) {
+        final turn = i % 1600 < 800 ? i % 1600 : 1600 - i % 1600;
+        await finger.moveTo(
+          area.center +
+              Offset.fromDirection(
+                turn * pi / 190,
+                area.width * .46 * inside[i ~/ 1600 % 4],
+              ),
+        );
+        await frames(tester, 1);
+      }
+      await finger.up();
+      expect(finished(), isTrue, reason: 'maze ${round + 1}');
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await frames(tester, 40);
+    }
+  });
+
+  testWidgets('a ping pong rally lasts while the paddle is held', (
+    tester,
+  ) async {
+    useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.pingPong);
+    final area = stage(tester, Toy.pingPong);
+    final finger = await tester.startGesture(
+      area.bottomCenter.translate(0, -60),
+    );
+    await frames(tester, 1200);
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    await finger.up();
+    await frames(tester, 300);
+    expect(tester.binding.transientCallbackCount, 0);
   });
 
   testWidgets('the hint goes away on first touch', (tester) async {

@@ -5,7 +5,9 @@ For every sound in every look:
   hiss      0 is a pure tone and 1 is raw static
   pitch     where most of its energy is, in hertz
   dragging  loudness to the ear when repeated quickly under a finger (dB)
-Then lists sounds that are harsh, or nearly the same as another.
+  phone     how much a phone speaker drops, as it can't play deep notes (dB)
+Then lists sounds that are harsh, nearly the same as another, or lost on a
+phone. Background sounds must also not be mistaken for rain.
 
 Run from the repo root: python3 tool/audit_sounds.py
 With --check it prints only the problems, and fails if there are any.
@@ -22,14 +24,66 @@ from pathlib import Path
 
 SOUNDS = Path(__file__).resolve().parent.parent / "assets" / "sounds"
 LOOKS = ("candy neon pastel retro wood space ocean paper mono "
-         "candle garden ice steam plush").split()
+         "candle garden ice steam plush "
+         "comic bakery chalk haunted jungle").split()
 # Sounds that toys repeat many times a second.
 SURFACES = ["grain", "bead", "scrape", "shimmer", "rub", "rip", "peel",
             "squeak", "shake"]
 REPEATED = {"tick", "zip", *SURFACES}
 GAP = {"pastel": 0.045}
+# Pastel, Mono and Candlelight are meant to be dull and quiet.
+HUSHED = {"pastel", "mono", "candle"}
 PUFFS = {("steam", "pop"), ("steam", "thud"), ("steam", "splash")}
+# These are steady rushes on purpose, and differ mostly in how bright they are.
+STEADY = {"rain", "waves", "white", "pink", "green", "brown", "fan"}
 SIZE = 2048
+TAU = 2 * math.pi
+
+
+def on_phone(samples, rate):
+    """Roughly what a phone's tiny speaker plays: little below 450 Hz."""
+    keep = math.exp(-TAU * 450 / rate)
+    for _ in range(2):
+        out, last, before = [], 0.0, 0.0
+        for s in samples:
+            last = keep * (last + s - before)
+            before = s
+            out.append(last)
+        samples = out
+    return samples
+
+
+def power(samples):
+    return sum(s * s for s in samples) / len(samples) + 1e-12
+
+
+def measure_hum(path):
+    """What a phone plays of a background sound: its pitches and its rhythm."""
+    with wave.open(str(path)) as f:
+        rate = f.getframerate()
+        samples = [s / 32768 for s in array.array("h", f.readframes(f.getnframes()))]
+    heard = on_phone(samples, rate)
+    lost = 10 * math.log10(power(samples) / power(heard))
+    width = rate // 40
+    levels = sorted(power(heard[i:i + width]) ** 0.5
+                    for i in range(0, len(heard) - width, width))
+    middle = levels[len(levels) // 2]
+    peaks, lulls = levels[int(len(levels) * 0.97)], levels[int(len(levels) * 0.03)]
+    # How quickly it changes, which tells a crackle from a slow roll.
+    ordered = [power(heard[i:i + width]) ** 0.5
+               for i in range(0, len(heard) - width, width)]
+    busy = sum(abs(a - b) for a, b in zip(ordered, ordered[1:])) / sum(ordered)
+    total = [0.0] * (SIZE // 2 - 1)
+    for i in range(0, len(heard) - SIZE, 7000):
+        total = [a + b for a, b in zip(total, spectrum(heard[i:i + SIZE]))]
+    bands, freq = [], 200.0
+    while freq < 9000:
+        lo, hi = (int(f * SIZE / rate) for f in (freq, freq * 1.26))
+        bands.append(sum(total[lo:max(hi, lo + 1)]))
+        freq *= 1.26
+    whole = sum(bands)
+    return path.stem, (lost, peaks / (middle + 1e-9), lulls / (middle + 1e-9),
+                       [math.sqrt(b / whole) for b in bands], busy)
 
 
 def load(look, name):
@@ -109,7 +163,8 @@ def measure(key):
     if name in REPEATED:
         loud = dragging(
             samples, GAP.get(look, 0.032 if name in SURFACES else 0.018))
-    return key, (spectrum(samples), fingerprint(samples), loud)
+    lost = 10 * math.log10(power(samples) / power(on_phone(samples, 44100)))
+    return key, (spectrum(samples), fingerprint(samples), loud, lost)
 
 
 def main():
@@ -119,12 +174,16 @@ def main():
     with ProcessPoolExecutor(max_workers=4) as pool:
         measured = dict(pool.map(
             measure, itertools.product(LOOKS, names), chunksize=8))
+        hums = dict(pool.map(measure_hum, sorted((SOUNDS / "hum").glob("*.wav"))))
     for name in names:
-        rows = {"hiss": [], "pitch": [], "drag": []}
+        rows = {"hiss": [], "pitch": [], "drag": [], "phone": []}
         for look in LOOKS:
-            power, prints[look, name], loud = measured[look, name]
-            centre = sum(p * i for i, p in enumerate(power, 1)) / sum(power)
-            static = hiss(power)
+            tones, prints[look, name], loud, lost = measured[look, name]
+            centre = sum(p * i for i, p in enumerate(tones, 1)) / sum(tones)
+            static = hiss(tones)
+            rows["phone"].append(f"{lost:9.1f}")
+            if lost > 14 and look not in HUSHED:
+                problems.append(f"{look} {name} is too deep for a phone ({lost:.1f} dB lost)")
             rows["hiss"].append(f"{static:9.2f}")
             rows["pitch"].append(f"{centre * 44100 / SIZE:9.0f}")
             # A shaker is meant to be a little grainy, and steam has to hiss.
@@ -150,6 +209,25 @@ def main():
             same = alike(prints[look, a], prints[look, b])
             if same > 0.93:
                 problems.append(f"{look} {a} and {b} are the same ({same:.0%})")
+    if not check:
+        print("\nBackground sounds, as a phone plays them")
+    for name, (lost, peaks, lulls, bands, busy) in hums.items():
+        like = alike(bands, hums["rain"][3])
+        if not check:
+            print(f"  {name:11} drops {lost:4.1f} dB, loud parts x{peaks:4.1f}, "
+                  f"quiet parts x{lulls:4.2f}, changes {busy:4.2f}, {like:.0%} like rain")
+        # Either the pitches or the rhythm has to set it apart.
+        if name not in STEADY and (like > 0.9 or like > 0.87 and peaks < 2 and lulls > 0.4):
+            problems.append(f"{name} sounds like rain on a phone ({like:.0%})")
+        if lost > 13:
+            problems.append(f"{name} is too deep for a phone ({lost:.1f} dB lost)")
+    for a, b in itertools.combinations(hums, 2):
+        same = alike(hums[a][3], hums[b][3])
+        steady = {a, b} <= STEADY - {"waves"}
+        pace = hums[a][4] / hums[b][4]
+        if same > (0.985 if steady else 0.97) and 0.7 < pace < 1.4 and abs(
+                hums[a][2] - hums[b][2]) < 0.3:
+            problems.append(f"{a} and {b} sound the same on a phone ({same:.0%})")
     print("\n".join(problems) or "Every sound suits its look.")
     return 1 if check and problems else 0
 

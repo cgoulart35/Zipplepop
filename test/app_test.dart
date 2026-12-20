@@ -33,7 +33,7 @@ void main() {
     });
   }
 
-  testWidgets('a card opens its toy, and next goes to the one after', (
+  testWidgets('a card opens its toy, and the buttons step through them', (
     tester,
   ) async {
     useFakeDevice(tester);
@@ -43,6 +43,14 @@ void main() {
     await tester.tap(find.byTooltip('Next toy: Zipper'));
     await frames(tester, 10);
     expect(find.byKey(const ValueKey(Toy.zipper)), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous toy: Bubbles'));
+    await frames(tester, 10);
+    expect(find.byKey(const ValueKey(Toy.bubbles)), findsOneWidget);
+    // It goes round, so the last toy comes before the first.
+    final last = Toy.values.last;
+    await tester.tap(find.byTooltip('Previous toy: ${last.title}'));
+    await frames(tester, 10);
+    expect(find.byKey(ValueKey(last)), findsOneWidget);
   });
 
   testWidgets('settings change the look and are remembered', (tester) async {
@@ -273,6 +281,8 @@ void main() {
     await tester.ensureVisible(find.text('Purring cat'));
     await frames(tester, 20);
     await tester.tap(find.text('Purring cat'));
+    await frames(tester, 20);
+    await tester.ensureVisible(find.byType(Slider));
     await frames(tester, 20);
     await tester.drag(find.byType(Slider), const Offset(60, 0));
     await frames(tester, 5);

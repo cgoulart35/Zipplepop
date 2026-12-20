@@ -23,6 +23,7 @@ import 'level.dart';
 import 'liquid.dart';
 import 'magnet.dart';
 import 'maraca.dart';
+import 'maze.dart';
 import 'marblerun.dart';
 import 'marbles.dart';
 import 'mirrors.dart';
@@ -31,6 +32,7 @@ import 'orb.dart';
 import 'padlock.dart';
 import 'pegs.dart';
 import 'pen.dart';
+import 'pingpong.dart';
 import 'rainstick.dart';
 import 'ratchet.dart';
 import 'roulette.dart';
@@ -170,7 +172,19 @@ enum Toy {
     Icons.bubble_chart_outlined,
     BubbleWand.new,
   ),
-  musicBox('Music box', 'Crank a lullaby', Icons.piano_rounded, MusicBox.new);
+  musicBox('Music box', 'Crank a lullaby', Icons.piano_rounded, MusicBox.new),
+  maze(
+    'Circle maze',
+    'Roll to the middle',
+    Icons.track_changes_rounded,
+    Maze.new,
+  ),
+  pingPong(
+    'Ping pong',
+    'Keep it going',
+    Icons.sports_tennis_rounded,
+    PingPong.new,
+  );
 
   const Toy(this.title, this.hint, this.icon, this.build);
 
@@ -188,9 +202,17 @@ enum Toy {
   ];
 
   /// The toy after this one among those shown.
-  Toy next(Settings settings) {
+  Toy next(Settings settings) => _step(settings, 1);
+
+  /// The toy before this one among those shown.
+  Toy previous(Settings settings) => _step(settings, -1);
+
+  Toy _step(Settings settings, int by) {
     final toys = shown(settings);
     if (toys.isEmpty) return this;
-    return toys[(toys.indexOf(this) + 1) % toys.length];
+    final at = toys.indexOf(this);
+    // A hidden toy isn't in the list, so start from its edge.
+    if (at < 0) return by > 0 ? toys.first : toys.last;
+    return toys[(at + by) % toys.length];
   }
 }

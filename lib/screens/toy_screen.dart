@@ -24,6 +24,12 @@ class _ToyScreenState extends State<ToyScreen> {
     final look = scope.look;
     final settings = scope.settings;
     final next = _toy.next(settings);
+    final previous = _toy.previous(settings);
+    void open(Toy toy) {
+      scope.feel.play(Sfx.click);
+      setState(() => _toy = toy);
+    }
+
     final favorite = settings.isFavorite(_toy.name);
     return Scaffold(
       body: Backdrop(
@@ -39,19 +45,26 @@ class _ToyScreenState extends State<ToyScreen> {
                       iconSize: 28,
                       color: look.ink,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.arrow_back_rounded),
+                      // Not an arrow, which would look like the one beside it.
+                      icon: const Icon(Icons.apps_rounded),
                     ),
-                    // Balances the two buttons on the right.
-                    const SizedBox(width: 44),
+                    IconButton(
+                      tooltip: 'Previous toy: ${previous.title}',
+                      iconSize: 28,
+                      color: look.ink,
+                      onPressed: () => open(previous),
+                      icon: const Icon(Icons.skip_previous_rounded),
+                    ),
                     Expanded(
-                      child: Text(
-                        _toy.title,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: look.ink,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _toy.title,
+                          style: TextStyle(
+                            color: look.ink,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -75,10 +88,7 @@ class _ToyScreenState extends State<ToyScreen> {
                       tooltip: 'Next toy: ${next.title}',
                       iconSize: 28,
                       color: look.ink,
-                      onPressed: () {
-                        scope.feel.play(Sfx.click);
-                        setState(() => _toy = next);
-                      },
+                      onPressed: () => open(next),
                       icon: const Icon(Icons.skip_next_rounded),
                     ),
                   ],

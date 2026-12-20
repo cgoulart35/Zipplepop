@@ -8,6 +8,21 @@ A Flutter fidget-toy app for Android and iOS, aimed at people with ADHD or autis
 - No scores, streaks, timers or pressure. Nothing flashes rapidly or makes a sudden loud noise.
 - It must be usable one-handed and half-watched, on any screen shape.
 
+## Every new look, sound, toy or feature
+These are things the owner has asked for more than once, or asked to have checked. Go through all of them every time, without being asked:
+- **Sounds match their look.** Every look has its own version of all sounds, recognizable from its name alone, and clearly different from the other looks. Use more than a tuned beep: what would that place really sound like?
+- **Sounds are what they say on a phone speaker.** Thunder must not pass for rain, and animals must not sound electronic, so let their pitch, loudness and timing wander. `tool/audit_sounds.py --check` covers the first part. Nobody here can hear, so say which sounds need the owner's ears.
+- **Nothing is harsh or loud,** above all sounds that repeat under a finger. Pastel stays the quietest.
+- **Looks and their sounds are listed in the same, sensible order** (playful, natural, dark, plain). Background sounds are grouped too.
+- **The toy answers with motion, sound and vibration,** works in every look, screen shape and orientation, respects Calm motion, and says how to play in one plain sentence. If it makes a mess, it can be reset.
+- **Objects react to each other** as they look like they should (balls to water, stones to sand).
+- **Fixing one thing means checking the same thing everywhere,** in every toy and look.
+- **Keep variety across toys,** and don't copy other products.
+- **Text stays readable** on every look's colors. Look at pictures, not just test results.
+- **Tell players what changed** in `CHANGELOG.md`, which becomes the release page. Update the README's counts, lists and pictures.
+- **Version numbers:** patch for fixes only, minor for features. 1.0.0 is saved for the Google Play launch.
+- **Offer ideas first and build what's approved.** Don't release while the owner is still gathering feedback.
+
 ## Layout
 - `lib/core/look.dart`: the looks, how each draws solid shapes and its backdrop. Toys draw through `look.solid`, `circle` and `recess`, and never hard-code a style.
 - `lib/core/feel.dart`: all sound and vibration, via `feel.play(...)`.

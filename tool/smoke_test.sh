@@ -15,7 +15,7 @@ toys=(Bubbles Zipper Switches Spinner Blob Wheels Marbles Compass Glitter Cradle
   Dominoes Pegs Velcro Magnet Coil Strings Abacus Mirrors Drums Lava
   Slime Tape Pen Ratchet Yo-yo "Singing bowl" Rainstick "Marble run" Scratch Padlock
   "Spinning top" "Kinetic sand" "Seat belt" Roulette "Spirit level" "Rainy window"
-  Maraca "Snap bracelet" "Bubble wand" "Music box")
+  Maraca "Snap bracelet" "Bubble wand" "Music box" "Circle maze" "Ping pong")
 out=build/smoke
 mkdir -p "$out"
 

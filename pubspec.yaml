@@ -36,6 +36,11 @@ flutter:
     - assets/sounds/ice/
     - assets/sounds/steam/
     - assets/sounds/plush/
+    - assets/sounds/comic/
+    - assets/sounds/bakery/
+    - assets/sounds/chalk/
+    - assets/sounds/haunted/
+    - assets/sounds/jungle/
     - assets/sounds/hum/
     - assets/fonts/OFL.txt
   fonts:

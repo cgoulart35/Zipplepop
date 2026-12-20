@@ -4,7 +4,7 @@ description: Publish a new Zipplepop version to GitHub Releases with an installa
 ---
 
 1. Be on an up-to-date `main` with a clean tree, and confirm that both the CI and Emulator workflows passed (a release only re-runs CI): `gh run list --branch main --limit 3`.
-2. Pick the version from what changed since the last tag (`git log $(git describe --tags --abbrev=0)..`): patch for fixes, minor for new toys or features. Set `version:` in `pubspec.yaml` to match and commit it.
+2. Pick the version from what changed since the last tag (`git log $(git describe --tags --abbrev=0)..`): patch for fixes, minor for new toys or features (0.9 is followed by 0.10). 1.0.0 is saved for the Google Play launch. Set `version:` in `pubspec.yaml` to match and commit it.
 3. Add a `## vX.Y.Z` section to `CHANGELOG.md` saying what changed, in plain words for players. It becomes the release page's text, and the release fails without it. `tool/release_notes.sh vX.Y.Z` shows the result.
 4. Show the version and a short summary of changes, and get a yes. Releases are public.
 5. `git tag -m "Zipplepop vX.Y.Z" vX.Y.Z && git push origin main vX.Y.Z`

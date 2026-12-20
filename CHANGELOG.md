@@ -4,9 +4,16 @@ Every release needs a section here. Its text is shown on the release page.
 
 ## v0.9.0
 
+- **Five new looks,** each with its own sounds: Bakery, Comic, Jungle, Haunted and Chalkboard. That makes nineteen.
+- **Two new toys:** Circle maze and Ping pong.
+- **Eight new background sounds:** morning birds, a frog pond, wind chimes, drifting notes, a ticking clock, and white, pink and green noise.
+- **Background sounds you can tell apart:** thunder, heartbeat, underwater, wind, campfire, train and others were remade, because phone speakers were only playing their hiss. Crickets sound like real ones.
 - **Looks sound like themselves:** Steampunk has steam puffs, clanging metal, ratchets and a steam organ. Garden has birdsong and a frog, Ocean has sonar and dolphins, Ice cracks like a frozen lake, and most other looks have new sounds too.
-- **Background sounds you can tell apart:** thunder, heartbeat, underwater, wind, campfire, train and others were remade, because phone speakers were only playing their hiss.
+- **Kinetic sand** has colored layers, crumbs, and molds to press it into a block, ball, heart or star.
 - **Tidier settings:** each section folds away and shows what you picked.
+- A button to go back to the previous toy.
+- Popping a bubble no longer drags the bubble wand over to it.
+- Strong vibrations are no longer skipped when a weaker one comes just before.
 
 ## v0.8.0
 

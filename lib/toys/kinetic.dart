@@ -20,6 +20,9 @@ class _Lump {
   final int color;
   Offset drift = Offset.zero;
 
+  /// How far it has slid, so that its layers move with it.
+  Offset moved = Offset.zero;
+
   /// How squashed it is, from 0 to 1.
   double flat = 0;
 
@@ -42,15 +45,32 @@ class _Lump {
   bool contains(Offset at) => (Path()..addPolygon(corners, true)).contains(at);
 }
 
-/// A block of clingy sand: swipe to slice it, hold a lump to squash it.
+class _Crumb {
+  _Crumb(this.at, this.speed, this.color);
+
+  Offset at;
+  Offset speed;
+  final int color;
+}
+
+enum _Mold { block, round, heart, star }
+
+/// Clingy sand in colored layers: swipe to slice it, hold a lump to squash it,
+/// and press it into a new shape with a mold.
 class _KineticState extends ToyState<Kinetic> {
   static const _most = 70;
+  static const _layers = [1, 2, 0, 5, 4];
 
   var _lumps = <_Lump>[];
   final _knives = <int, ({Object stroke, Offset from, Offset at})>{};
   final _pressed = <int, _Lump>{};
   Rect _block = Rect.zero;
-  Rect _button = Rect.zero;
+  final _crumbs = <_Crumb>[];
+  var _molds = <Rect>[];
+  var _mold = _Mold.block;
+
+  /// Runs from 1 to 0 as a mold lifts off.
+  double _press = 0;
   double _smallest = 200;
   double _travel = 0;
   double _crunch = 0;
@@ -58,7 +78,7 @@ class _KineticState extends ToyState<Kinetic> {
 
   @override
   String get semanticLabel =>
-      'Swipe across to slice it. Hold a lump to squash it.';
+      'Swipe to slice it. Hold a lump to squash it. Tap a shape to mold it.';
 
   @override
   void layout() {
@@ -69,41 +89,88 @@ class _KineticState extends ToyState<Kinetic> {
       height: side,
     );
     _smallest = _block.width * _block.height * .003;
-    _button = Rect.fromCenter(
-      center: Offset(size.width / 2, size.height - 38),
-      width: 130,
-      height: 46,
-    );
-    _mold();
+    final wide = min(64.0, size.width / 5);
+    _molds = [
+      for (final mold in _Mold.values)
+        Rect.fromCenter(
+          center: Offset(
+            size.width / 2 + (mold.index - 1.5) * (wide + 8),
+            size.height - 40,
+          ),
+          width: wide,
+          height: 54,
+        ),
+    ];
+    _fill();
   }
 
-  void _mold() {
-    final r = _block;
+  /// The outline of [mold], filling [r].
+  static List<Offset> _outline(_Mold mold, Rect r) {
+    final half = r.shortestSide / 2;
+    Offset around(int i, int count, double reach) =>
+        r.center +
+        Offset.fromDirection(-pi / 2 + i * 2 * pi / count, half * reach);
+    switch (mold) {
+      case _Mold.block:
+        break;
+      case _Mold.round:
+        return [for (var i = 0; i < 30; i++) around(i, 30, 1.05)];
+      case _Mold.star:
+        return [
+          for (var i = 0; i < 10; i++) around(i, 10, i.isEven ? 1.2 : .62),
+        ];
+      case _Mold.heart:
+        return [
+          for (var i = 0; i < 34; i++)
+            () {
+              final t = i * 2 * pi / 34;
+              return r.center +
+                  Offset(
+                        16 * pow(sin(t), 3).toDouble(),
+                        -13 * cos(t) +
+                            5 * cos(2 * t) +
+                            2 * cos(3 * t) +
+                            cos(4 * t) -
+                            2,
+                      ) *
+                      (half / 14.5);
+            }(),
+        ];
+    }
     final c = r.shortestSide * .06;
-    _lumps = [
-      _Lump([
-        r.topLeft.translate(c, 0),
-        r.topRight.translate(-c, 0),
-        r.topRight.translate(0, c),
-        r.bottomRight.translate(0, -c),
-        r.bottomRight.translate(-c, 0),
-        r.bottomLeft.translate(c, 0),
-        r.bottomLeft.translate(0, -c),
-        r.topLeft.translate(0, c),
-      ], 1),
+    return [
+      r.topLeft.translate(c, 0),
+      r.topRight.translate(-c, 0),
+      r.topRight.translate(0, c),
+      r.bottomRight.translate(0, -c),
+      r.bottomRight.translate(-c, 0),
+      r.bottomLeft.translate(c, 0),
+      r.bottomLeft.translate(0, -c),
+      r.topLeft.translate(0, c),
     ];
+  }
+
+  void _fill() {
+    _lumps = [_Lump(_outline(_mold, _block), 1)];
     _pressed.clear();
     _knives.clear();
-    _touched = false;
+    _crumbs.clear();
   }
 
   @override
   void down(int pointer, Offset at) {
-    if (_touched && _button.inflate(6).contains(at)) {
-      _mold();
-      feel.play(Sfx.thud, buzz: Buzz.heavy);
-      return wake();
+    // The hint covers the molds until the first touch.
+    if (_touched) {
+      final mold = _molds.indexWhere((box) => box.inflate(4).contains(at));
+      if (mold >= 0) {
+        _mold = _Mold.values[mold];
+        _fill();
+        _press = 1;
+        feel.play(Sfx.thud, buzz: Buzz.heavy);
+        return wake();
+      }
     }
+    _touched = true;
     _knives[pointer] = (stroke: Object(), from: at, at: at);
     for (final lump in _lumps.reversed) {
       if (!lump.contains(at)) continue;
@@ -136,7 +203,6 @@ class _KineticState extends ToyState<Kinetic> {
       if (_slice(lump, knife.from, at, knife.stroke)) cut = true;
     }
     if (cut) {
-      _touched = true;
       feel.play(
         Sfx.thud,
         buzz: Buzz.medium,
@@ -152,38 +218,81 @@ class _KineticState extends ToyState<Kinetic> {
     final corners = lump.corners;
     final line = b - a;
     double cross(Offset p, Offset q) => p.dx * q.dy - p.dy * q.dx;
-    final one = <Offset>[], two = <Offset>[];
-    var crossings = 0;
+    final crossings = <({double along, int edge, Offset at})>[];
     for (var i = 0; i < corners.length; i++) {
       final p = corners[i], q = corners[(i + 1) % corners.length];
       final from = cross(line, p - a), to = cross(line, q - a);
-      (from >= 0 ? one : two).add(p);
       if ((from >= 0) == (to >= 0)) continue;
       final at = p + (q - p) * (from / (from - to));
       final along =
           ((at - a).dx * line.dx + (at - a).dy * line.dy) /
           line.distanceSquared;
-      if (along < 0 || along > 1) return false;
-      crossings++;
-      one.add(at);
-      two.add(at);
+      crossings.add((along: along, edge: i, at: at));
     }
-    if (crossings != 2 || one.length < 3 || two.length < 3) return false;
-    final pieces = [_Lump(one, lump.color), _Lump(two, lump.color)];
-    if (pieces.any((piece) => piece.area < _smallest)) return false;
+    // The line goes in, out, in, out. A star can be crossed more than once, so
+    // cut the first part that the finger has gone all the way through.
+    crossings.sort((x, y) => x.along.compareTo(y.along));
+    for (var i = 0; i + 1 < crossings.length; i += 2) {
+      var (enter, leave) = (crossings[i], crossings[i + 1]);
+      if (enter.along < 0 || leave.along > 1) continue;
+      if (enter.edge > leave.edge) (enter, leave) = (leave, enter);
+      final pieces = [
+        _Lump([
+          enter.at,
+          ...corners.sublist(enter.edge + 1, leave.edge + 1),
+          leave.at,
+        ], lump.color),
+        _Lump([
+          leave.at,
+          ...corners.sublist(leave.edge + 1),
+          ...corners.sublist(0, enter.edge + 1),
+          enter.at,
+        ], lump.color),
+      ];
+      if (pieces.any((piece) => piece.area < _smallest)) continue;
+      _part(lump, pieces, line, a, stroke);
+      _spill(enter.at, leave.at);
+      return true;
+    }
+    return false;
+  }
+
+  /// Replaces [lump] with its [pieces], easing apart.
+  void _part(
+    _Lump lump,
+    List<_Lump> pieces,
+    Offset line,
+    Offset a,
+    Object stroke,
+  ) {
     final apart =
         Offset(-line.dy, line.dx) / line.distance * _block.shortestSide * .32;
-    pieces[0].drift = lump.drift + apart;
-    pieces[1].drift = lump.drift - apart;
     for (final piece in pieces) {
+      final middle = piece.middle - a;
+      final side = (line.dx * middle.dy - line.dy * middle.dx).sign;
       piece
+        ..drift = lump.drift + apart * side
+        ..moved = lump.moved
         ..cutBy = stroke
         ..flat = lump.flat;
     }
     _lumps
       ..remove(lump)
       ..addAll(pieces);
-    return true;
+  }
+
+  /// Loose grains tumble out along a cut.
+  void _spill(Offset from, Offset to) {
+    final count = min(calm ? 5 : 14, 90 - _crumbs.length);
+    for (var i = 0; i < count; i++) {
+      _crumbs.add(
+        _Crumb(
+          Offset.lerp(from, to, random.nextDouble())!,
+          Offset((random.nextDouble() - .5) * 170, -random.nextDouble() * 160),
+          random.nextInt(_layers.length),
+        ),
+      );
+    }
   }
 
   @override
@@ -198,7 +307,7 @@ class _KineticState extends ToyState<Kinetic> {
     var busy = false;
     for (final lump in _pressed.values.toSet()) {
       if (lump.flat >= 1) continue;
-      busy = _touched = true;
+      busy = true;
       final more = min(1 - lump.flat, dt * 1.5);
       final middle = lump.middle;
       // Squashing makes it wider and shorter, so it keeps its bulk.
@@ -236,21 +345,51 @@ class _KineticState extends ToyState<Kinetic> {
         lump.drift = Offset.zero;
         continue;
       }
-      lump.corners = [for (final c in lump.corners) c + lump.drift * dt];
+      lump
+        ..corners = [for (final c in lump.corners) c + lump.drift * dt]
+        ..moved += lump.drift * dt;
     }
-    return busy;
+    for (final crumb in _crumbs) {
+      crumb
+        ..speed += Offset(0, 1500 * dt)
+        ..at += crumb.speed * dt;
+    }
+    _crumbs.removeWhere((crumb) => crumb.at.dy > size.height);
+    _press = max(0, _press - dt * 5);
+    return busy || _crumbs.isNotEmpty || _press > 0;
   }
 
   @override
   void draw(Canvas canvas) {
     final speck = Paint()..color = shade(look.color(1), -.3);
+    final band = _block.height * 1.2 / _layers.length;
+    canvas.save();
+    if (_press > 0 && !calm) {
+      final c = _block.center;
+      canvas.translate(c.dx, c.dy);
+      canvas.scale(1 + _press * .07);
+      canvas.translate(-c.dx, -c.dy);
+    }
     for (final lump in _lumps) {
       final path = Path()..addPolygon(lump.corners, true);
       look.solid(canvas, path, look.color(lump.color), lift: 5);
-      // Grains, fixed to the screen so that slicing doesn't shuffle them.
       final box = path.getBounds();
       canvas.save();
       canvas.clipPath(path);
+      // Layers of colored sand, which slicing shows off.
+      final top = _block.center.dy - band * _layers.length / 2 + lump.moved.dy;
+      for (var i = 0; i < _layers.length; i++) {
+        canvas.drawRect(
+          Rect.fromLTRB(
+            box.left,
+            i == 0 ? box.top : top + band * i,
+            box.right,
+            i == _layers.length - 1 ? box.bottom : top + band * (i + 1),
+          ),
+          Paint()..color = look.color(_layers[i]).withValues(alpha: .62),
+        );
+      }
+      // Grains, fixed to the screen so that slicing doesn't shuffle them.
       for (var y = (box.top ~/ 13) * 13.0; y < box.bottom; y += 13) {
         for (var x = (box.left ~/ 13) * 13.0; x < box.right; x += 13) {
           final jitter = sin(x * 12.9 + y * 78.2) * 5;
@@ -261,6 +400,22 @@ class _KineticState extends ToyState<Kinetic> {
         }
       }
       canvas.restore();
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeJoin = StrokeJoin.round
+          ..color = shade(look.color(1), -.35).withValues(alpha: .55),
+      );
+    }
+    canvas.restore();
+    for (final crumb in _crumbs) {
+      canvas.drawCircle(
+        crumb.at,
+        3,
+        Paint()..color = look.color(_layers[crumb.color]),
+      );
     }
     for (final knife in _knives.values) {
       if ((knife.at - knife.from).distance < 14) continue;
@@ -273,14 +428,16 @@ class _KineticState extends ToyState<Kinetic> {
           ..color = look.ink.withValues(alpha: .3),
       );
     }
-    if (_touched) {
-      look.solid(canvas, pill(_button), look.color(4), lift: 4);
-      look.label(
+    if (!_touched) return;
+    for (final mold in _Mold.values) {
+      final box = _molds[mold.index];
+      look.recess(canvas, pill(box, 16));
+      look.solid(
         canvas,
-        'Again',
-        _button.center,
-        19,
-        color: look.on(look.color(4)),
+        Path()..addPolygon(_outline(mold, box.deflate(13)), true),
+        look.color(mold == _mold ? 2 : 4),
+        lift: 2,
+        light: true,
       );
     }
   }

@@ -19,6 +19,11 @@ enum Finish {
   frost,
   metal,
   stitched,
+  halftone,
+  iced,
+  chalked,
+  haunted,
+  striped,
 }
 
 /// A complete visual style ("look") the player can pick.
@@ -42,6 +47,24 @@ enum Look {
       Color(0xFF9A6BFF),
     ],
   ),
+  bakery(
+    title: 'Bakery',
+    blurb: 'Iced and sprinkled',
+    finish: Finish.iced,
+    brightness: Brightness.light,
+    background: [Color(0xFFFFF3E2), Color(0xFFFFE6DA), Color(0xFFFFDCE4)],
+    ink: Color(0xFF5B3423),
+    card: Color(0xF2FFFBF4),
+    well: Color(0x335B3423),
+    palette: [
+      Color(0xFFF2748C),
+      Color(0xFFF7A865),
+      Color(0xFFF9DC7A),
+      Color(0xFF9AD3A2),
+      Color(0xFF86C5E8),
+      Color(0xFFBE9BE0),
+    ],
+  ),
   retro(
     title: 'Retro',
     blurb: 'Chunky 90s plastic',
@@ -58,6 +81,24 @@ enum Look {
       Color(0xFF1FA887),
       Color(0xFF2B7FD1),
       Color(0xFF7D4FC0),
+    ],
+  ),
+  comic(
+    title: 'Comic',
+    blurb: 'Bold ink and dots',
+    finish: Finish.halftone,
+    brightness: Brightness.light,
+    background: [Color(0xFFC8F0FF), Color(0xFF9DE0FF), Color(0xFF7CCBFA)],
+    ink: Color(0xFF15152B),
+    card: Color(0xFFFFFFFF),
+    well: Color(0x3315152B),
+    palette: [
+      Color(0xFFF23D4F),
+      Color(0xFFFF8B1F),
+      Color(0xFFFFD91F),
+      Color(0xFF2FBF5B),
+      Color(0xFF2479F2),
+      Color(0xFF9B45E0),
     ],
   ),
   plush(
@@ -150,6 +191,24 @@ enum Look {
       Color(0xFF9C7BC8),
     ],
   ),
+  jungle(
+    title: 'Jungle',
+    blurb: 'Stripes and big leaves',
+    finish: Finish.striped,
+    brightness: Brightness.dark,
+    background: [Color(0xFF0E2B20), Color(0xFF143D2A), Color(0xFF1C5233)],
+    ink: Color(0xFFF1F7DC),
+    card: Color(0x26E9F7C8),
+    well: Color(0x33E9F7C8),
+    palette: [
+      Color(0xFFEE5A3F),
+      Color(0xFFF59331),
+      Color(0xFFF9CB3C),
+      Color(0xFF6CC757),
+      Color(0xFF2FB3C7),
+      Color(0xFFC06BE0),
+    ],
+  ),
   ocean(
     title: 'Ocean',
     blurb: 'Glassy and cool',
@@ -240,6 +299,42 @@ enum Look {
       Color(0xFF94708F),
     ],
   ),
+  haunted(
+    title: 'Haunted',
+    blurb: 'Pumpkins and friendly ghosts',
+    finish: Finish.haunted,
+    brightness: Brightness.dark,
+    background: [Color(0xFF150D26), Color(0xFF271640), Color(0xFF43224F)],
+    ink: Color(0xFFF6EBFF),
+    card: Color(0x24E7D4FF),
+    well: Color(0x2EE7D4FF),
+    palette: [
+      Color(0xFFEE5260),
+      Color(0xFFFF8A1F),
+      Color(0xFFF4D35E),
+      Color(0xFF7ED348),
+      Color(0xFF4FC1C9),
+      Color(0xFFA974F0),
+    ],
+  ),
+  chalk(
+    title: 'Chalkboard',
+    blurb: 'Scribbled on the board',
+    finish: Finish.chalked,
+    brightness: Brightness.dark,
+    background: [Color(0xFF2B453B), Color(0xFF264036), Color(0xFF20372E)],
+    ink: Color(0xFFF5F2E6),
+    card: Color(0x21F5F2E6),
+    well: Color(0x29F5F2E6),
+    palette: [
+      Color(0xFFFF9AA2),
+      Color(0xFFFFBE7D),
+      Color(0xFFFFE27A),
+      Color(0xFFA8E6A1),
+      Color(0xFF8FD3FF),
+      Color(0xFFD0A8FF),
+    ],
+  ),
   candle(
     title: 'Candlelight',
     blurb: 'Dim and cozy',
@@ -312,7 +407,8 @@ enum Look {
     // Glow's shapes are dark inside, whatever their color. Candy's pink looks
     // better with white text than its brightness suggests.
     final cutoff = switch (finish) {
-      Finish.glow => 1.0,
+      Finish.glow || Finish.chalked => 1.0,
+      Finish.haunted => .45,
       Finish.glossy || Finish.soft || Finish.chunky => .35,
       _ => .24,
     };
@@ -687,6 +783,151 @@ enum Look {
         );
         canvas.restore();
         _stitches(canvas, path, box, shade(color, .6));
+      case Finish.halftone:
+        if (lift > 0) {
+          canvas.drawPath(
+            path.shift(Offset(lift * .6, lift * .8)),
+            Paint()..color = ink,
+          );
+        }
+        canvas.drawPath(path, fill..color = color);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          // Printed shading: dots that grow toward the lower right.
+          final dot = Paint()..color = shade(color, -.28);
+          final gap = max(9.0, box.shortestSide / 16);
+          var odd = false;
+          for (var y = box.top; y < box.bottom + gap; y += gap * .86) {
+            odd = !odd;
+            for (
+              var x = box.left + (odd ? gap / 2 : 0);
+              x < box.right + gap;
+              x += gap
+            ) {
+              final across = (x - box.left) / box.width;
+              final down = (y - box.top) / box.height;
+              final grow = (across + down - .85) / 1.15;
+              if (grow <= .05) continue;
+              canvas.drawCircle(Offset(x, y), gap * .56 * min(1, grow), dot);
+            }
+          }
+          canvas.drawOval(
+            Rect.fromLTWH(
+              box.left + box.width * .08,
+              box.top + box.height * .07,
+              min(box.width * .16, 44),
+              min(box.height * .09, 15),
+            ),
+            Paint()..color = const Color(0xE6FFFFFF),
+          );
+          canvas.restore();
+        }
+        _edge(canvas, path, ink, light ? 2.2 : 3.6);
+      case Finish.iced:
+        _dropShadow(canvas, path, lift, light);
+        canvas.drawPath(path, fill..color = color);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          final rim = (box.shortestSide * .16).clamp(5.0, 22.0);
+          _edge(canvas, path, shade(color, -.14), rim + 5);
+          _edge(canvas, path, const Color(0xFFD9A066), rim);
+          _sprinkles(canvas, box, rim);
+          canvas.restore();
+        }
+        _edge(canvas, path, const Color(0xFFA86F3D), light ? 2 : 2.4);
+      case Finish.chalked:
+        // Filled with the board's own color first, so that shapes can overlap.
+        canvas.drawPath(
+          path,
+          fill..color = Color.lerp(background[1], color, .3)!,
+        );
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          final stroke = Paint()
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round
+            ..color = color.withValues(alpha: .38);
+          final reach = box.width + box.height;
+          var i = 0;
+          for (var d = 4.0; d < reach; d += 8, i++) {
+            // Uneven, as quick shading is.
+            final slip = sin(i * 2.4) * 3;
+            canvas.drawLine(
+              Offset(box.left + d + slip, box.top),
+              Offset(box.left + d - box.height - slip, box.bottom),
+              stroke,
+            );
+          }
+          canvas.restore();
+          _edge(
+            canvas,
+            path.shift(const Offset(1.6, 1.2)),
+            color.withValues(alpha: .4),
+            2,
+          );
+        }
+        _edge(canvas, path, shade(color, .18), light ? 2 : 3.2);
+      case Finish.haunted:
+        // Lit from below, like a face over a torch.
+        if (!light) {
+          canvas.drawPath(
+            path.shift(const Offset(0, 5)),
+            Paint()
+              ..color = color.withValues(alpha: .42)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
+          );
+        }
+        fill.shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(color, background[1], .42)!,
+            Color.lerp(color, background[1], .06)!,
+            shade(color, .34),
+          ],
+          stops: const [0, .58, 1],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          // Ribs, like a pumpkin's.
+          final rib = Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = background[0].withValues(alpha: .26);
+          final tall = box.height > box.width * 1.6;
+          for (final part in const [.0, .42, .78]) {
+            canvas.drawOval(
+              Rect.fromCenter(
+                center: box.center,
+                width: box.width * (tall ? 1.1 : part),
+                height: box.height * (tall ? part : 1.1),
+              ),
+              rib,
+            );
+          }
+          canvas.restore();
+        }
+        _edge(canvas, path, background[0], light ? 1.4 : 2.4);
+      case Finish.striped:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [shade(color, .2), color, shade(color, -.12)],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          _stripes(canvas, box, shade(color, -.62).withValues(alpha: .5));
+          canvas.restore();
+        }
+        _edge(canvas, path, shade(color, -.55), light ? 1.4 : 2.4);
     }
   }
 
@@ -765,6 +1006,62 @@ enum Look {
           paint,
         );
       }
+    }
+  }
+
+  /// Sugar strands, scattered the same way every time so they don't flicker.
+  static void _sprinkles(Canvas canvas, Rect box, double rim) {
+    final random = Random(5);
+    final inside = box.deflate(rim * .8);
+    if (inside.shortestSide < 16) return;
+    final count = (inside.width * inside.height / 1300).round().clamp(3, 30);
+    final paint = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3.4;
+    const colors = [
+      Color(0xFFFFFFFF),
+      Color(0xFFFF5C8A),
+      Color(0xFFFFE27A),
+      Color(0xFF5CC8F2),
+    ];
+    for (var i = 0; i < count; i++) {
+      final at =
+          inside.topLeft +
+          Offset(
+            random.nextDouble() * inside.width,
+            random.nextDouble() * inside.height,
+          );
+      final way = Offset.fromDirection(random.nextDouble() * pi, 3.4);
+      canvas.drawLine(at - way, at + way, paint..color = colors[i % 4]);
+    }
+  }
+
+  /// A tiger's stripes: wedges reaching in from both sides.
+  static void _stripes(Canvas canvas, Rect box, Color color) {
+    final tall = box.height >= box.width;
+    final along = tall ? box.height : box.width;
+    final across = tall ? box.width : box.height;
+    final gap = (across * .19).clamp(11.0, 44.0);
+    final paint = Paint()..color = color;
+    Offset at(double a, double b) =>
+        box.topLeft + (tall ? Offset(b, a) : Offset(a, b));
+    for (var i = 0; i * gap < along; i++) {
+      final from = (i + .35) * gap;
+      final left = i.isEven;
+      final reach = across * (.4 + .14 * sin(i * 2.1));
+      double side(double d) => left ? d : across - d;
+      final root = at(from, side(-2));
+      final tip = at(from + gap * .5, side(reach));
+      final back = at(from + gap * .46, side(-2));
+      final one = at(from + gap * .02, side(reach * .5));
+      final two = at(from + gap * .62, side(reach * .5));
+      canvas.drawPath(
+        Path()
+          ..moveTo(root.dx, root.dy)
+          ..quadraticBezierTo(one.dx, one.dy, tip.dx, tip.dy)
+          ..quadraticBezierTo(two.dx, two.dy, back.dx, back.dy),
+        paint,
+      );
     }
   }
 
@@ -931,6 +1228,121 @@ enum Look {
             final x = size.width - d - t;
             canvas.drawLine(Offset(x, t), Offset(x - 6, t + 6), paint);
           }
+        }
+      case Finish.halftone:
+        // Rows of dots that fade out down the page.
+        paint.color = Colors.white.withValues(alpha: .5);
+        const gap = 20.0;
+        for (var row = 0; row * gap < size.height; row++) {
+          final radius = 7.5 * (1 - row * gap / size.height) + .5;
+          for (var x = row.isEven ? 0.0 : gap / 2; x < size.width; x += gap) {
+            canvas.drawCircle(Offset(x, row * gap), radius, paint);
+          }
+        }
+      case Finish.iced:
+        // A gingham tablecloth.
+        const check = 34.0;
+        paint.color = palette[0].withValues(alpha: .09);
+        for (var x = 0.0; x < size.width; x += check * 2) {
+          canvas.drawRect(Rect.fromLTWH(x, 0, check, size.height), paint);
+        }
+        for (var y = 0.0; y < size.height; y += check * 2) {
+          canvas.drawRect(Rect.fromLTWH(0, y, size.width, check), paint);
+        }
+      case Finish.chalked:
+        // Smudges left by the rubber.
+        for (var i = 0; i < 12; i++) {
+          final at = anywhere();
+          final around = Rect.fromCircle(
+            center: Offset.zero,
+            radius: 60 + random.nextDouble() * 90,
+          );
+          canvas.save();
+          canvas.translate(at.dx, at.dy);
+          canvas.rotate(-.5);
+          canvas.scale(1.7, .6);
+          canvas.drawCircle(
+            Offset.zero,
+            around.width / 2,
+            Paint()
+              ..shader = RadialGradient(
+                colors: [ink.withValues(alpha: .07), ink.withValues(alpha: 0)],
+              ).createShader(around),
+          );
+          canvas.restore();
+        }
+      case Finish.haunted:
+        final moon = Offset(size.width * .8, size.height * .16);
+        final reach = size.shortestSide * .17;
+        final halo = Rect.fromCircle(center: moon, radius: reach * 2.4);
+        canvas.drawCircle(
+          moon,
+          reach * 2.4,
+          Paint()
+            ..shader = RadialGradient(
+              colors: [const Color(0x40FFF0C2), const Color(0x00FFF0C2)],
+            ).createShader(halo),
+        );
+        canvas.drawCircle(moon, reach, paint..color = const Color(0x8CFFE9B0));
+        paint.color = const Color(0x8C0B0616);
+        for (var i = 0; i < 9; i++) {
+          final at = anywhere();
+          final wing = 13 + random.nextDouble() * 15;
+          final bat = Path()..moveTo(at.dx, at.dy);
+          for (final side in const [1, -1]) {
+            bat
+              ..moveTo(at.dx, at.dy + wing * .3)
+              ..lineTo(at.dx, at.dy - wing * .16)
+              ..quadraticBezierTo(
+                at.dx + side * wing * .6,
+                at.dy - wing * .7,
+                at.dx + side * wing * 1.5,
+                at.dy - wing * .2,
+              )
+              ..quadraticBezierTo(
+                at.dx + side * wing,
+                at.dy - wing * .16,
+                at.dx + side * wing * .85,
+                at.dy + wing * .25,
+              )
+              ..quadraticBezierTo(
+                at.dx + side * wing * .4,
+                at.dy - wing * .06,
+                at.dx,
+                at.dy + wing * .3,
+              );
+          }
+          canvas.drawPath(bat, paint);
+        }
+      case Finish.striped:
+        // Big fronds, one over another.
+        for (var i = 0; i < 16; i++) {
+          final at = anywhere();
+          final length = 90 + random.nextDouble() * 110;
+          canvas.save();
+          canvas.translate(at.dx, at.dy);
+          canvas.rotate(random.nextDouble() * 2 * pi);
+          final green = Color.lerp(background[0], palette[3], .22)!;
+          paint
+            ..strokeCap = StrokeCap.round
+            ..color = green.withValues(alpha: .55);
+          canvas.drawLine(
+            Offset.zero,
+            Offset(length, 0),
+            paint..strokeWidth = 4,
+          );
+          for (var a = length * .12; a < length; a += length * .11) {
+            final out = length * .42 * sin(pi * (a / length * .8 + .16));
+            paint.strokeWidth = length * .062;
+            for (final side in const [-1, 1]) {
+              canvas.drawLine(
+                Offset(a, 0),
+                Offset(a + out * .55, side * out),
+                paint,
+              );
+            }
+          }
+          canvas.restore();
         }
       default:
     }

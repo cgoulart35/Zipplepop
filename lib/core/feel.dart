@@ -51,6 +51,7 @@ class Feel {
   final _clock = Stopwatch()..start();
   final _lastSound = <Sfx, int>{};
   int _lastBuzz = -1000;
+  Buzz _lastKind = Buzz.none;
   bool _ready = false;
 
   final _hums = <Hum, Future<AudioSource>>{};
@@ -151,8 +152,10 @@ class Feel {
     final now = _clock.elapsedMilliseconds;
     if (settings.buzz != BuzzLevel.off &&
         buzz != Buzz.none &&
-        now - _lastBuzz >= 28) {
+        // A big moment isn't lost behind a smaller one just before it.
+        (now - _lastBuzz >= 28 || buzz.index > _lastKind.index)) {
       _lastBuzz = now;
+      _lastKind = buzz;
       unawaited(_vibrate(buzz));
     }
     final source = _sounds[(settings.sounds, sfx)];
