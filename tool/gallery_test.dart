@@ -26,24 +26,27 @@ Future<void> save(WidgetTester tester, String name) async {
   });
 }
 
+/// Tests draw text as blocks unless the real fonts are loaded.
+Future<void> loadFonts() async {
+  Future<ByteData> bytes(String path) async =>
+      ByteData.sublistView(await File(path).readAsBytes());
+  final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent;
+  await (FontLoader(
+    'Fredoka',
+  )..addFont(bytes('assets/fonts/Fredoka.ttf'))).load();
+  final icons = [
+    '${sdk.path}/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    '${sdk.path}/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  ].where((p) => File(p).existsSync());
+  if (icons.isNotEmpty) {
+    await (FontLoader('MaterialIcons')..addFont(bytes(icons.first))).load();
+  }
+}
+
 void main() => gallery(Look.values);
 
 void gallery(List<Look> looks) {
-  setUpAll(() async {
-    Future<ByteData> bytes(String path) async =>
-        ByteData.sublistView(await File(path).readAsBytes());
-    final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent;
-    await (FontLoader(
-      'Fredoka',
-    )..addFont(bytes('assets/fonts/Fredoka.ttf'))).load();
-    final icons = [
-      '${sdk.path}/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
-      '${sdk.path}/artifacts/material_fonts/MaterialIcons-Regular.otf',
-    ].where((p) => File(p).existsSync());
-    if (icons.isNotEmpty) {
-      await (FontLoader('MaterialIcons')..addFont(bytes(icons.first))).load();
-    }
-  });
+  setUpAll(loadFonts);
 
   for (final look in looks) {
     testWidgets('gallery ${look.name}', (tester) async {

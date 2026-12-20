@@ -1,10 +1,45 @@
-# Zipplepop
+![Zipplepop: a colorful pocketful of satisfying fidgets](docs/images/banner.png)
 
-<img src="docs/icon.png" width="120" alt="Zipplepop icon: an open zipper with a bubble popping out">
+<p align="center">
+  <a href="https://github.com/cgoulart35/Zipplepop/releases/latest"><img src="https://img.shields.io/github/v/release/cgoulart35/Zipplepop?label=release&color=ff5fa2" alt="Latest release"></a>
+  <a href="https://github.com/cgoulart35/Zipplepop/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/cgoulart35/Zipplepop/ci.yml?branch=main&label=tests" alt="Test status"></a>
+  <img src="https://img.shields.io/badge/built%20with-Flutter-36b3ff" alt="Built with Flutter">
+  <img src="https://img.shields.io/badge/ads%20%26%20tracking-none-35cf8d" alt="No ads or tracking">
+</p>
 
-A colorful pocketful of satisfying fidgets for busy hands and busy brains. Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
+**Fifty fidget toys for busy hands and busy brains.** Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
 
-Free, no ads, no accounts, no tracking, and it works entirely offline.
+<p align="center">
+  <a href="https://github.com/cgoulart35/Zipplepop/releases/latest/download/Zipplepop.apk"><b>⬇ Download for Android</b></a>
+</p>
+
+<p align="center"><img src="docs/images/demo.gif" width="750" alt="Popping bubbles, flicking a spinner, stretching slime, cranking a music box, turning gears and stroking sequins"></p>
+
+## Why it feels good
+
+- **Every touch answers** with motion, sound and vibration, right away.
+- **Fourteen looks,** each with its own material and its own sounds. Mix and match them.
+- **Calm when you need it:** adjustable vibration, a Calm motion setting, and no scores, streaks or timers.
+- **Background sounds:** rain, waves, brown noise, a campfire or a purring cat.
+- **Pocket mode** turns the dark screen into one big fidget you can use without looking.
+- **Make it yours:** star and reorder your favorites, and hide the rest.
+- **Private:** free, works offline, with no ads, accounts or tracking. The only permission it asks for is vibration.
+
+![The same gears in all fourteen looks](docs/images/looks.png)
+
+## The toys
+
+| | |
+|---|---|
+| **Pop and press** | Bubbles, Switches, Keys, Pen, Orb, Drums, Bubble wand |
+| **Spin and turn** | Spinner, Wheels, Gears, Safe, Ratchet, Yo-yo, Spinning top, Roulette, Music box |
+| **Pull and snap** | Zipper, Pull cord, Coil, Velcro, Tape, Padlock, Seat belt, Snap bracelet |
+| **Squish and stroke** | Blob, Textures, Sequins, Sand, Slime, Scratch, Kinetic sand, Rainy window |
+| **Drop and slide** | Cradle, Dominoes, Pegs, Abacus, Lava, Magnet, Mirrors |
+| **Tilt, turn and shake** | Marbles, Compass, Glitter, Liquid, Rainstick, Marble run, Spirit level, Maraca |
+| **Ring and strum** | Chimes, Strings, Singing bowl |
+
+More ideas are in [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Install on Android
 
@@ -13,9 +48,12 @@ Free, no ads, no accounts, no tracking, and it works entirely offline.
 
 New versions install over the old one and keep your settings. To look for one, open the app's settings and tap **Check for updates**.
 
-## What's inside
+## How it's made
 
-Fifty toys: Bubbles, Zipper, Switches, Spinner, Blob, Wheels, Marbles (tilt), Compass (turn around), Glitter (shake), Cradle, Textures, Gears, Keys, Liquid (tilt), Pull cord, Sequins, Safe, Sand, Chimes (sway), Orb, Dominoes, Pegs, Velcro, Magnet, Coil, Strings, Abacus, Mirrors, Drums, Lava, Slime, Tape, Pen, Ratchet, Yo-yo, Singing bowl, Rainstick (tip over), Marble run (tilt), Scratch, Padlock, Spinning top, Kinetic sand, Seat belt, Roulette, Spirit level (lay flat), Rainy window, Maraca (shake), Snap bracelet, Bubble wand and Music box. Star your favorites to keep them on top in any order you like, and hide the rest. Pocket mode turns the whole dark screen into one fidget you can use without looking. Each works in fourteen looks: Candy, Retro, Plush, Pastel, Paper, Wood, Garden, Ocean, Ice, Glow, Space, Steampunk, Candlelight and Mono. Every look has its own sounds, which you can mix and match, and vibration strength is adjustable. Rain, waves, brown noise, a campfire or a purring cat can play quietly behind it all. More are planned in [docs/IDEAS.md](docs/IDEAS.md).
+- **Flutter**, with every toy drawn and simulated in code. There are no image files or game engine.
+- **Every sound is synthesized** by [one Python script](tool/make_sounds.py), and an [automatic check](tool/audit_sounds.py) rejects harsh or look-alike ones.
+- **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open all fifty before a release.
+- **Releases are automatic:** GitHub Actions tests, builds, signs and publishes the app.
 
 ## Develop
 
@@ -28,6 +66,8 @@ flutter run                            # on a connected phone or emulator
 flutter test                           # every toy, look and screen size
 flutter test tool/gallery_test.dart    # pictures of everything, in build/gallery
 python3 tool/make_sounds.py            # regenerate the sounds
+python3 tool/audit_sounds.py --check   # make sure none are harsh or look-alike
+tool/showcase.sh                       # regenerate the pictures on this page
 flutter test tool/icon_test.dart       # regenerate the app icons
 ```
 
