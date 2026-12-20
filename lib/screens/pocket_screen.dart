@@ -84,6 +84,14 @@ class PocketIntro extends StatelessWidget {
                             'To leave',
                             'Hold two fingers still for two seconds.',
                           ),
+                          if (Theme.of(context).platform ==
+                              TargetPlatform.android)
+                            line(
+                              Icons.fullscreen_rounded,
+                              'The first time',
+                              'Android shows a full screen notice. Tap Got it. '
+                                  'Swiping down will not leave pocket mode.',
+                            ),
                           SwitchListTile(
                             title: const Text('Sound too'),
                             value: settings.pocketSound,
@@ -174,7 +182,7 @@ class _PocketScreenState extends State<PocketScreen> {
     super.initState();
     unawaited(_setDark(true));
     _hintTimer = Timer(
-      const Duration(seconds: 5),
+      const Duration(seconds: 8),
       () => setState(() => _hint = false),
     );
   }

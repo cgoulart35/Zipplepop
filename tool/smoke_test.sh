@@ -46,12 +46,12 @@ see() {
   exit 1
 }
 
-# Taps the button with this description.
+# Taps the button with this description or text.
 tap_on() {
   see "$1"
   local box
   box=$(adb exec-out uiautomator dump /dev/tty 2> /dev/null |
-    grep -oE "content-desc=\"$1\"[^>]*bounds=\"[^\"]*" | head -1 |
+    grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*" | head -1 |
     grep -oE '[0-9]+,[0-9]+' | tr '\n' ',')
   local x1 y1 x2 y2
   IFS=, read -r x1 y1 x2 y2 _ <<< "$box"
@@ -102,6 +102,8 @@ alive "after coming back from the background"
 tap_on "Back to all toys"
 tap_on "Pocket mode"
 tap_on "Start"
+# Android explains full screen the first time any app uses it.
+tap_on "Got it"
 sleep 2
 adb shell input swipe $((w / 2)) $((h / 3)) $((w / 2)) $((h * 2 / 3)) 400
 adb shell input keyevent KEYCODE_BACK
