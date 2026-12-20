@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/ads%20%26%20tracking-none-35cf8d" alt="No ads or tracking">
 </p>
 
-**Fifty-two fidget toys for busy hands and busy brains.** Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
+**Sixty fidget toys for busy hands and busy brains.** Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
 
 <p align="center">
   <a href="https://github.com/cgoulart35/Zipplepop/releases/latest/download/Zipplepop.apk"><b>⬇ Download for Android</b></a>
@@ -31,11 +31,12 @@
 
 | | |
 |---|---|
-| **Pop and press** | Bubbles, Switches, Keys, Pen, Orb, Drums, Bubble wand |
-| **Spin and turn** | Spinner, Wheels, Gears, Safe, Ratchet, Yo-yo, Spinning top, Roulette, Music box |
+| **Pop and press** | Bubbles, Switches, Keys, Pen, Orb, Drums, Bubble wand, Balloon |
+| **Spin and turn** | Spinner, Wheels, Gears, Safe, Ratchet, Yo-yo, Spinning top, Roulette, Music box, Gyroscope |
 | **Pull and snap** | Zipper, Pull cord, Coil, Velcro, Tape, Padlock, Seat belt, Snap bracelet |
-| **Squish and stroke** | Blob, Textures, Sequins, Sand, Slime, Scratch, Kinetic sand, Rainy window |
-| **Drop and slide** | Cradle, Ping pong, Dominoes, Pegs, Abacus, Lava, Magnet, Mirrors |
+| **Squish and stroke** | Blob, Textures, Sequins, Sand, Slime, Scratch, Kinetic sand, Rainy window, Koi pond |
+| **Flick and play** | Pinball, Bowling, Hoops, Ping pong, Dice |
+| **Drop and slide** | Cradle, Slide tiles, Dominoes, Pegs, Abacus, Lava, Magnet, Mirrors |
 | **Tilt, turn and shake** | Marbles, Circle maze, Compass, Glitter, Liquid, Rainstick, Marble run, Spirit level, Maraca |
 | **Ring and strum** | Chimes, Strings, Singing bowl |
 
@@ -52,7 +53,7 @@ New versions install over the old one and keep your settings. To look for one, o
 
 - **Flutter**, with every toy drawn and simulated in code. There are no image files or game engine.
 - **Every sound is synthesized** by [one Python script](tool/make_sounds.py), and an [automatic check](tool/audit_sounds.py) rejects any that are harsh, look-alike, or lost on a phone's small speaker.
-- **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open all fifty-two before a release.
+- **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open all sixty before a release.
 - **Releases are automatic:** GitHub Actions tests, builds, signs and publishes the app.
 
 ## Develop

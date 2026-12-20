@@ -214,3 +214,22 @@ class Fling {
 
 /// Wraps an angle to the range -pi..pi.
 double wrapAngle(double angle) => atan2(sin(angle), cos(angle));
+
+/// A shiny ball that looks the same in every look, so it stands out.
+void steelBall(Canvas canvas, Offset at, double radius) {
+  final box = Rect.fromCircle(center: at, radius: radius);
+  canvas.drawOval(
+    box.shift(const Offset(0, 3)),
+    Paint()..color = Colors.black.withValues(alpha: .3),
+  );
+  canvas.drawOval(
+    box,
+    Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-.4, -.5),
+        radius: 1.1,
+        colors: [Colors.white, Color(0xFFC9D0DC), Color(0xFF6F7888)],
+        stops: [0, .45, 1],
+      ).createShader(box),
+  );
+}

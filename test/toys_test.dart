@@ -17,6 +17,11 @@ Future<void> openToy(WidgetTester tester, Toy toy) async {
   await frames(tester, 40);
 }
 
+/// Tests run faster than real time, but vibrations are limited by the clock.
+Future<void> realPause(WidgetTester tester) => tester.runAsync(
+  () => Future<void>.delayed(const Duration(milliseconds: 40)),
+);
+
 Rect stage(WidgetTester tester, Toy toy) =>
     tester.getRect(find.byKey(ValueKey(toy)));
 
@@ -264,6 +269,82 @@ void main() {
     await finger.up();
     await frames(tester, 300);
     expect(tester.binding.transientCallbackCount, 0);
+  });
+
+  testWidgets('a flick up scores in Hoops, gentle or hard', (tester) async {
+    final buzzes = useFakeDevice(tester);
+    for (final screen in ['phone', 'phone sideways', 'tablet']) {
+      await pumpApp(tester, screens[screen]!);
+      for (final (strength, aside) in const [
+        (.1, 0.0),
+        (.2, 14.0),
+        (.3, -20.0),
+      ]) {
+        await openToy(tester, Toy.hoops);
+        final area = stage(tester, Toy.hoops);
+        await realPause(tester);
+        buzzes.clear();
+        await tester.timedDragFrom(
+          area.center.translate(0, area.height * .3),
+          Offset(aside * strength, -area.height * strength),
+          const Duration(milliseconds: 100),
+        );
+        await frames(tester, 240);
+        expect(
+          buzzes.any((buzz) => buzz.contains('heavy')),
+          isTrue,
+          reason: '$screen, strength $strength',
+        );
+        tester.state<NavigatorState>(find.byType(Navigator)).pop();
+        await frames(tester, 40);
+      }
+    }
+  });
+
+  testWidgets('every strong throw knocks down pins', (tester) async {
+    final buzzes = useFakeDevice(tester);
+    for (final screen in ['phone', 'phone sideways']) {
+      await pumpApp(tester, screens[screen]!);
+      await openToy(tester, Toy.bowling);
+      final area = stage(tester, Toy.bowling);
+      for (var turn = 0; turn < 6; turn++) {
+        await realPause(tester);
+        buzzes.clear();
+        await tester.timedDragFrom(
+          area.center,
+          area.height > area.width
+              ? Offset(turn * 8 - 20, -220)
+              : Offset(220, turn * 8 - 20),
+          const Duration(milliseconds: 100),
+        );
+        await frames(tester, 90);
+        expect(
+          buzzes.any((buzz) => buzz.contains('heavy')),
+          isTrue,
+          reason: 'throw ${turn + 1} on a $screen',
+        );
+        // Then it always gets ready for another go.
+        await frames(tester, 420);
+        expect(tester.binding.transientCallbackCount, 0);
+      }
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      await frames(tester, 40);
+    }
+  });
+
+  testWidgets('the pinball always comes back', (tester) async {
+    useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.pinball);
+    final area = stage(tester, Toy.pinball);
+    for (var ball = 0; ball < 12; ball++) {
+      await tester.tapAt(area.center.translate(ball.isEven ? 60 : -60, 0));
+      for (var second = 0; second < 90; second++) {
+        if (tester.binding.transientCallbackCount == 0) break;
+        await frames(tester, 60);
+      }
+      expect(tester.binding.transientCallbackCount, 0, reason: 'ball $ball');
+    }
   });
 
   testWidgets('the hint goes away on first touch', (tester) async {

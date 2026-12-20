@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/settings.dart';
 import 'abacus.dart';
+import 'balloon.dart';
 import 'belt.dart';
 import 'blob.dart';
 import 'bowl.dart';
+import 'bowling.dart';
 import 'bubbles.dart';
 import 'bubblewand.dart';
 import 'chimes.dart';
@@ -12,26 +14,31 @@ import 'coil.dart';
 import 'compass.dart';
 import 'cord.dart';
 import 'cradle.dart';
+import 'dice.dart';
 import 'dominoes.dart';
 import 'drums.dart';
 import 'gears.dart';
 import 'glitter.dart';
+import 'gyroscope.dart';
+import 'hoops.dart';
 import 'keys.dart';
 import 'kinetic.dart';
+import 'koi.dart';
 import 'lava.dart';
 import 'level.dart';
 import 'liquid.dart';
 import 'magnet.dart';
 import 'maraca.dart';
-import 'maze.dart';
 import 'marblerun.dart';
 import 'marbles.dart';
+import 'maze.dart';
 import 'mirrors.dart';
 import 'musicbox.dart';
 import 'orb.dart';
 import 'padlock.dart';
 import 'pegs.dart';
 import 'pen.dart';
+import 'pinball.dart';
 import 'pingpong.dart';
 import 'rainstick.dart';
 import 'ratchet.dart';
@@ -40,6 +47,7 @@ import 'safe.dart';
 import 'sand.dart';
 import 'scratch.dart';
 import 'sequins.dart';
+import 'slidetiles.dart';
 import 'slime.dart';
 import 'snapband.dart';
 import 'spinner.dart';
@@ -184,6 +192,34 @@ enum Toy {
     'Keep it going',
     Icons.sports_tennis_rounded,
     PingPong.new,
+  ),
+  pinball(
+    'Pinball',
+    'Flip and bump',
+    Icons.sports_esports_rounded,
+    Pinball.new,
+  ),
+  bowling(
+    'Bowling',
+    'Flick and crash',
+    Icons.sports_score_rounded,
+    Bowling.new,
+  ),
+  hoops('Hoops', 'Flick and swish', Icons.sports_basketball_rounded, Hoops.new),
+  dice('Dice', 'Shake and tumble', Icons.casino_rounded, Dice.new),
+  slideTiles(
+    'Slide tiles',
+    'Push and clack',
+    Icons.grid_view_rounded,
+    SlideTiles.new,
+  ),
+  koi('Koi pond', 'Feed the fish', Icons.set_meal_rounded, Koi.new),
+  balloon('Balloon', 'Puff and whizz', Icons.air_rounded, Balloon.new),
+  gyroscope(
+    'Gyroscope',
+    'Rings in rings',
+    Icons.threesixty_rounded,
+    Gyroscope.new,
   );
 
   const Toy(this.title, this.hint, this.icon, this.build);

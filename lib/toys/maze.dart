@@ -310,21 +310,6 @@ class _MazeState extends ToyState<Maze> {
     }
     final shown = home == null ? 1.0 : 1 - (home / .6).clamp(0.0, 1.0);
     if (shown <= 0) return;
-    final ball = Rect.fromCircle(center: _center + _at, radius: _ball * shown);
-    canvas.drawOval(
-      ball.shift(const Offset(0, 3)),
-      Paint()..color = Colors.black.withValues(alpha: .3),
-    );
-    // Steel, in every look, so that it stands out from the walls.
-    canvas.drawOval(
-      ball,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-.4, -.5),
-          radius: 1.1,
-          colors: [Colors.white, Color(0xFFC9D0DC), Color(0xFF6F7888)],
-          stops: [0, .45, 1],
-        ).createShader(ball),
-    );
+    steelBall(canvas, _center + _at, _ball * shown);
   }
 }

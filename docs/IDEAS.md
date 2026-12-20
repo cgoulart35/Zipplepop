@@ -1,7 +1,6 @@
 # Toy ideas
 
 **Momentum**
-- Gyroscope
 - Infinite scroll wheel that feels like a heavy mouse wheel
 
 **Sensors**

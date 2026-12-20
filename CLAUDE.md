@@ -20,7 +20,9 @@ These are things the owner has asked for more than once, or asked to have checke
 - **Keep variety across toys,** and don't copy other products.
 - **Text stays readable** on every look's colors. Look at pictures, not just test results.
 - **Tell players what changed** in `CHANGELOG.md`, which becomes the release page. Update the README's counts, lists and pictures.
+- **A feature release adds about the same as the ones before:** ten toys, five looks with their sounds, and five to eight background sounds, until the owner says otherwise.
 - **Version numbers:** patch for fixes only, minor for features. 1.0.0 is saved for the Google Play launch.
+- **Say what to test.** When reporting, list everything the owner hasn't tried yet, including from earlier rounds that weren't released.
 - **Offer ideas first and build what's approved.** Don't release while the owner is still gathering feedback.
 
 ## Layout
