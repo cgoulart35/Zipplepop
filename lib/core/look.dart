@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show PointMode;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +25,12 @@ enum Finish {
   chalked,
   haunted,
   striped,
+  sporty,
+  thumbed,
+  patched,
+  tooled,
+  jeweled,
+  leaded,
 }
 
 /// A complete visual style ("look") the player can pick.
@@ -101,6 +108,24 @@ enum Look {
       Color(0xFF9B45E0),
     ],
   ),
+  stadium(
+    title: 'Stadium',
+    blurb: 'Ball leather and cut grass',
+    finish: Finish.sporty,
+    brightness: Brightness.light,
+    background: [Color(0xFFB5E08E), Color(0xFFA2D57B), Color(0xFF8DC968)],
+    ink: Color(0xFF17351C),
+    card: Color(0xE6FFFFFF),
+    well: Color(0x3317351C),
+    palette: [
+      Color(0xFFE5383B),
+      Color(0xFFF77F1E),
+      Color(0xFFFFCF33),
+      Color(0xFF12936B),
+      Color(0xFF2C6BE0),
+      Color(0xFF8B4FD1),
+    ],
+  ),
   plush(
     title: 'Plush',
     blurb: 'Stitched and huggable',
@@ -117,6 +142,24 @@ enum Look {
       Color(0xFF9CCBA0),
       Color(0xFF8DBBE0),
       Color(0xFFBDA3DC),
+    ],
+  ),
+  clay(
+    title: 'Clay',
+    blurb: 'Squished and thumbprinted',
+    finish: Finish.thumbed,
+    brightness: Brightness.light,
+    background: [Color(0xFFEFE6F7), Color(0xFFF7E9E1), Color(0xFFE3F0EA)],
+    ink: Color(0xFF4A3A4D),
+    card: Color(0xF2FFFFFF),
+    well: Color(0x294A3A4D),
+    palette: [
+      Color(0xFFEF6F6C),
+      Color(0xFFF59B55),
+      Color(0xFFF4CB55),
+      Color(0xFF72BF82),
+      Color(0xFF5FA8DC),
+      Color(0xFFA985D8),
     ],
   ),
   pastel(
@@ -173,6 +216,24 @@ enum Look {
       Color(0xFF93648C),
     ],
   ),
+  farm(
+    title: 'Farm',
+    blurb: 'Cow patches and red barns',
+    finish: Finish.patched,
+    brightness: Brightness.light,
+    background: [Color(0xFFCDEBFA), Color(0xFFEAF5E4), Color(0xFFF8EFC9)],
+    ink: Color(0xFF4B2C20),
+    card: Color(0xF2FFFDF5),
+    well: Color(0x2E4B2C20),
+    palette: [
+      Color(0xFFD8453B),
+      Color(0xFFEC8A34),
+      Color(0xFFF3C53F),
+      Color(0xFF6DAE4B),
+      Color(0xFF4F9BC9),
+      Color(0xFF9A74BC),
+    ],
+  ),
   garden(
     title: 'Garden',
     blurb: 'Leafy and fresh',
@@ -209,6 +270,42 @@ enum Look {
       Color(0xFFC06BE0),
     ],
   ),
+  west(
+    title: 'Wild West',
+    blurb: 'Leather and desert sun',
+    finish: Finish.tooled,
+    brightness: Brightness.light,
+    background: [Color(0xFFFFD9A0), Color(0xFFFFC58A), Color(0xFFF9A97C)],
+    ink: Color(0xFF4A2416),
+    card: Color(0xE6FFF3DE),
+    well: Color(0x334A2416),
+    palette: [
+      Color(0xFFC1453A),
+      Color(0xFFD9782D),
+      Color(0xFFE9B23C),
+      Color(0xFF6E9A52),
+      Color(0xFF3F8C99),
+      Color(0xFF93609B),
+    ],
+  ),
+  pirate(
+    title: 'Pirate',
+    blurb: 'Jewels on an old sea map',
+    finish: Finish.jeweled,
+    brightness: Brightness.light,
+    background: [Color(0xFFF5E6C1), Color(0xFFEBD6A6), Color(0xFFDFC48D)],
+    ink: Color(0xFF432C16),
+    card: Color(0xEBFFF8E6),
+    well: Color(0x33432C16),
+    palette: [
+      Color(0xFFD3263F),
+      Color(0xFFEA7A1C),
+      Color(0xFFF2B81F),
+      Color(0xFF189A5C),
+      Color(0xFF2470CF),
+      Color(0xFF8C44BA),
+    ],
+  ),
   ocean(
     title: 'Ocean',
     blurb: 'Glassy and cool',
@@ -243,6 +340,24 @@ enum Look {
       Color(0xFF84D3C6),
       Color(0xFF6FB2E8),
       Color(0xFF9C9FEA),
+    ],
+  ),
+  castle(
+    title: 'Castle',
+    blurb: 'Stone walls and stained glass',
+    finish: Finish.leaded,
+    brightness: Brightness.dark,
+    background: [Color(0xFF23252F), Color(0xFF2C2F3C), Color(0xFF363947)],
+    ink: Color(0xFFF2ECDD),
+    card: Color(0x24F2ECDD),
+    well: Color(0x2EF2ECDD),
+    palette: [
+      Color(0xFFE0404E),
+      Color(0xFFF08A2E),
+      Color(0xFFF5C945),
+      Color(0xFF3DB56F),
+      Color(0xFF3D86E0),
+      Color(0xFFA062D6),
     ],
   ),
   neon(
@@ -409,7 +524,9 @@ enum Look {
     final cutoff = switch (finish) {
       Finish.glow || Finish.chalked => 1.0,
       Finish.haunted => .45,
+      Finish.leaded || Finish.thumbed => .4,
       Finish.glossy || Finish.soft || Finish.chunky => .35,
+      Finish.tooled || Finish.jeweled => .35,
       _ => .24,
     };
     if (color.computeLuminance() <= cutoff) return Colors.white;
@@ -928,6 +1045,109 @@ enum Look {
           canvas.restore();
         }
         _edge(canvas, path, shade(color, -.55), light ? 1.4 : 2.4);
+      case Finish.sporty:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = RadialGradient(
+          center: const Alignment(-.35, -.5),
+          radius: .6 * (box.width + box.height) / box.shortestSide,
+          colors: [shade(color, .22), color, shade(color, -.24)],
+          stops: const [0, .5, 1],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          _seams(canvas, box, color);
+          canvas.restore();
+        }
+        _edge(canvas, path, shade(color, -.5), light ? 1.4 : 2.4);
+      case Finish.thumbed:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [shade(color, .2), color, shade(color, -.13)],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          // Rounded over at the edges, as if rolled between two palms.
+          final rim = (box.shortestSide * .2).clamp(6.0, 26.0);
+          _edge(canvas, path, shade(color, -.3).withValues(alpha: .22), rim);
+          _edge(
+            canvas,
+            path.shift(Offset(rim * .16, rim * .2)),
+            shade(color, .7).withValues(alpha: .4),
+            rim * .34,
+          );
+          _thumbprints(canvas, box, color);
+          canvas.restore();
+        }
+        _edge(canvas, path, shade(color, -.24), light ? 1.2 : 1.8);
+      case Finish.patched:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [shade(color, .26), shade(color, .06)],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          _patches(canvas, box, shade(color, -.36).withValues(alpha: .56));
+          canvas.restore();
+        }
+        _edge(canvas, path, shade(color, -.52), light ? 1.4 : 2.6);
+      case Finish.tooled:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [shade(color, .14), color, shade(color, -.2)],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          // Darker where years of hands have worn the edges.
+          final worn = (box.shortestSide * .2).clamp(7.0, 30.0);
+          final dark = shade(color, -.62).withValues(alpha: .2);
+          _edge(canvas, path, dark, worn * 1.5);
+          _edge(canvas, path, dark, worn * .8);
+          canvas.restore();
+          _studs(canvas, path, box);
+        }
+        _edge(canvas, path, const Color(0xFF3B2013), light ? 1.4 : 2.4);
+      case Finish.jeweled:
+        _dropShadow(canvas, path, lift, light);
+        fill.shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [shade(color, .18), color, shade(color, -.3)],
+        ).createShader(box);
+        canvas.drawPath(path, fill);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          _facets(canvas, path, box, color);
+          canvas.restore();
+        }
+        // Set in gold.
+        _edge(canvas, path, const Color(0xFF7A4E12), light ? 3 : 6);
+        _edge(canvas, path, const Color(0xFFF0C04A), light ? 1.8 : 3.6);
+      case Finish.leaded:
+        _dropShadow(canvas, path, lift, light);
+        canvas.drawPath(path, fill..color = color);
+        if (!light) {
+          canvas.save();
+          canvas.clipPath(path);
+          _panes(canvas, path, box, color);
+          canvas.restore();
+        }
+        _edge(canvas, path, const Color(0xFF0E0F16), light ? 2 : 5);
+        if (!light) _edge(canvas, path, const Color(0x66A9AEC2), 1.2);
     }
   }
 
@@ -978,26 +1198,291 @@ enum Look {
     }
   }
 
-  /// Thread running just inside the edge. Shrinking the outline toward its
-  /// middle is close enough for simple shapes; detailed ones go without.
+  /// The outline shrunk toward its middle, which is close enough to running
+  /// alongside it for simple shapes.
+  static Path _shrunk(Path path, Rect box, double across, double down) =>
+      path.transform(
+        (Matrix4.identity()
+              ..translateByDouble(box.center.dx, box.center.dy, 0, 1)
+              ..scaleByDouble(across, down, 1, 1)
+              ..translateByDouble(-box.center.dx, -box.center.dy, 0, 1))
+            .storage,
+      );
+
+  /// Whether an outline is plain enough for [_inset]. Teeth and arms aren't.
+  static bool _plain(Path path, Rect box) {
+    var round = 0.0;
+    for (final line in path.computeMetrics()) {
+      round += line.length;
+    }
+    return round < 2.02 * (box.width + box.height);
+  }
+
+  static Path _inset(Path path, Rect box, double by) =>
+      _shrunk(path, box, 1 - 2 * by / box.width, 1 - 2 * by / box.height);
+
+  /// Pebbled leather, with a stitched seam curving across each end.
+  static void _seams(Canvas canvas, Rect box, Color color) {
+    final gap = max(7.0, box.shortestSide / 16);
+    var odd = false;
+    final pebbles = <Offset>[];
+    for (var y = box.top + gap * .5; y < box.bottom; y += gap * .86) {
+      odd = !odd;
+      for (var x = box.left + (odd ? gap / 2 : 0); x < box.right; x += gap) {
+        pebbles.add(Offset(x, y));
+      }
+    }
+    final paint = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = gap * .34
+      ..color = shade(color, -.4).withValues(alpha: .3);
+    canvas.drawPoints(PointMode.points, pebbles, paint);
+    if (box.shortestSide < 30) return;
+    final tall = box.height >= box.width;
+    final across = tall ? box.width : box.height;
+    final reach = across * .66;
+    final seam = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = max(1.6, across * .02)
+      ..color = shade(color, .82).withValues(alpha: .9);
+    for (final end in const [-1, 1]) {
+      final from = end * ((tall ? box.height : box.width) / 2 + across * .47);
+      final middle = box.center + (tall ? Offset(0, from) : Offset(from, 0));
+      canvas.drawCircle(middle, reach, seam);
+      final facing = (tall ? pi / 2 : 0) + (end > 0 ? pi : 0);
+      for (var turn = -.66; turn <= .67; turn += .165) {
+        final way = Offset.fromDirection(facing + turn);
+        canvas.drawLine(
+          middle + way * (reach - across * .035),
+          middle + way * (reach + across * .035),
+          seam,
+        );
+      }
+    }
+  }
+
+  /// Dents with the ridges of a thumb in them.
+  static void _thumbprints(Canvas canvas, Rect box, Color color) {
+    final radius = (box.shortestSide * .17).clamp(5.0, 30.0);
+    final long = box.longestSide / box.shortestSide;
+    final tall = box.height >= box.width;
+    final count = (long * 2).round().clamp(2, 9);
+    final ridge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(1, radius * .07)
+      ..color = shade(color, -.34).withValues(alpha: .34);
+    for (var i = 0; i < count; i++) {
+      final along = (i + .62) / (count + .24);
+      final side = i.isEven ? .27 : .74;
+      canvas.save();
+      canvas.translate(
+        box.left + box.width * (tall ? side : along),
+        box.top + box.height * (tall ? along : side),
+      );
+      canvas.rotate(-.5 + i * 1.3);
+      canvas.scale(1, 1.28);
+      canvas.drawCircle(
+        Offset.zero,
+        radius,
+        Paint()..color = shade(color, -.24).withValues(alpha: .2),
+      );
+      for (final ring in const [.3, .52, .74, .94]) {
+        canvas.drawArc(
+          Rect.fromCircle(
+            center: Offset(0, radius * .12),
+            radius: radius * ring,
+          ),
+          pi * .92,
+          pi * 1.16,
+          false,
+          ridge,
+        );
+      }
+      canvas.restore();
+    }
+  }
+
+  /// A cow's patches: big soft blots, some running off the edge.
+  static void _patches(Canvas canvas, Rect box, Color color) {
+    final tall = box.height >= box.width;
+    final along = tall ? box.height : box.width;
+    final across = tall ? box.width : box.height;
+    final gap = (across * .62).clamp(16.0, 120.0);
+    final paint = Paint()..color = color;
+    final random = Random(11);
+    for (var i = 0; i * gap < along + gap * .5; i++) {
+      final a = (i + .2 + random.nextDouble() * .3) * gap;
+      final b =
+          across * (i.isEven ? .16 : .84) +
+          across * .1 * (random.nextDouble() - .5);
+      final middle = box.topLeft + (tall ? Offset(b, a) : Offset(a, b));
+      final size = gap * (.36 + random.nextDouble() * .2);
+      final points = [
+        for (var k = 0; k < 7; k++)
+          middle +
+              Offset.fromDirection(
+                k * 2 * pi / 7 + i,
+                size * (.66 + random.nextDouble() * .62),
+              ),
+      ];
+      final blot = Path();
+      for (var k = 0; k < 7; k++) {
+        final to = points[(k + 1) % 7];
+        final half = (points[k] + to) / 2;
+        final next = (to + points[(k + 2) % 7]) / 2;
+        if (k == 0) blot.moveTo(half.dx, half.dy);
+        blot.quadraticBezierTo(to.dx, to.dy, next.dx, next.dy);
+      }
+      canvas.drawPath(blot, paint);
+    }
+  }
+
+  /// Brass studs just inside the edge.
+  static void _studs(Canvas canvas, Path path, Rect box) {
+    if (box.shortestSide < 30) return;
+    final size = (box.shortestSide * .042).clamp(3.0, 7.0);
+    final studs = <Offset>[];
+    for (final line in _inset(path, box, size * 1.55).computeMetrics()) {
+      final count = (line.length / (size * 4.4)).round().clamp(1, 60);
+      for (var i = 0; i < count; i++) {
+        studs.add(
+          line.getTangentForOffset((i + .5) * line.length / count)!.position,
+        );
+      }
+    }
+    void dots(double width, Color color, [Offset by = Offset.zero]) =>
+        canvas.drawPoints(
+          PointMode.points,
+          by == Offset.zero ? studs : [for (final at in studs) at + by],
+          Paint()
+            ..strokeCap = StrokeCap.round
+            ..strokeWidth = width
+            ..color = color,
+        );
+    dots(size * 1.5, const Color(0x99381C0C));
+    dots(size * 1.15, const Color(0xFFD9A441));
+    dots(size * .45, const Color(0xFFFFEFB8), Offset(-size * .18, -size * .2));
+  }
+
+  /// A cut stone: slanted sides around a flat top, with a glint.
+  static void _facets(Canvas canvas, Path path, Rect box, Color color) {
+    final middle = box.center;
+    final far = box.longestSide;
+    const shine = [.3, .02, -.2, -.06, -.34, -.12, .1, .2];
+    for (var i = 0; i < 8; i++) {
+      final from = i * pi / 4 - pi * 5 / 8;
+      final a = middle + Offset.fromDirection(from, far);
+      final b = middle + Offset.fromDirection(from + pi / 4, far);
+      final tint = shine[i] > 0 ? Colors.white : Colors.black;
+      canvas.drawPath(
+        Path()..addPolygon([middle, a, b], true),
+        Paint()..color = tint.withValues(alpha: shine[i].abs()),
+      );
+    }
+    if (box.shortestSide < 18 || !_plain(path, box)) return;
+    final top = _inset(path, box, box.shortestSide * .09);
+    canvas.drawPath(
+      top,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [shade(color, .3), color, shade(color, -.08)],
+        ).createShader(box),
+    );
+    _edge(canvas, top, const Color(0x4DFFFFFF), 1.2);
+    final at =
+        box.topLeft + Offset(box.shortestSide * .2, box.shortestSide * .2);
+    final size = (box.shortestSide * .11).clamp(3.0, 15.0);
+    final glint = Path();
+    for (var i = 0; i < 8; i++) {
+      final tip =
+          at + Offset.fromDirection(i * pi / 4, i.isEven ? size : size * .22);
+      i == 0 ? glint.moveTo(tip.dx, tip.dy) : glint.lineTo(tip.dx, tip.dy);
+    }
+    canvas.drawPath(glint, Paint()..color = const Color(0xE6FFFFFF));
+  }
+
+  /// Diamond panes held together with lead around one clear pane, lit from
+  /// behind. Writing goes on the clear one.
+  static void _panes(Canvas canvas, Path path, Rect box, Color color) {
+    final wide = (box.shortestSide * .2).clamp(11.0, 40.0);
+    final high = wide * 1.35;
+    const tints = [.16, -.16, .34, 0.0, -.08, .24, -.24];
+    final columns = (box.width / wide / 2).ceil() + 1;
+    final rows = (box.height / high / 2).ceil() + 1;
+    final paint = Paint();
+    for (var row = -rows * 2; row <= rows * 2; row++) {
+      for (var column = -columns; column <= columns; column++) {
+        final at =
+            box.center +
+            Offset((column + (row.isOdd ? .5 : 0)) * wide, row * high / 2);
+        if (!box.inflate(high).contains(at)) continue;
+        canvas.drawPath(
+          Path()..addPolygon([
+            at.translate(0, -high / 2),
+            at.translate(wide / 2, 0),
+            at.translate(0, high / 2),
+            at.translate(-wide / 2, 0),
+          ], true),
+          paint
+            ..color = shade(
+              color,
+              tints[(column * 3 + row * 5) % tints.length],
+            ),
+        );
+      }
+    }
+    canvas.drawRect(
+      box,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(-.2, -.3),
+          radius: .75,
+          colors: [Color(0x4DFFFFFF), Color(0x00FFFFFF)],
+        ).createShader(box),
+    );
+    final lead = Paint()
+      ..strokeWidth = (wide * .075).clamp(1.2, 3.0)
+      ..color = const Color(0xD90E0F16);
+    final steep = high / wide;
+    final reach = box.width + box.height;
+    final span = (reach / wide).ceil() + 1;
+    for (var i = -span; i <= span; i++) {
+      final x = box.center.dx + (i + .5) * wide;
+      for (final way in const [-1, 1]) {
+        canvas.drawLine(
+          Offset(x - way * reach, box.center.dy - reach * steep),
+          Offset(x + way * reach, box.center.dy + reach * steep),
+          lead,
+        );
+      }
+    }
+    if (box.shortestSide < 26 || !_plain(path, box)) return;
+    final clear = _inset(path, box, box.shortestSide * .08);
+    canvas.drawPath(
+      clear,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-.25, -.4),
+          radius: .6 * (box.width + box.height) / box.shortestSide,
+          colors: [shade(color, .26), color, shade(color, -.2)],
+          stops: const [0, .5, 1],
+        ).createShader(box),
+    );
+    _edge(canvas, clear, const Color(0xE60E0F16), lead.strokeWidth * 1.3);
+  }
+
+  /// Thread running just inside the edge. Detailed shapes go without.
   static void _stitches(Canvas canvas, Path path, Rect box, Color color) {
     if (box.shortestSide < 26) return;
-    const inset = 6.0;
-    final squeeze = Matrix4.identity()
-      ..translateByDouble(box.center.dx, box.center.dy, 0, 1)
-      ..scaleByDouble(
-        1 - 2 * inset / box.width,
-        1 - 2 * inset / box.height,
-        1,
-        1,
-      )
-      ..translateByDouble(-box.center.dx, -box.center.dy, 0, 1);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 2
       ..color = color;
-    for (final line in path.transform(squeeze.storage).computeMetrics()) {
+    for (final line in _inset(path, box, 6).computeMetrics()) {
       final count = (line.length / 11).round().clamp(1, 60);
       final stride = line.length / count;
       for (var i = 0; i < count; i++) {
@@ -1344,8 +1829,274 @@ enum Look {
           }
           canvas.restore();
         }
+      case Finish.sporty:
+        // Mown one way and then the other, with the lines freshly painted.
+        const strip = 74.0;
+        paint.color = Colors.white.withValues(alpha: .13);
+        for (var y = 0.0; y < size.height; y += strip * 2) {
+          canvas.drawRect(Rect.fromLTWH(0, y, size.width, strip), paint);
+        }
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5
+          ..color = Colors.white.withValues(alpha: .4);
+        final spot = size.center(Offset.zero);
+        canvas.drawLine(Offset(0, spot.dy), Offset(size.width, spot.dy), paint);
+        canvas.drawCircle(spot, size.shortestSide * .3, paint);
+        for (final end in [0.0, size.height]) {
+          canvas.drawRect(
+            Rect.fromCenter(
+              center: Offset(spot.dx, end),
+              width: size.width * .56,
+              height: size.shortestSide * .44,
+            ),
+            paint,
+          );
+        }
+      case Finish.thumbed:
+        // Rolled into snails and left on the table.
+        for (var i = 0; i < 15; i++) {
+          final at = anywhere();
+          final reach = 13 + random.nextDouble() * 22;
+          final snail = Path()..moveTo(at.dx, at.dy);
+          for (var turn = 0.0; turn < 5 * pi; turn += .3) {
+            final to = at + Offset.fromDirection(turn + i, reach * turn / 15);
+            snail.lineTo(to.dx, to.dy);
+          }
+          canvas.drawPath(
+            snail,
+            paint
+              ..style = PaintingStyle.stroke
+              ..strokeCap = StrokeCap.round
+              ..strokeJoin = StrokeJoin.round
+              ..strokeWidth = reach * .21
+              ..color = color(i).withValues(alpha: .17),
+          );
+        }
+      case Finish.patched:
+        _countryside(canvas, size);
+      case Finish.tooled:
+        _desert(canvas, size);
+      case Finish.jeweled:
+        _seaMap(canvas, size, random);
+      case Finish.leaded:
+        // Rough stone blocks.
+        const course = 62.0;
+        for (var row = 0; row * course < size.height; row++) {
+          var x = -random.nextDouble() * 70;
+          while (x < size.width) {
+            final length = 88 + random.nextDouble() * 74;
+            canvas.drawRRect(
+              RRect.fromRectAndRadius(
+                Rect.fromLTWH(x + 2, row * course + 2, length - 4, course - 4),
+                const Radius.circular(7),
+              ),
+              paint
+                ..color = (random.nextBool() ? Colors.white : Colors.black)
+                    .withValues(alpha: .02 + random.nextDouble() * .05),
+            );
+            x += length;
+          }
+        }
       default:
     }
+  }
+
+  /// Fields rolling away behind a fence, with a barn on the hill.
+  void _countryside(Canvas canvas, Size size) {
+    final wide = size.width, high = size.height;
+    final paint = Paint()..color = Colors.white.withValues(alpha: .6);
+    for (final (x, y, r) in const [(.2, .1, 20.0), (.72, .17, 26.0)]) {
+      for (final (dx, dy, k) in const [
+        (-1.1, .25, .7),
+        (0.0, 0.0, 1.0),
+        (1.1, .2, .78),
+      ]) {
+        canvas.drawCircle(
+          Offset(wide * x + dx * r, high * y + dy * r),
+          r * k,
+          paint,
+        );
+      }
+    }
+    Path hill(double left, double top, double right) => Path()
+      ..moveTo(0, high)
+      ..lineTo(0, high * left)
+      ..quadraticBezierTo(wide * .4, high * top, wide, high * right)
+      ..lineTo(wide, high)
+      ..close();
+    canvas.drawPath(
+      hill(.8, .66, .77),
+      paint..color = const Color(0xFF9CCB7C).withValues(alpha: .5),
+    );
+    final span = size.shortestSide * .11;
+    final foot = Offset(wide * .76, high * .755);
+    final barn = Path()
+      ..addPolygon([
+        foot.translate(-span, 0),
+        foot.translate(-span, -span * .8),
+        foot.translate(-span * .62, -span * 1.3),
+        foot.translate(0, -span * 1.6),
+        foot.translate(span * .62, -span * 1.3),
+        foot.translate(span, -span * .8),
+        foot.translate(span, 0),
+      ], true);
+    canvas.drawPath(
+      barn,
+      paint..color = const Color(0xFFCB5A4B).withValues(alpha: .5),
+    );
+    final door = Rect.fromLTWH(
+      foot.dx - span * .4,
+      foot.dy - span * .76,
+      span * .8,
+      span * .76,
+    );
+    final trim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = Colors.white.withValues(alpha: .7);
+    canvas
+      ..drawPath(barn, trim)
+      ..drawRect(door, trim)
+      ..drawLine(door.topLeft, door.bottomRight, trim)
+      ..drawLine(door.topRight, door.bottomLeft, trim);
+    canvas.drawPath(
+      hill(.87, .78, .9),
+      paint..color = const Color(0xFF7DB75C).withValues(alpha: .45),
+    );
+    // A fence along the front.
+    final rail = Paint()
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.white.withValues(alpha: .62);
+    for (final y in const [38.0, 22.0]) {
+      canvas.drawLine(Offset(0, high - y), Offset(wide, high - y), rail);
+    }
+    for (var x = 20.0; x < wide; x += 46) {
+      canvas.drawLine(Offset(x, high - 50), Offset(x, high), rail);
+    }
+  }
+
+  /// A low sun over flat-topped hills, and a few cacti.
+  void _desert(Canvas canvas, Size size) {
+    final wide = size.width, high = size.height;
+    final paint = Paint()
+      ..color = const Color(0xFFFFF1C4).withValues(alpha: .75);
+    canvas.drawCircle(
+      Offset(wide * .3, high * .6),
+      size.shortestSide * .2,
+      paint,
+    );
+    void mesas(double base, Color color, List<(double, double, double)> tops) {
+      final land = Path()..addRect(Rect.fromLTRB(0, high * base, wide, high));
+      for (final (left, right, top) in tops) {
+        final slope = wide * .035;
+        land.addPolygon([
+          Offset(wide * left - slope, high * base + 1),
+          Offset(wide * left, high * top),
+          Offset(wide * right, high * top),
+          Offset(wide * right + slope, high * base + 1),
+        ], true);
+      }
+      canvas.drawPath(land, paint..color = color);
+    }
+
+    mesas(.72, const Color(0x73E58A5E), const [(.5, .68, .6), (.78, 1.1, .65)]);
+    mesas(.8, const Color(0x73C9694A), const [(-.1, .16, .71), (.3, .42, .75)]);
+    mesas(.9, const Color(0x73A34E3B), const []);
+    final cactus = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = const Color(0xFF6B4A35).withValues(alpha: .5);
+    for (final (x, y, tall) in const [
+      (.14, .95, 78.0),
+      (.86, .93, 62.0),
+      (.6, .97, 40.0),
+    ]) {
+      final foot = Offset(wide * x, high * y);
+      cactus.strokeWidth = tall * .17;
+      canvas.drawPath(
+        Path()
+          ..moveTo(foot.dx, foot.dy)
+          ..relativeLineTo(0, -tall)
+          ..moveTo(foot.dx, foot.dy - tall * .34)
+          ..relativeLineTo(-tall * .28, 0)
+          ..relativeLineTo(0, -tall * .28)
+          ..moveTo(foot.dx, foot.dy - tall * .5)
+          ..relativeLineTo(tall * .28, 0)
+          ..relativeLineTo(0, -tall * .24),
+        cactus,
+      );
+    }
+  }
+
+  /// Islands, a dotted route, and an X where the treasure is.
+  void _seaMap(Canvas canvas, Size size, Random random) {
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6
+      ..color = ink.withValues(alpha: .2);
+    Offset at(double x, double y) => Offset(size.width * x, size.height * y);
+    final reach = size.shortestSide;
+    for (final (x, y, r) in const [
+      (.16, .2, .15),
+      (.86, .45, .19),
+      (.2, .82, .21),
+    ]) {
+      for (final (ring, shown) in const [(1.0, .3), (1.16, .16), (1.34, .09)]) {
+        final coast = Path();
+        for (var i = 0; i <= 40; i++) {
+          final turn = i * pi / 20;
+          final rough =
+              1 + .14 * sin(turn * 3 + x * 9) + .09 * sin(turn * 5 + y * 9);
+          final to =
+              at(x, y) + Offset.fromDirection(turn, reach * r * ring * rough);
+          i == 0 ? coast.moveTo(to.dx, to.dy) : coast.lineTo(to.dx, to.dy);
+        }
+        if (ring == 1) {
+          canvas.drawPath(coast, Paint()..color = const Color(0x4DC79A55));
+        }
+        canvas.drawPath(coast, line..color = ink.withValues(alpha: shown));
+      }
+    }
+    final from = at(.22, .24), to = at(.84, .47);
+    final red = Paint()
+      ..strokeWidth = 3.4
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0xFFB2382C).withValues(alpha: .42);
+    for (var i = 0; i < 15; i++) {
+      Offset on(double t) =>
+          Offset.lerp(from, to, t)! +
+          Offset(0, -sin(t * pi) * size.height * .1);
+      canvas.drawLine(on(i / 15), on((i + .5) / 15), red);
+    }
+    for (final way in const [1.0, -1.0]) {
+      canvas.drawLine(
+        to + Offset(-9, -9 * way),
+        to + Offset(9, 9 * way),
+        red..strokeWidth = 5,
+      );
+    }
+    final rose = at(.78, .85);
+    for (var i = 0; i < 8; i++) {
+      final tip = Offset.fromDirection(
+        i * pi / 4 - pi / 2,
+        reach * (i.isEven ? .13 : .075),
+      );
+      final side = Offset.fromDirection(i * pi / 4 - pi / 4, reach * .025);
+      canvas.drawPath(
+        Path()..addPolygon([rose, rose + side, rose + tip], true),
+        Paint()..color = ink.withValues(alpha: .24),
+      );
+      canvas.drawLine(
+        rose,
+        rose + tip,
+        line..color = ink.withValues(alpha: .24),
+      );
+    }
+    canvas.drawCircle(rose, reach * .1, line);
   }
 
   /// Paints [path] as a recessed area, such as a track or an empty socket.

@@ -25,7 +25,8 @@ from pathlib import Path
 SOUNDS = Path(__file__).resolve().parent.parent / "assets" / "sounds"
 LOOKS = ("candy neon pastel retro wood space ocean paper mono "
          "candle garden ice steam plush "
-         "comic bakery chalk haunted jungle").split()
+         "comic bakery chalk haunted jungle "
+         "pirate west castle clay stadium farm").split()
 # Sounds that toys repeat many times a second.
 SURFACES = ["grain", "bead", "scrape", "shimmer", "rub", "rip", "peel",
             "squeak", "shake"]
@@ -34,6 +35,9 @@ GAP = {"pastel": 0.045}
 # Pastel, Mono and Candlelight are meant to be dull and quiet.
 HUSHED = {"pastel", "mono", "candle"}
 PUFFS = {("steam", "pop"), ("steam", "thud"), ("steam", "splash")}
+# A deep guitar string and clashing steel have overtones so close together that
+# they measure like static, but don't sound like it.
+DENSE = {("west", "boing"), ("castle", "clink")}
 # These are steady rushes on purpose, and differ mostly in how bright they are.
 STEADY = {"rain", "waves", "white", "pink", "green", "brown", "fan"}
 SIZE = 2048
@@ -188,7 +192,7 @@ def main():
             rows["pitch"].append(f"{centre * 44100 / SIZE:9.0f}")
             # A shaker is meant to be a little grainy, and steam has to hiss.
             most = 0.2 if name == "shake" else 0.12
-            if static > most and look != "paper" and (look, name) not in PUFFS:
+            if static > most and look != "paper" and (look, name) not in PUFFS | DENSE:
                 problems.append(f"{look} {name} is mostly static ({static:.2f})")
             if name in REPEATED:
                 rows["drag"].append(f"{loud:9.1f}")

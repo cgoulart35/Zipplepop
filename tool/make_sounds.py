@@ -98,6 +98,21 @@ def scattered(voice, seed, low, high, count, spread):
     return lambda t: sum(size * voice(f, t - at) for at, f, size in notes if t >= at)
 
 
+def creak(length, low, high, catch=0.0, body=0.4):
+    """A squeak that bends from one pitch to another, for hinges and pulleys.
+
+    [catch] is how many times a second it sticks and slips.
+    """
+    def sample(t):
+        if t > length:
+            return 0.0
+        turn = TAU * (low * t + (high - low) * t * t / length / 2)
+        grip = 1 if not catch else 0.35 + 0.65 * (0.5 + 0.5 * sine(catch, t)) ** 2
+        return grip * (math.sin(turn) + body * math.sin(2 * turn)
+                       + body * 0.6 * math.sin(3 * turn)) * math.sin(math.pi * t / length) ** 0.6
+    return sample
+
+
 def textures(voice, base, seed, tail=0.03):
     """The sounds toys repeat under a moving finger, in one look's own voice.
 
@@ -1084,6 +1099,347 @@ def jungle():
     }
 
 
+# The looks below also have real recordings, cut by cut_recordings.py. Their
+# names are left out here.
+
+
+def pirate():
+    """Coins, rope and creaking planks."""
+    def doubloon(freq, fade):
+        # A coin's own notes crowd together, and it flips over as it rings.
+        return lambda t: sum(size * sine(freq * ratio, t) * decay(t, fade * rate)
+                             for ratio, size, rate in (
+                                 (1, 0.8, 1), (1.62, 0.7, 1.2), (2.18, 0.45, 1.5))
+                             ) * (1 + 0.3 * sine(38, t))
+
+    def plank(freq, fade):
+        return lambda t: (sine(freq, t) + 0.7 * sine(freq * 1.83, t) * decay(t, 40)
+                          + 0.5 * sine(freq * 3.1, t) * decay(t, 90)) * decay(t, fade)
+
+    def rope(t):
+        # A slack line pulled tight, thrumming against the mast.
+        turn = TAU * 196 * t + 2.2 * decay(t, 5) * sine(7.5, t)
+        return sum(math.sin(n * turn) / n ** 1.1 for n in (1, 2, 3, 4, 5)) * decay(
+            t, 4.5) * min(1, t / 0.004) + 0.5 * plank(520, 60)(t)
+
+    return {
+        "click": (0.09, blend(plank(720, 70), later(0.03, lambda t: 0.5 * plank(980, 90)(t)))),
+        "tick": (0.04, plank(940, 170)),
+        # Rope running through a pulley.
+        "zip": (0.07, lambda t: sum((1 - 0.12 * i) * plank(560 + 70 * i, 200)(t - i * 0.017)
+                                    for i in range(4) if t >= i * 0.017)),
+        "pluck": (0.9, rope),
+        **textures(lambda f, t: doubloon(f, 85)(t), 830, 510),
+        # Feet on planks, and canvas.
+        "rub": (0.07, plank(430, 90)),
+        "rip": (0.07, lambda t: sum(plank(f, 150)(t - i * 0.016) for i, f in enumerate(
+            (640, 910, 560, 1040)) if t >= i * 0.016)),
+        # A dry pulley.
+        "squeak": (0.09, blend(
+            creak(0.05, 980, 700, 0, 0.7), later(0.045, creak(0.045, 720, 900, 0, 0.7)))),
+    }
+
+
+def west():
+    """Saloon piano, spurs and a twangy guitar."""
+    def piano(freq, fade=3.2):
+        # Every key has two strings, and nobody has tuned them in years.
+        return lambda t: sum(
+            (sine(freq * n * (1 + 0.0004 * n * n), t) + 0.9 * sine(freq * n * 1.011, t))
+            / n ** 1.25 * decay(t, fade * (0.7 + 0.35 * n)) for n in range(1, 7)
+        ) * min(1, t / 0.001) + 0.5 * sine(freq * 7.3, t) * decay(t, 90)
+
+    low, high = string(147, 1.7, 14, 521), string(220, 1.7, 9, 522)
+
+    def twang(voice, bend, speed):
+        # The tremolo arm: time runs fast and slow, and the pitch goes with it.
+        def sample(t):
+            at = max(0.0, t + bend * math.sin(TAU * speed * t) * min(1, t * 6)) * RATE
+            part = at % 1
+            return (1 - part) * voice((int(at) + 0.5) / RATE) + part * voice(
+                (int(at) + 1.5) / RATE)
+        return sample
+
+    def steel(freq, fade):
+        return lambda t: sum(size * sine(freq * ratio, t) * decay(t, fade * rate)
+                             for ratio, size, rate in ((1, 1, 1), (2.32, 0.8, 1.3),
+                                                       (4.25, 0.5, 2), (6.63, 0.2, 3)))
+
+    def muted(freq, fade):
+        # A hand resting on the strings.
+        return lambda t: sum(math.sin(TAU * freq * n * t + n) / n ** 0.8
+                             for n in (1, 2, 3, 4)) * decay(t, fade) * min(1, t / 0.0012)
+
+    def rattle(t):
+        # A rattlesnake, at a friendly distance.
+        return sum((0.6 + 0.4 * (i % 2)) * sine(2350 + 260 * (i % 3), t - i * 0.0095)
+                   * decay(t - i * 0.0095, 420) for i in range(9) if t >= i * 0.0095)
+
+    return {
+        "click": (0.06, muted(760, 130)),
+        # A horseshoe ringing on a stake, then settling.
+        "clack": (0.5, blend(steel(690, 11), later(0.085, lambda t: 0.6 * steel(705, 16)(t)),
+                             later(0.15, lambda t: 0.35 * steel(698, 20)(t)))),
+        "tick": (0.035, muted(1150, 240)),
+        "zip": (0.07, lambda t: sum(muted(520 * 1.17 ** i, 210)(t - i * 0.015)
+                                    for i in range(4) if t >= i * 0.015)),
+        "boing": (0.75, lambda t, v=twang(low, 0.007, 5.5): v(t) * decay(t, 2.2)),
+        "chime": (1.5, lambda t: sum(size * piano(f)(t - at) for at, f, size in (
+            (0, 523.3, 0.8), (0.11, 622.3, 0.6), (0.17, 659.3, 0.9), (0.34, 784, 0.9),
+            (0.51, 880, 0.9), (0.68, 784, 1), (0.68, 1046.5, 0.9)) if t >= at)),
+        "pluck": (1.2, lambda t, v=twang(high, 0.0012, 6): v(t)
+                  + 0.35 * (v(t - 0.09) if t > 0.09 else 0)),
+        "note": (1.2, piano(440)),
+        **textures(lambda f, t: muted(f, 120)(t), 560, 530),
+        "shake": (0.1, rattle),
+        # A saddle, shifting.
+        "squeak": (0.085, creak(0.085, 560, 700, 70, 0.8)),
+        # A horse drinking from a trough.
+        "splash": (0.6, blend(glug(330, 720, 18, 14), later(0.15, glug(420, 980, 20, 18)),
+                              later(0.31, glug(360, 800, 18, 16)),
+                              later(0.02, lambda t, a=air(531, 1300, 4, 9, 0.02): 0.5 * a(t)))),
+    }
+
+
+def castle():
+    """Swords, a harp and a horn across the valley."""
+    def link(freq, fade):
+        # One ring of chain mail against another.
+        return lambda t: (sine(freq, t) + 0.8 * sine(freq * 1.07, t)
+                          + 0.5 * sine(freq * 2.41, t) * decay(t, fade * 0.7)
+                          ) * decay(t, fade)
+
+    def stone(freq, fade):
+        return lambda t: (math.sin(sweep(freq * 1.4, freq, 120)(t))
+                          + 0.5 * sine(freq * 2.7, t) * decay(t, fade)) * decay(t, fade)
+
+    def hall(voice):
+        # Bare stone walls answer.
+        return echo(voice, 0.11, 0.34, 4)
+
+    harp = [string(f, 1.5, 7, 540 + i) for i, f in enumerate((293.7, 440, 587.3))]
+    lute = [string(f, 1.2, 4, 545 + i) for i, f in enumerate((392, 393.6, 784))]
+
+    def blade(t):
+        # A sword flexed and let go.
+        sway = 1 + 0.5 * math.sin(TAU * 13 * t) * decay(t, 2)
+        return sum(size * math.sin(TAU * f * t + 2.4 * math.sin(TAU * 13 * t) * decay(t, 4))
+                   for f, size in ((620, 1), (1410, 0.6), (2490, 0.25))) * sway * decay(
+                       t, 5) * min(1, t / 0.004)
+
+    return {
+        "pop": (0.22, hall(lambda t: stone(310, 46)(t))),
+        "click": (0.09, blend(link(1180, 95), later(0.028, lambda t: 0.7 * stone(540, 120)(t)))),
+        "tick": (0.045, link(1680, 190)),
+        # A chain running over a wheel.
+        "zip": (0.07, lambda t: sum(link(760 + 110 * (i % 2), 200)(t - i * 0.018)
+                                    for i in range(4) if t >= i * 0.018)),
+        "boing": (0.7, blade),
+        "pluck": (1.4, lambda t: sum((0.8 + 0.1 * i) * v(t - i * 0.075)
+                                     for i, v in enumerate(harp) if t >= i * 0.075)),
+        "note": (1.1, lambda t: lute[0](t) + lute[1](t) + 0.4 * lute[2](t)),
+        # A pebble down a very deep well.
+        "splash": (0.9, hall(blend(glug(520, 1150, 22, 15),
+                                   later(0.07, lambda t: 0.6 * glug(800, 1700, 30, 24)(t))))),
+        **textures(lambda f, t: link(f, 110)(t), 700, 550),
+        "rub": (0.07, stone(470, 90)),
+        "scrape": (0.075, lambda t: sum(stone(f, 160)(t - i * 0.013) for i, f in enumerate(
+            (690, 560, 740, 610)) if t >= i * 0.013)),
+        # A hinge that hasn't been oiled since the siege.
+        "squeak": (0.09, creak(0.09, 720, 980, 95, 0.55)),
+        # A ring of heavy keys.
+        "shake": (0.11, blend(link(1250, 70), later(0.03, link(1540, 80)),
+                              later(0.055, link(1110, 70)))),
+    }
+
+
+def clay():
+    """Wet pats, clay pots and an ocarina."""
+    def pat(low, high, speed, fade):
+        # A wet hand lifting off: the sound closes up, then lets go.
+        skin, glide = air(int(low), high, 3, fade * 1.6, 0.002), sweep(low, high, speed)
+        return lambda t: (math.sin(glide(t)) + 0.4 * math.sin(2 * glide(t))) * decay(
+            t, fade) * min(1, t / 0.003) + 0.35 * skin(t)
+
+    def pot(freq, fade):
+        # Struck earthenware: round, short and a little dull.
+        return lambda t: (sine(freq, t) + 0.55 * sine(freq * 1.58, t) * decay(t, fade)
+                          + 0.25 * sine(freq * 2.9, t) * decay(t, fade * 3)) * decay(t, fade)
+
+    def ocarina(freq, fade):
+        breath = air(int(freq), freq, 14, 1.2, 0.04)
+
+        def blow(t):
+            # It scoops up to the note, as breath fills the chamber.
+            return (math.sin(sweep(freq * 0.91, freq, 28)(t)) + 0.07 * sine(freq * 2, t)
+                    + 0.5 * breath(t)) * decay(t, fade) * min(1, t / 0.035)
+
+        return blow
+
+    # A clay drum with a hole in its side: the palm covers it and lets go.
+    palm = arch(300, 630, 0.34)
+
+    def udu(t):
+        return (math.sin(palm(t)) + 0.35 * math.sin(2 * palm(t))) * decay(t, 4.5) * min(
+            1, t / 0.005)
+
+    return {
+        "pop": (0.16, blend(pat(230, 500, 26, 34), later(0.035, pat(480, 820, 40, 46)))),
+        "click": (0.08, pot(910, 85)),
+        "tick": (0.04, pot(800, 165)),
+        # A wire slicing through a block.
+        "zip": (0.07, lambda t: math.sin(sweep(900, 380, 26)(t)) * (
+            0.6 + 0.4 * sine(95, t)) * math.sin(math.pi * min(1, t / 0.07))),
+        "boing": (0.6, udu),
+        # A lump thrown down on the wheel.
+        "thud": (0.34, blend(pat(190, 120, 30, 17), lambda t: 0.7 * sine(365, t) * decay(t, 26),
+                             later(0.05, lambda t, p=pat(420, 260, 40, 40): 0.4 * p(t)))),
+        "pluck": (0.7, blend(pot(440, 9), lambda t: 0.5 * sine(880, t) * decay(t, 14))),
+        "splash": (0.6, blend(pat(340, 760, 20, 18), later(0.13, pat(480, 300, 24, 22)),
+                              later(0.27, pat(390, 900, 26, 22)))),
+        "bowl": (2.4, ocarina(493.9, 1.0)),
+        "note": (1.0, blend(lambda t, o=ocarina(493.9, 3):
+                            o(t) * max(0.0, min(1, (0.1 - t) / 0.02)),
+                             later(0.085, ocarina(659.3, 3.2)))),
+        **textures(lambda f, t: pat(f * 0.75, f * 1.3, 60, 130)(t), 560, 560),
+        "grain": (0.06, scattered(lambda f, t: pot(f, 190)(t), 565, 560, 1000, 3, 0.035)),
+        "shake": (0.1, scattered(lambda f, t: pot(f, 150)(t), 566, 620, 1050, 4, 0.06)),
+        # A wet thumb round the rim.
+        "squeak": (0.085, lambda t: math.sin(arch(820, 1180, 0.085)(t))
+                   * math.sin(math.pi * min(1, t / 0.085))),
+    }
+
+
+def stadium():
+    """Bat cracks, sneakers and the stadium organ."""
+    def organ(freq, hold):
+        def play(t):
+            # A spinning speaker makes it throb.
+            spin = sine(6.6, t)
+            turn = TAU * freq * t + 0.10 * spin
+            return sum(size * math.sin(n * turn) for n, size in (
+                (1, 0.9), (2, 0.8), (3, 0.45), (4, 0.5), (6, 0.25))) * (1 + 0.18 * spin) * min(
+                    1, t / 0.006, max(0.0, (hold - t) / 0.06 + 1))
+        return play
+
+    def charge(t):
+        out = 0.0
+        for at, freq, hold in ((0, 392, 0.08), (0.12, 523.3, 0.08), (0.24, 659.3, 0.08),
+                               (0.36, 784, 0.2), (0.62, 659.3, 0.08), (0.74, 784, 0.5)):
+            if t >= at:
+                out += organ(freq, hold)(t - at)
+        return out
+
+    def stick(freq, fade):
+        # Drumsticks on a rim.
+        return lambda t: (sine(freq, t) + 0.7 * sine(freq * 2.13, t) * decay(t, fade * 0.8)
+                          + 0.3 * sine(freq * 3.55, t) * decay(t, fade * 2)
+                          ) * decay(t, fade) * min(1, t / 0.0004)
+
+    net = air(575, lambda t: 1000 + 750 * math.sin(math.pi * min(1, t / 0.075)), 14, 9, 0.012)
+
+    def sneaker(t):
+        out = 0.0
+        for at, low, high in ((0, 980, 1500), (0.045, 1150, 1330)):
+            u = t - at
+            if 0 <= u < 0.04:
+                turn = sweep(low, high, 55)(u)
+                out += (math.sin(turn) + 0.5 * math.sin(2 * turn) + 0.3 * math.sin(3 * turn)
+                        ) * math.sin(math.pi * u / 0.04)
+        return out
+
+    return {
+        "click": (0.07, stick(820, 95)),
+        "tick": (0.035, blend(stick(1120, 260), later(0.011, stick(1500, 260)))),
+        # Nothing but net.
+        "zip": (0.075, lambda t: net(t) * math.sin(math.pi * min(1, t / 0.075))
+                + 0.5 * sine(900, t) * decay(t, 50)),
+        "chime": (1.45, charge),
+        # A medal against its chain.
+        "clink": (0.5, blend(bell(1568, 9, ((1, 1), (1.51, 0.6), (2.3, 0.3))),
+                             later(0.06, lambda t: 0.4 * bell(1975, 16)(t)))),
+        # A ball off tight racket strings.
+        "pluck": (0.5, lambda t: (sine(495, t) + 0.8 * sine(990, t) * decay(t, 12)
+                                  + 0.5 * sine(1540, t) * decay(t, 22)) * decay(t, 13)
+                  * min(1, t / 0.0015) * (1 + 0.5 * sine(31, t))),
+        "bowl": (2.5, lambda t, a=organ(261.6, 9), b=organ(329.6, 9), c=organ(392, 9): (
+            a(t) + 0.8 * b(t) + 0.8 * c(t)) * min(1, t / 0.12) * decay(t, 1.5)),
+        "note": (0.9, lambda t, a=organ(523.3, 0.35): a(t) * decay(t, 2)),
+        **textures(lambda f, t: stick(f, 135)(t), 720, 570),
+        "squeak": (0.09, sneaker),
+    }
+
+
+def farm():
+    """Hens, a milk pail and a banjo on the porch."""
+    strings = {f: string(f, 1.2, 1, 580 + i) for i, f in enumerate((293.7, 392, 493.9))}
+
+    def banjo(freq, fade):
+        # A bright string over a tight skin, which soaks it up quickly.
+        v = strings[freq]
+        return lambda t: (v(t) * decay(t, fade) + 0.35 * sine(freq * 2.02, t) * decay(t, 16)
+                          + 0.4 * sine(610, t) * decay(t, 42))
+
+    def tin(freq, fade):
+        return lambda t: (sine(freq, t) + 0.6 * sine(freq * 1.34, t) * decay(t, fade * 0.5)
+                          + 0.45 * sine(freq * 2.07, t) * decay(t, fade)) * decay(t, fade)
+
+    def peg(freq, fade):
+        return lambda t: (sine(freq, t) + 0.5 * sine(freq * 2.4, t) * decay(t, fade)
+                          ) * decay(t, fade)
+
+    def peg_at(fade):
+        return lambda f, t: peg(f, fade)(t)
+
+    def jug(freq, fade):
+        # Blowing across the top of a jug.
+        breath = air(int(freq), freq * 2, 5, 0.6, 0.06)
+        edge = air(int(freq) + 1, freq * 4, 4, 2, 0.02)
+
+        def blow(t):
+            turn = TAU * freq * (1 - 0.04 * decay(t, 18)) * t
+            return (0.8 * math.sin(turn) + 0.7 * math.sin(2 * turn) + 0.25 * math.sin(3 * turn)
+                    + 0.8 * breath(t) + 0.3 * edge(t)) * decay(t, fade) * min(1, t / 0.07)
+
+        return blow
+
+    def milk(t):
+        # Two squirts into a tin pail.
+        out = 0.0
+        for at, seed in ((0, 586), (0.24, 587)):
+            u = t - at
+            if 0 <= u < 0.2:
+                out += squirts[seed](u) * math.sin(math.pi * u / 0.2) + 0.5 * tin(
+                    740, 22)(u) + 0.35 * glug(900, 1500, 30, 24)(u)
+        return out
+
+    squirts = {seed: air(seed, lambda t: 1500 + 2600 * t, 5, 4, 0.02) for seed in (586, 587)}
+    return {
+        "click": (0.07, peg(640, 95)),
+        "tick": (0.04, peg(1120, 210)),
+        # Thimbles down a washboard.
+        "zip": (0.072, lambda t: sum((0.7 + 0.3 * (i % 2)) * tin(820 + 35 * i, 260)(t - i * 0.0115)
+                                     for i in range(6) if t >= i * 0.0115)),
+        "pluck": (0.9, blend(banjo(293.7, 4), later(0.1, banjo(392, 4)),
+                             later(0.2, banjo(493.9, 4)))),
+        "note": (0.9, banjo(392, 3)),
+        "splash": (0.5, milk),
+        "bowl": (2.2, jug(233, 1.2)),
+        # Corn in a tin scoop.
+        **textures(lambda f, t: tin(f, 150)(t), 640, 580),
+        "rub": (0.07, blend(peg(390, 95), later(0.018, peg(545, 110)))),
+        "peel": (0.06, lambda t: sum(peg(f, 170)(t - i * 0.02) for i, f in enumerate(
+            (820, 1010)) if t >= i * 0.02)),
+        "grain": (0.06, scattered(peg_at(170), 588, 1250, 2100, 4, 0.035)),
+        "scrape": (0.075, lambda t: sum((1 - 0.3 * (i % 2)) * peg(900 - 210 * (i % 2), 210)(
+            t - i * 0.012) for i in range(5) if t >= i * 0.012)),
+        "shake": (0.11, scattered(peg_at(110), 589, 700, 1500, 7, 0.07)),
+        # The handle of a water pump.
+        "squeak": (0.09, blend(creak(0.04, 880, 1320, 0, 0.6),
+                               later(0.045, creak(0.045, 1180, 760, 0, 0.6)))),
+    }
+
+
 # How loud each sound is at its loudest moment, in decibels. Sounds that repeat
 # quickly are lowest. Keeping this the same across packs means switching looks
 # changes the character of a sound and not its volume.
@@ -1508,7 +1864,7 @@ def underwater():
 
 # These have gaps between sounds, so their loud parts need holding back.
 HUM_LOUDNESS = {"underwater": -22, "frogs": -25, "birds": -25, "chimes": -24,
-                "clock": -31, "drift": -22, "white": -24}
+                "clock": -31, "drift": -22, "white": -24, "lofi": -22.5}
 
 
 def save_hum(name, samples):
@@ -1524,11 +1880,125 @@ def save_hum(name, samples):
         f.writeframes(data)
 
 
+def plucked(out, at, freq, size, seed, seconds=3.2, softness=5):
+    """A nylon guitar string (Karplus-Strong), wrapping past the end."""
+    rng = random.Random(seed)
+    # The string's length is rarely a whole number of samples. The rest of it is
+    # a small delay inside the loop, which keeps high notes in tune.
+    length = HUM_RATE / freq - 0.5
+    whole = int(length - 0.2)
+    part = length - whole
+    lean = (1 - part) / (1 + part)
+    loop = [rng.uniform(-1, 1) for _ in range(whole)]
+    for _ in range(softness):
+        loop = [(loop[i] + loop[i - 1]) / 2 for i in range(whole)]
+    middle = sum(loop) / whole
+    loop = [v - middle for v in loop]
+    first, count = int(at * HUM_RATE), int(seconds * HUM_RATE)
+    last = late = body = 0.0
+    for i in range(count):
+        value = loop[i % whole]
+        dulled = 0.4988 * (value + last)
+        last = value
+        fresh = lean * dulled + late
+        late = dulled - lean * fresh
+        loop[i % whole] = fresh
+        body += (value - body) * 0.35
+        out[(first + i) % len(out)] += size * (value + 0.5 * body) * min(
+            1, i / 40, (count - i) / 900)
+
+
+def midi(note):
+    return 440 * 2 ** ((note - 69) / 12)
+
+
+def guitar():
+    # Someone picking slowly through four chords, not in any hurry.
+    beat, rng = 0.48, random.Random(611)
+    out = [0.0] * int(HUM_RATE * beat * 64)
+    chords = ((48, 55, 60, 64, 71), (45, 55, 60, 64, 67), (41, 53, 57, 64, 69),
+              (43, 55, 59, 62, 69))
+    picks = ((0, 2, 3, 4, 3, 2, 3, 1), (0, 1, 2, 4, 3, 4, 2, 3),
+             (0, 2, 4, 3, 2, 3, 1, 2), (0, 3, 2, 4, None, 3, 2, None))
+    tune = {6: 76, 22: 74, 28: 72, 38: 77, 41: 76, 52: 74, 55: 71, 60: 67}
+    for step in range(64):
+        bar, place = divmod(step, 8)
+        chord, pick = chords[bar % 4], picks[(bar + bar // 4) % 4][place]
+        late = max(0.0, rng.gauss(0.012, 0.01))
+        if pick is not None:
+            size = rng.uniform(0.6, 0.85) * (1.1 if place == 0 else 1)
+            plucked(out, step * beat + late, midi(chord[pick]), size, step, 3.4,
+                    4 if pick else 6)
+        if step in tune:
+            plucked(out, step * beat + late, midi(tune[step]), 0.8, 90 + step, 3, 5)
+    return outdoors(out, 612, 0.25)
+
+
+def lofi():
+    """A slow, dusty beat with a warm electric piano."""
+    beat, rng = 60 / 74, random.Random(621)
+    out = [0.0] * int(HUM_RATE * beat * 32)
+
+    def keys(freq, size, wobble):
+        # The pitch sways a little, like a worn tape.
+        return lambda t: size * decay(t, 0.65) * min(1, t / 0.02) * (
+            math.sin(TAU * freq * t + 0.5 * sine(0.9, t + wobble)
+                     + 0.7 * decay(t, 5) * sine(freq, t))
+            + 0.16 * sine(freq * 4, t) * decay(t, 7)) * (1 + 0.12 * sine(4.2, t))
+
+    def bass(freq):
+        return lambda t: 0.36 * math.tanh(
+            1.6 * (sine(freq, t) + 0.8 * sine(freq * 2, t) + 0.5 * sine(freq * 4, t))
+        ) * decay(t, 2.2) * min(1, t / 0.01, max(0, (beat * 1.4 - t) / 0.05))
+
+    def kick(t):
+        return 0.45 * math.tanh(2.6 * math.sin(sweep(340, 66, 30)(t))) * decay(t, 15)
+
+    # Air is tuned for twice this rate, so it sounds an octave lower here.
+    def rim(seed):
+        hit = air(seed, 3000, 2.5, 34)
+        return lambda t: hit(t) * 1.6 + 0.5 * (sine(410, t) + sine(655, t)) * decay(t, 45)
+
+    chords = ((62, 65, 69, 72, 76), (55, 65, 69, 71, 76), (60, 64, 67, 71, 74),
+              (57, 64, 67, 72, 76))
+    roots = (38, 43, 36, 45)
+    for bar in range(8):
+        start, chord = bar * 4 * beat, chords[bar % 4]
+        for when, size in ((0, 0.42), (2.66, 0.26)) if bar % 2 else (
+                (0, 0.42), (1.66, 0.24)):
+            for n, note in enumerate(chord):
+                ring(out, start + when * beat + n * 0.014, 3.4,
+                     keys(midi(note), size, bar + n * 0.3))
+        for when, step in ((0, 0), (1.66, 0), (2.5, 7)):
+            ring(out, start + when * beat, beat * 1.4, bass(midi(roots[bar % 4] + step)))
+        for when in (0, 1.66 if bar % 2 else 2.5):
+            ring(out, start + when * beat, 0.3, kick)
+        for when in (1, 3):
+            ring(out, start + (when + 0.02) * beat, 0.14, rim(630 + bar * 4 + when))
+        for half in range(8):
+            # Swung, and soft enough not to hiss.
+            when = half // 2 + (0.62 if half % 2 else 0)
+            tap, size = air(660 + bar * 8 + half, 7000, 4, 90), rng.uniform(0.2, 0.4)
+            ring(out, start + when * beat, 0.05, lambda t, a=tap, z=size: z * a(t))
+    tune = ((1, 2, 76), (1, 3, 79), (3, 1.66, 76), (3, 2.66, 74), (5, 2, 81), (5, 2.66, 79),
+            (5, 3, 76), (7, 1, 72), (7, 2, 71))
+    for bar, when, note in tune:
+        ring(out, (bar * 4 + when) * beat + 0.02, 1.8, keys(midi(note + 12), 0.2, bar))
+
+    def dust(pick):
+        freq, size = pick.uniform(900, 2600), pick.uniform(0.05, 0.22)
+        return 0.008, lambda t: size * sine(freq, t) * decay(t, 500)
+
+    scatter(out, 691, 70, dust)
+    return out
+
+
 PACKS = (candy, neon, pastel, retro, wood, space, ocean, paper, mono,
-         candle, garden, ice, steam, plush, comic, bakery, chalk, haunted, jungle)
+         candle, garden, ice, steam, plush, comic, bakery, chalk, haunted, jungle,
+         pirate, west, castle, clay, stadium, farm)
 # The rest are real recordings, made by cut_recordings.py.
 HUMS = (rain, waves, brown, purr, fan, wind, underwater, frogs, birds, chimes,
-        clock, drift, white, pink, green)
+        clock, drift, white, pink, green, guitar, lofi)
 
 
 def make_pack(index):

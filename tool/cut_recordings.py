@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Turns real recordings into background sounds that loop.
 
-Only for sounds that math can't imitate well: crickets, a heart, a stream,
-thunder, a campfire and a steam train. Every recording is public domain or CC0;
-they are listed with their sources in docs/RECORDINGS.md. The results are
-committed, so this only needs running again to change them:
+For animals, weather, machines and places, which math can't imitate well. Every
+recording is public domain or CC0, and listed with its source in
+docs/RECORDINGS.md. The results are committed, so this only needs running again
+to change them:
 
     python3 -m venv build/venv && build/venv/bin/pip install numpy soundfile
-    build/venv/bin/python tool/cut_recordings.py <folder of recordings>
+    build/venv/bin/python tool/cut_recordings.py <folder of recordings> [names]
 
 A phone speaker turns any steady rush into radio static, so what never changes
 is taken out of each recording and what moves is kept: chirps, pops, gurgles,
@@ -19,17 +19,19 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+import make_sounds
+
 RATE = 22050
 OUT = Path(__file__).resolve().parent.parent / "assets" / "sounds" / "hum"
 SOURCE = Path(sys.argv[1] if len(sys.argv) > 1 else "build/recordings")
 
 
-def load(name, start=0.0, seconds=None):
-    sound, rate = sf.read(next(SOURCE.glob(name + ".*")), always_2d=True)
-    sound = sound.mean(1)[int(start * rate):]
+def load(name, start=0.0, seconds=None, rate=RATE):
+    sound, was = sf.read(next(SOURCE.glob(name + ".*")), always_2d=True)
+    sound = sound.mean(1)[int(start * was):]
     if seconds:
-        sound = sound[:int(seconds * rate)]
-    return resample(sound, rate / RATE)
+        sound = sound[:int(seconds * was)]
+    return resample(sound, was / rate)
 
 
 def resample(sound, speed):
@@ -42,10 +44,10 @@ def resample(sound, speed):
     return np.interp(np.arange(size) * speed, np.arange(len(sound)), sound)
 
 
-def shape(sound, *points):
+def shape(sound, *points, rate=RATE):
     """Sets loudness by pitch, from (hertz, decibels) points."""
     spectrum = np.fft.rfft(sound)
-    freqs = np.log(np.fft.rfftfreq(len(sound), 1 / RATE) + 1)
+    freqs = np.log(np.fft.rfftfreq(len(sound), 1 / rate) + 1)
     at, level = zip(*points)
     return np.fft.irfft(
         spectrum * 10 ** (np.interp(freqs, np.log(at), level) / 20), len(sound))
@@ -218,15 +220,263 @@ def train():
     return out
 
 
+def ship():
+    # Old timbers leaning one way and then the other.
+    hull = moving(shape(load("ship_hull", 0.3, 34), (90, -40), (250, -6), (450, 4),
+                        (1500, 8), (4000, 2), (9000, -14)), 1.25, 0.06, 2048, 35)
+    out = loop(hull / hull.std(), 30, 2)
+    # The sea going by outside, far below.
+    sea = moving(shape(load("ship_sea", 7, 33), (90, -40), (260, -4), (600, 0),
+                       (1500, -8), (4000, -24)), 1.1, 0.1, 2048, 30)
+    return out + loop(sea / sea.std(), 30, 2) * 0.3
+
+
+def cafe():
+    people = moving(shape(load("cafe_people", 14, 32), (90, -40), (250, -4), (500, 0),
+                          (1800, 0), (3500, -6), (9000, -18)), 1.0, 0.2, 2048, 25)
+    out = loop(people / people.std(), 28, 2.5)
+    # Cups and plates, which are what make it a café.
+    dishes = moving(shape(load("cafe_dishes", 2, 32), (800, -40), (2000, -6),
+                          (3000, 0), (9000, -6)), 2.4, 0.0, 512, 55)
+    return out + loop(np.tanh(dishes / dishes.std() / 3) * 3, 28, 2.5) * 0.5
+
+
+def forge():
+    strikes = shape(load("anvil", 7.4, 14.2), (90, -30), (300, 0), (1800, 0),
+                    (2600, -9), (5000, -15), (9000, -22))
+    loud = level(strikes, 0.02)
+    jump = np.diff(loud, prepend=0)
+    starts = []
+    for i in np.argsort(-jump):
+        if jump[i] < jump.max() * 0.12:
+            break
+        if all(abs(i - j) > 0.2 * RATE for j in starts):
+            starts.append(i)
+    starts = sorted(starts)
+    hits = [strikes[max(0, a - 160):b - 160] for a, b in zip(starts, starts[1:])]
+    hits = [h / level(h, 0.02).max() for h in hits if len(h) > 0.3 * RATE]
+    print(f"  {len(hits)} strikes of", [round(len(h) / RATE, 2) for h in hits])
+    rng = np.random.default_rng(5)
+    out, at, n = np.zeros(26 * RATE), 0.4, 0
+    while at < 24:
+        # A few blows, a lighter tap or two on the anvil, then a look at the work.
+        for size in (1, 0.9, 0.95, 0.85, 0.35, 0.22)[rng.integers(0, 2):]:
+            hit = hits[n % len(hits)]
+            place(out, edges(hit, 0.004, min(0.2, len(hit) / RATE / 2)), at,
+                  size * rng.uniform(0.85, 1.05))
+            at += (0.82 if size > 0.5 else 0.36) * rng.uniform(0.95, 1.06)
+            n += 1
+        at += rng.uniform(0.9, 1.5)
+    return room(out, 0.5, 0.35)
+
+
+def room(sound, seconds, wet):
+    """Echoes of a room, so nothing sounds pressed against the ear."""
+    rng, size = np.random.default_rng(8), int(seconds * RATE)
+    tail = rng.normal(size=size) * np.exp(-np.arange(size) * 6 / size)
+    tail = shape(tail, (200, -12), (500, 0), (2500, -4), (6000, -24))
+    spectrum = np.fft.rfft(sound) * np.fft.rfft(tail, len(sound))
+    echo = np.fft.irfft(spectrum, len(sound))
+    return sound + echo * wet * sound.std() / echo.std()
+
+
+def cowbells():
+    near = moving(shape(load("cowbells_near", 10.5, 30), (150, -30), (400, 0),
+                        (1500, -2), (3000, -8), (9000, -18)), 1.2, 0.04, 2048, 12)
+    far = moving(shape(load("cowbells_far", 8, 30), (300, -40), (600, 0), (1500, -2),
+                       (3000, -8), (9000, -20)), 1.4, 0.04, 2048, 40)
+    out = loop(near / near.std(), 28, 2) * 0.8 + loop(far / far.std(), 28, 2) * 0.5
+    return room(out, 1.2, 0.35)
+
+
+def carriage():
+    # Hooves and a rattling cart.
+    real = moving(shape(load("carriage", 9.5, 30.5), (110, -50), (300, 0), (700, 5),
+                        (2500, 6), (4500, -2), (9000, -16)), 1.5, 0.05, 512, 50)
+    return loop(real, 28, 2)
+
+
+def sewing():
+    # It runs, stops to turn the cloth, and runs again.
+    real = moving(shape(load("sewing", 17.4, 15.4), (90, -30), (250, -8), (500, 6),
+                        (2000, 12), (4500, 6), (9000, -8)), 1.6, 0.03, 1024, 30)
+    again = moving(shape(load("sewing", 39.4, 8.6), (90, -30), (250, -8), (500, 6),
+                         (2000, 12), (4500, 6), (9000, -8)), 1.6, 0.03, 1024, 30)
+    out = np.zeros(int(25 * RATE))
+    place(out, edges(real, 0.05, 0.2), 0.3)
+    place(out, edges(again, 0.05, 0.2), 16.0)
+    return out
+
+
+def barber():
+    snips = moving(shape(load("scissors", 3, 12), (600, -60), (1200, -6), (2200, 0),
+                         (5000, -5), (9000, -14)), 2.5, 0.0, 256, 60)
+    loud = level(snips, 0.006)
+    starts = []
+    for i in np.argsort(-loud):
+        if loud[i] < loud.max() * 0.16:
+            break
+        if all(abs(i - j) > 0.09 * RATE for j in starts):
+            starts.append(i)
+    cuts = [snips[max(0, i - 500):i + 2600] for i in sorted(starts)]
+    cuts = [edges(c / level(c, 0.006).max(), 0.004, 0.05) for c in cuts if len(c) == 3100]
+    print(f"  {len(cuts)} snips")
+    rng, out, at, n = np.random.default_rng(9), np.zeros(26 * RATE), 0.3, 0
+    while at < 24:
+        # A quick run of snips in the air, then a careful cut or two.
+        for _ in range(rng.integers(4, 8)):
+            place(out, cuts[n % len(cuts)], at, rng.uniform(0.35, 0.6))
+            at += rng.uniform(0.15, 0.2)
+            n += 1
+        at += rng.uniform(0.2, 0.4)
+        for _ in range(rng.integers(1, 4)):
+            place(out, resample(cuts[n % len(cuts)], 0.8), at, rng.uniform(0.8, 1))
+            at += rng.uniform(0.5, 0.75)
+            n += 1
+        at += rng.uniform(0.5, 1.1)
+    return room(out, 0.35, 0.5)
+
+
+def birds():
+    real = moving(shape(load("birds_outside", 1.3, 20.4), (900, -50), (1500, 0), (3500, -2),
+                        (6000, -6), (10000, -14)), 2.0, 0.02, 1024, 55)
+    return room(loop(real, 18.5, 1.5), 1.0, 0.3)
+
+
+def frogs():
+    real = moving(shape(load("frogs_pond"), (200, -50), (420, 0), (3500, 0),
+                        (9000, -14)), 2.0, 0.02, 1024, 55)
+    return loop(real, int(len(real) / RATE) - 2, 1.5)
+
+
 LOUDNESS = {"heart": -23, "crickets": -29, "thunder": -22, "fire": -27,
-            "train": -23, "stream": -23}
+            "train": -23, "stream": -23, "ship": -24, "cafe": -25,
+            "forge": -28, "cowbells": -27, "carriage": -25, "sewing": -26,
+            "barber": -31}
 
 # The loudest a tenth of a second may get. Thunder is meant to crack.
 MOST = {"thunder": 0.19}
+# Where short, sharp sounds are rounded off, so a snip doesn't prick the ear.
+PEAK = {"barber": 0.22, "forge": 0.34, "carriage": 0.34, "cafe": 0.34}
+
+
+# Short sounds for the looks: (recording, start, seconds, speed, how steady a
+# hiss to take out, then loudness by pitch). Recordings often begin with
+# somebody reading out a number, so mind where they start.
+WARM = ((90, -40), (220, 0), (2500, 0), (5000, -5), (10000, -14))
+BRIGHT = ((300, -40), (600, 0), (2500, 0), (4500, -6), (10000, -18))
+DEEP = ((90, -30), (200, -4), (450, 6), (1800, 6), (4000, -2), (9000, -14))
+EFFECTS = {
+    "pirate": {
+        "pop": ("corks", 1.84, 0.17, 0.95, 0, WARM),
+        "clack": ("chest", 0, 0.3, 1, 0, DEEP),
+        "clink": ("coin", 0.135, 0.5, 0.8, 0, BRIGHT),
+        "boing": ("squeezebox_up", 0.08, 0.85, 1.25, 0, WARM),
+        "thud": ("board", 0, 0.3, 0.7, 0, DEEP),
+        "splash": ("oar", 0.33, 0.75, 1, 1.3, WARM),
+        "bowl": ("squeezes", 0.85, 1.6, 0.8, 0, WARM),
+        "note": ("squeezebox", 0.02, 0.95, 1, 0, WARM),
+    },
+    "west": {
+        "pop": ("hooves", 1.16, 0.2, 1, 0, DEEP),
+        "thud": ("boots", 6.1, 0.42, 1, 0, DEEP),
+        "clink": ("spurclinks", 5.0, 0.6, 0.62, 1.5, BRIGHT),
+        "bowl": ("harmonica", 2.2, 2.1, 1, 0, WARM),
+    },
+    "castle": {
+        "clack": ("unlock", 1.45, 0.4, 1, 1.4, DEEP),
+        "thud": ("castledoor", 9.75, 0.7, 1, 0, DEEP),
+        "chime": ("bugle", 6.3, 1.75, 1, 1.3, WARM),
+        "clink": ("swords", 11.445, 0.6, 0.72, 1.4, BRIGHT),
+        "bowl": ("cowhorn", 0.45, 2.6, 0.9, 0, WARM),
+    },
+    "clay": {
+        "clack": ("plates", 0.28, 0.45, 1, 0, DEEP),
+        "clink": ("ceramic", 0, 0.5, 0.85, 0, WARM),
+    },
+    "stadium": {
+        "pop": ("basketball", 0, 0.26, 1.15, 0, DEEP),
+        "clack": ("boards", 1.28, 0.22, 1.2, 0, WARM),
+        "thud": ("mitt", 1.6, 0.28, 0.8, 0, DEEP),
+        "boing": ("peawhistle", 0.1, 0.6, 0.72, 0, WARM),
+        "splash": ("dive", 0.05, 0.85, 1.1, 1.0, DEEP),
+    },
+    "farm": {
+        "pop": ("hens2", 2.1, 0.12, 1, 1.5, WARM),
+        "clack": ("latch", 0, 0.5, 1, 0, WARM),
+        "boing": ("cows", 11.5, 1.95, 1.75, 1.2, WARM),
+        "thud": ("pail", 1.6, 0.42, 1, 0, DEEP),
+        "clink": ("cowbell", 0.02, 0.6, 0.8, 0, BRIGHT),
+    },
+}
+
+
+def effect(name, start, seconds, speed, hiss, points):
+    sound = load(name, start, seconds, 44100)
+    sound = shape(sound, *points, rate=44100)
+    if hiss:
+        sound = moving(sound, hiss, 0.02, 512, 35)
+    # Begins exactly when it's touched, even if the recording waits a little.
+    loud = np.abs(sound)
+    sound = sound[max(0, int(np.argmax(loud > 0.12 * loud.max())) - 60):]
+    sound = resample(sound, speed)
+    fall = int(len(sound) * 0.45)
+    sound[-fall:] *= np.cos(np.linspace(0, np.pi / 2, fall)) ** 2
+    return sound
+
+
+def tune(notes, gap, seconds):
+    """One recorded ring, played at several pitches."""
+    out = np.zeros(int(seconds * 44100))
+    for i, (sound, pitch) in enumerate(notes):
+        part = resample(sound, pitch)[:len(out) - int(i * gap * 44100)]
+        out[int(i * gap * 44100):][:len(part)] += part
+    out[-4000:] *= np.linspace(1, 0, 4000)
+    return out
+
+
+def rings():
+    """Bells and cups, which are played as little tunes."""
+    ship = [effect("shipbell", at, 1.3, 0.78, 0, WARM) for at in (8.2, 9.6)]
+    cup = effect("mug", 0, 1.0, 0.5, 0, BRIGHT)
+    bar = effect("triangle", 0, 1.1, 0.55, 0, BRIGHT)
+    yield "pirate", "chime", tune([(ship[0], 1), (ship[1], 1)], 0.3, 1.7)
+    yield "clay", "chime", tune([(cup, p) for p in (1, 1.26, 1.5, 1.125, 1.68)], 0.15, 1.5)
+    # Dinner's ready!
+    yield "farm", "chime", tune([(bar, p) for p in (1, 1.005, 0.995, 1, 1.004, 1)], 0.11, 1.6)
+
+
+def effects():
+    made = [(look, name, effect(*how)) for look, parts in EFFECTS.items()
+            for name, how in parts.items()]
+    for look, name, sound in [*made, *rings()]:
+        loudness = make_sounds.LOUDNESS[name] + make_sounds.OFFSET.get(look, 0)
+        sound = sound / np.abs(sound).max()
+        sound[:24] *= np.linspace(0, 1, 24)
+        # Peaks are rounded off until it's as loud as the same sound in other
+        # looks. A boot on a board is one sharp spike otherwise.
+        drive = 1.6
+        while True:
+            out = np.tanh(sound * drive)
+            out *= np.sqrt(10 ** (loudness / 10) / make_sounds.loudest(out.tolist()))
+            if np.abs(out).max() < 0.9 or drive > 40:
+                break
+            drive *= 1.25
+        sound = out * min(1, 0.9 / np.abs(out).max())
+        folder = OUT.parent / look
+        folder.mkdir(exist_ok=True)
+        sf.write(folder / f"{name}.wav", sound, 44100, subtype="PCM_16")
+    print(len(made) + 3, "short sounds for the looks")
 
 
 def main():
-    for make in (crickets, heart, stream, thunder, fire, train):
+    if len(sys.argv) < 3 or "effects" in sys.argv:
+        effects()
+    makers = (crickets, heart, stream, thunder, fire, train, ship, cafe, forge,
+              cowbells, carriage, sewing, barber)
+    for make in makers:
+        if len(sys.argv) > 2 and make.__name__ not in sys.argv[2:]:
+            continue
         name = make.__name__
         sound = make()
         sound = sound - sound.mean()
@@ -235,7 +485,8 @@ def main():
         most = MOST.get(name, 0.095)
         loud = np.maximum(level(np.tile(sound, 3), 0.1)[len(sound):2 * len(sound)], 1e-9)
         sound *= np.minimum(1, most / loud) ** 0.9
-        sound = np.tanh(sound * 1.3) / 1.3
+        peak = PEAK.get(name, 1 / 1.3)
+        sound = np.tanh(sound / peak) * peak
         sf.write(OUT / f"{name}.wav", sound, RATE, subtype="PCM_16")
         print(name, f"{len(sound) / RATE:.0f} s, peak {np.abs(sound).max():.2f}")
 

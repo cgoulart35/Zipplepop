@@ -41,6 +41,12 @@ flutter:
     - assets/sounds/chalk/
     - assets/sounds/haunted/
     - assets/sounds/jungle/
+    - assets/sounds/stadium/
+    - assets/sounds/clay/
+    - assets/sounds/farm/
+    - assets/sounds/west/
+    - assets/sounds/pirate/
+    - assets/sounds/castle/
     - assets/sounds/hum/
     - assets/fonts/OFL.txt
   fonts:
