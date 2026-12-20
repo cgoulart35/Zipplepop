@@ -82,7 +82,7 @@ class _ScratchState extends ToyState<Scratch> {
     _lines.add(line);
     _points++;
     _clear(at);
-    feel.play(Sfx.grain, buzz: Buzz.medium);
+    feel.play(Sfx.scrape, buzz: Buzz.medium);
     wake();
   }
 
@@ -100,7 +100,7 @@ class _ScratchState extends ToyState<Scratch> {
       // Scraping fresh coating feels rougher than bare card.
       final fresh = _cleared.length > before;
       feel.play(
-        Sfx.grain,
+        Sfx.scrape,
         buzz: fresh ? Buzz.medium : Buzz.tick,
         pitch: (fresh ? .9 : .6) + random.nextDouble() * .3,
         volume: fresh ? 1 : .4,

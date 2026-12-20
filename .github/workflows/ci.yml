@@ -26,3 +26,4 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test
+      - run: python3 tool/audit_sounds.py --check

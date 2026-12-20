@@ -22,8 +22,15 @@ enum Sfx {
   pluck,
   rip,
   splash,
-  grain,
   bowl,
+  // The rest repeat quickly under a moving finger. Each kind of surface has its
+  // own, so that toys don't all sound alike.
+  grain,
+  bead,
+  scrape,
+  shimmer,
+  rub,
+  peel,
 }
 
 /// Haptic strengths, lightest first.
@@ -148,9 +155,10 @@ class Feel {
     final source = _sounds[(settings.sounds, sfx)];
     if (silent || !settings.sound || source == null) return;
     // Pastel is calm, so its ratchets and zips patter instead of buzzing.
-    const ratchets = {Sfx.tick, Sfx.zip, Sfx.rip, Sfx.grain};
-    final calm = settings.sounds == Look.pastel && ratchets.contains(sfx);
-    final gap = calm ? 45 : 18;
+    final surface = sfx == Sfx.rip || sfx.index >= Sfx.grain.index;
+    final ratchet = surface || sfx == Sfx.tick || sfx == Sfx.zip;
+    final calm = settings.sounds == Look.pastel && ratchet;
+    final gap = calm ? 45 : (surface ? 32 : 18);
     if (now - (_lastSound[sfx] ?? -1000) < gap) return;
     _lastSound[sfx] = now;
     try {

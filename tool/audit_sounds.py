@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Reports how well each sound suits its look. Standard library only.
+
+For every sound in every look:
+  hiss      0 is a pure tone and 1 is raw static
+  pitch     where most of its energy is, in hertz
+  dragging  loudness to the ear when repeated quickly under a finger (dB)
+Then lists sounds that are harsh, or nearly the same as another.
+
+Run from the repo root: python3 tool/audit_sounds.py
+With --check it prints only the problems, and fails if there are any.
+"""
+import array
+import cmath
+import itertools
+import math
+import random
+import sys
+import wave
+from pathlib import Path
+
+SOUNDS = Path(__file__).resolve().parent.parent / "assets" / "sounds"
+LOOKS = "candy neon pastel retro wood space ocean paper mono".split()
+# Sounds that toys repeat many times a second.
+SURFACES = ["grain", "bead", "scrape", "shimmer", "rub", "rip", "peel"]
+REPEATED = {"tick", "zip", *SURFACES}
+GAP = {"pastel": 0.045}
+SIZE = 2048
+
+
+def load(look, name):
+    with wave.open(str(SOUNDS / look / f"{name}.wav")) as f:
+        return [s / 32768 for s in array.array("h", f.readframes(f.getnframes()))]
+
+
+def fft(x):
+    if len(x) == 1:
+        return x
+    even, odd = fft(x[::2]), fft(x[1::2])
+    half = len(x) // 2
+    turn = [cmath.exp(-2j * math.pi * k / len(x)) * odd[k] for k in range(half)]
+    return [even[k] + turn[k] for k in range(half)] + [
+        even[k] - turn[k] for k in range(half)]
+
+
+def spectrum(samples):
+    """Power at each frequency, from the start of the sound."""
+    part = (samples[:SIZE] + [0.0] * SIZE)[:SIZE]
+    return [abs(v) ** 2 for v in fft(part)[1:SIZE // 2]]
+
+
+def ear(freq):
+    """How sensitive hearing is at a frequency (the A-weighting curve)."""
+    f = freq * freq
+    top = 12194 ** 2 * f * f
+    low = math.sqrt((f + 107.7 ** 2) * (f + 737.9 ** 2))
+    return (1.2589 * top / ((f + 20.6 ** 2) * low * (f + 12194 ** 2))) ** 2
+
+
+def fingerprint(samples):
+    """Energy by pitch (third-octave bands, as ears group it) and by moment."""
+    out = []
+    for start in (0, 700, 2048, 5000, 12000):
+        power, freq = spectrum(samples[start:start + SIZE]), 100.0
+        while freq < 12000:
+            lo, hi = (int(f * SIZE / 44100) for f in (freq, freq * 1.26))
+            out.append(sum(power[lo:max(hi, lo + 1)]))
+            freq *= 1.26
+    total = sum(out) or 1
+    return [math.sqrt(v / total) for v in out]
+
+
+def hiss(power):
+    """Spectral flatness over the part of the range that carries the energy."""
+    used = power[4:370]
+    mean = sum(used) / len(used)
+    smooth = [sum(used[i:i + 3]) / 3 + mean * 1e-6 for i in range(0, len(used), 3)]
+    log = sum(math.log(v) for v in smooth) / len(smooth)
+    return math.exp(log) / (sum(smooth) / len(smooth))
+
+
+def dragging(samples, gap):
+    """Loudness to the ear of a second of fast repeats, as the app plays them."""
+    rng, out = random.Random(1), [0.0] * 44100
+    at = 0.0
+    while at < 0.9:
+        pitch, start = rng.uniform(0.85, 1.15), int(at * 44100)
+        for i in range(min(int(len(samples) / pitch), 44100 - start)):
+            out[start + i] += samples[min(int(i * pitch), len(samples) - 1)]
+        at += gap
+    power = [0.0] * (SIZE // 2 - 1)
+    for start in range(4410, 36000, 4410):
+        power = [a + b for a, b in zip(power, spectrum(out[start:start + SIZE]))]
+    total = sum(p * ear((i + 1) * 44100 / SIZE) for i, p in enumerate(power))
+    return 10 * math.log10(2 * total / SIZE ** 2 / 8 + 1e-12)
+
+
+def alike(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def main():
+    check = "--check" in sys.argv
+    names = sorted(p.stem for p in (SOUNDS / "candy").glob("*.wav"))
+    prints, problems = {}, []
+    for name in names:
+        rows = {"hiss": [], "pitch": [], "drag": []}
+        for look in LOOKS:
+            samples = load(look, name)
+            power = spectrum(samples)
+            prints[look, name] = fingerprint(samples)
+            centre = sum(p * i for i, p in enumerate(power, 1)) / sum(power)
+            static = hiss(power)
+            rows["hiss"].append(f"{static:9.2f}")
+            rows["pitch"].append(f"{centre * 44100 / SIZE:9.0f}")
+            if static > 0.12 and look != "paper":
+                problems.append(f"{look} {name} is mostly static ({static:.2f})")
+            if name in REPEATED:
+                gap = GAP.get(look, 0.032 if name in SURFACES else 0.018)
+                loud = dragging(samples, gap)
+                rows["drag"].append(f"{loud:9.1f}")
+                if loud > -20:
+                    problems.append(f"{look} {name} is loud when repeated ({loud:.1f} dB)")
+        if not check:
+            print(f"\n{name:8}" + "".join(f"{look:>9}" for look in LOOKS))
+            for label, row in rows.items():
+                if row:
+                    print(f"  {label:6}" + "".join(row))
+    for name in names:
+        for a, b in itertools.combinations(LOOKS, 2):
+            same = alike(prints[a, name], prints[b, name])
+            if same > 0.95:
+                problems.append(f"{name} is the same in {a} and {b} ({same:.0%})")
+    for look in LOOKS:
+        for a, b in itertools.combinations(SURFACES, 2):
+            same = alike(prints[look, a], prints[look, b])
+            if same > 0.93:
+                problems.append(f"{look} {a} and {b} are the same ({same:.0%})")
+    print("\n".join(problems) or "Every sound suits its look.")
+    return 1 if check and problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

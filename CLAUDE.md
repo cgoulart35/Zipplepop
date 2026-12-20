@@ -19,7 +19,8 @@ A Flutter fidget-toy app for Android and iOS, aimed at people with ADHD or autis
 - Material widgets come from `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
 - `step` must return false once a toy is at rest. Toys that animate forever drain the battery, and a test checks this.
 - Sensor toys must also work by touch.
-- Each look has its own sound pack, which players can mix and match. Sounds are synthesized in `tool/make_sounds.py`, never downloaded.
+- Each look has its own sound pack, which players can mix and match. Sounds are synthesized in `tool/make_sounds.py`, never downloaded. After changing one, run `python3 tool/audit_sounds.py --check`: it fails on harsh static, sounds that get loud when repeated, and sounds that are the same in two looks.
+- Toys that repeat a sound under a moving finger use the surface sounds (`grain` sand, `bead` rainstick, `scrape` scratching, `shimmer` sequins, `rub` fabric, `rip` velcro, `peel` tape). Give a new kind of surface its own.
 - GitHub Actions are pinned to commit hashes. The Flutter version lives only in `.github/actions/setup/action.yml`.
 
 ## Before finishing any change

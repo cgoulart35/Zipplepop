@@ -70,7 +70,7 @@ class _TapeState extends ToyState<Tape> {
     if (_travel > 9) {
       _travel = 0;
       feel.play(
-        Sfx.rip,
+        Sfx.peel,
         buzz: Buzz.medium,
         // Faster pulls squeal.
         pitch: .7 + (pulled / 40).clamp(0, .7) + random.nextDouble() * .12,
@@ -93,7 +93,7 @@ class _TapeState extends ToyState<Tape> {
     _lean = 0;
     _color++;
     _pointer = null;
-    feel.play(Sfx.rip, buzz: Buzz.heavy, pitch: 1.5);
+    feel.play(Sfx.peel, buzz: Buzz.heavy, pitch: 1.5);
     feel.play(Sfx.clack, buzz: Buzz.none, pitch: 1.1, volume: .8);
   }
 

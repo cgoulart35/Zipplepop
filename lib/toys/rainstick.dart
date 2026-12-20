@@ -137,7 +137,7 @@ class _RainstickState extends ToyState<Rainstick> {
     }
     if (taps > 0) {
       feel.play(
-        taps.isEven ? Sfx.tick : Sfx.grain,
+        Sfx.bead,
         buzz: taps > 3 ? Buzz.light : Buzz.tick,
         pitch: .7 + random.nextDouble() * .9,
         volume: (.35 + taps * .12).clamp(0, 1),

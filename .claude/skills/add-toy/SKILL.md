@@ -8,10 +8,10 @@ description: Design and build a new fidget toy for Zipplepop, or add a feature t
 3. Write down what each touch does, sounds like and feels like before coding. Save `Buzz.heavy` for big moments such as hitting an end.
 4. Create `lib/toys/<name>.dart` extending `ToyState`:
    - Size everything from `size` in `layout()`, and handle both orientations.
-   - Draw with `look`, so all four looks work. Respect `calm`.
+   - Draw with `look`, so every look works. Respect `calm`.
    - Track pointers by id so several fingers work.
    - Return false from `step()` at rest.
 5. Add it to `Toy` in `lib/toys/catalog.dart`. The tests then cover it automatically; if its center is empty, give the "comes to rest" test a place to grab.
-6. For a new sound, add it to all four packs in `tool/make_sounds.py` and to `Sfx`, then run the script.
+6. For a new sound, add it to every pack in `tool/make_sounds.py` and to `Sfx`, run the script, then run `python3 tool/audit_sounds.py --check`.
 7. Update the toy count and list in `README.md`, the `toys` list in `tool/smoke_test.sh`, and remove the idea from `docs/IDEAS.md`.
 8. Run the `qa` skill and look at the new toy's pictures in every look.
