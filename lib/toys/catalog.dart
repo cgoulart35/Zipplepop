@@ -17,19 +17,25 @@ import 'camera.dart';
 import 'cards.dart';
 import 'chimes.dart';
 import 'chopper.dart';
+import 'claw.dart';
 import 'coil.dart';
 import 'compass.dart';
 import 'cord.dart';
 import 'cradle.dart';
+import 'dandelion.dart';
 import 'dice.dart';
+import 'digger.dart';
+import 'dolls.dart';
 import 'dominoes.dart';
 import 'drums.dart';
 import 'flipboard.dart';
+import 'flytrap.dart';
 import 'gears.dart';
 import 'gearstick.dart';
 import 'glitter.dart';
 import 'gyroscope.dart';
 import 'hammer.dart';
+import 'hedgehog.dart';
 import 'holepunch.dart';
 import 'hoops.dart';
 import 'icing.dart';
@@ -58,6 +64,7 @@ import 'phone.dart';
 import 'pinball.dart';
 import 'pingpong.dart';
 import 'pipes.dart';
+import 'plane.dart';
 import 'plugboard.dart';
 import 'popcorn.dart';
 import 'pottery.dart';
@@ -66,11 +73,14 @@ import 'rainstick.dart';
 import 'ratchet.dart';
 import 'record.dart';
 import 'register.dart';
+import 'rings.dart';
+import 'robot.dart';
 import 'roulette.dart';
 import 'safe.dart';
 import 'sand.dart';
 import 'scratch.dart';
 import 'sequins.dart';
+import 'skipping.dart';
 import 'slidetiles.dart';
 import 'slime.dart';
 import 'snapband.dart';
@@ -370,7 +380,42 @@ enum Toy {
     'Riffle and deal',
     Icons.style_rounded,
     CardShuffler.new,
-  );
+  ),
+  claw(
+    'Claw machine',
+    'Grab a prize',
+    Icons.back_hand_rounded,
+    ClawMachine.new,
+  ),
+  digger('Digger', 'Scoop and dump', Icons.agriculture_rounded, Digger.new),
+  rings(
+    'Water rings',
+    'Pump and float',
+    Icons.donut_small_rounded,
+    WaterRings.new,
+  ),
+  skipping(
+    'Skipping stones',
+    'Skip across',
+    Icons.landscape_rounded,
+    SkippingStones.new,
+  ),
+  plane('Paper plane', 'Fold and fly', Icons.send_rounded, PaperPlane.new),
+  robot(
+    'Wind-up robot',
+    'Wind and walk',
+    Icons.smart_toy_rounded,
+    WindUpRobot.new,
+  ),
+  dolls(
+    'Nesting dolls',
+    'Open and open',
+    Icons.emoji_people_rounded,
+    NestingDolls.new,
+  ),
+  dandelion('Dandelion', 'Blow the seeds', Icons.spa_rounded, Dandelion.new),
+  flytrap('Flytrap', 'Snap!', Icons.pest_control_rounded, Flytrap.new),
+  hedgehog('Hedgehog', 'Stroke gently', Icons.pets_rounded, Hedgehog.new);
 
   const Toy(this.title, this.hint, this.icon, this.build);
 
