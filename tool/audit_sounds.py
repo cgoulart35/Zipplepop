@@ -14,6 +14,7 @@ With --check it prints only the problems, and fails if there are any.
 """
 import array
 import cmath
+import hashlib
 import itertools
 import math
 import random
@@ -23,6 +24,8 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 SOUNDS = Path(__file__).resolve().parent.parent / "assets" / "sounds"
+# Background sounds are measured from their WAV masters; the app gets Ogg copies.
+HUM_MASTERS = Path(__file__).resolve().parent / "hum"
 LOOKS = ("candy neon pastel retro wood space ocean paper mono "
          "candle garden ice steam plush "
          "comic bakery chalk haunted jungle "
@@ -171,6 +174,31 @@ def measure(key):
     return key, (spectrum(samples), fingerprint(samples), loud, lost)
 
 
+def shipped_problems():
+    """Each background sound's Ogg must be a fresh copy of its master."""
+    problems = []
+    masters = {p.stem: p for p in HUM_MASTERS.glob("*.wav")}
+    for path in sorted((SOUNDS / "hum").iterdir()):
+        if path.suffix != ".ogg" or path.stem not in masters:
+            problems.append(f"{path.name} has no master in tool/hum")
+    for name, master in sorted(masters.items()):
+        shipped = SOUNDS / "hum" / f"{name}.ogg"
+        if not shipped.exists():
+            problems.append(f"{name} is not shipped: run tool/encode_hums.py")
+            continue
+        data = shipped.read_bytes()
+        header = data.find(b"\x01vorbis")
+        rate = int.from_bytes(data[header + 12:header + 16], "little")
+        last = data.rfind(b"OggS")
+        frames = int.from_bytes(data[last + 6:last + 14], "little")
+        mark = "master " + hashlib.sha256(master.read_bytes()).hexdigest()[:16]
+        with wave.open(str(master)) as f:
+            right = (f.getframerate(), f.getnframes())
+        if (rate, frames) != right or mark.encode() not in data[:4096]:
+            problems.append(f"{name}.ogg is out of date: run tool/encode_hums.py")
+    return problems
+
+
 def main():
     check = "--check" in sys.argv
     names = sorted(p.stem for p in (SOUNDS / "candy").glob("*.wav"))
@@ -178,7 +206,8 @@ def main():
     with ProcessPoolExecutor(max_workers=4) as pool:
         measured = dict(pool.map(
             measure, itertools.product(LOOKS, names), chunksize=8))
-        hums = dict(pool.map(measure_hum, sorted((SOUNDS / "hum").glob("*.wav"))))
+        hums = dict(pool.map(measure_hum, sorted(HUM_MASTERS.glob("*.wav"))))
+    problems += shipped_problems()
     for name in names:
         rows = {"hiss": [], "pitch": [], "drag": [], "phone": []}
         for look in LOOKS:

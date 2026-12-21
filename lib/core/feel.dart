@@ -109,7 +109,7 @@ class Feel {
       }
       if (wanted == null) return;
       final source = await (_hums[wanted] ??= SoLoud.instance.loadAsset(
-        'assets/sounds/hum/${wanted.name}.wav',
+        'assets/sounds/hum/${wanted.name}.ogg',
       ));
       // Another choice may have been made while this one was loading.
       if (_humming != wanted || _humHandle != null) return;

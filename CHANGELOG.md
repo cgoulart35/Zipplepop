@@ -2,6 +2,24 @@
 
 Every release needs a section here. Its text is shown on the release page.
 
+## v0.10.0
+
+- **Forty new toys.** That makes a hundred.
+  - **Everyday jobs:** Apple peeler, Veggie chopper, Toaster, Popcorn, Cake icing, Hammer and nails, Hole punch, Wax seal, Suitcase and Bonsai.
+  - **Gadgets:** Rotary phone, Cash register, Vending machine, Instant camera, Gear stick, Plug board, Record player, Flip board, Umbrella and Light beams.
+  - **Making things:** Pottery wheel, Loom, Ink marbling, Loop drawer, Beat grid, Accordion, Toy railway, Pipes, Stone stack and Card shuffler.
+  - **Play and nature:** Claw machine, Digger, Water rings, Skipping stones, Paper plane, Wind-up robot, Nesting dolls, Dandelion, Flytrap and Hedgehog.
+- **Six new looks,** each with its own sounds, many of them real recordings. That makes twenty-five.
+  - **Pirate:** gold coins, creaking planks, a ship's bell and an accordion.
+  - **Wild West:** boots on boards, spurs, hooves, a harmonica and a saloon piano.
+  - **Castle:** swords, a heavy castle gate, a bugle and a harp.
+  - **Clay:** wet pats, clinking mugs and an ocarina.
+  - **Stadium:** bat cracks, squeaky sneakers, a whistle and the stadium organ.
+  - **Farm:** hens, cows, a milk pail, the dinner triangle and a banjo.
+- **Nine new background sounds:** a creaking ship, a cozy café, a blacksmith, cowbells on a hillside, a horse and carriage, a sewing machine, a barber shop, a lo-fi beat and a slow guitar. That makes thirty.
+- **Find a toy:** the search button on the home screen finds toys by name or by what they do.
+- **A smaller download,** even with everything new: background sounds take a fifth of the space they did.
+
 ## v0.9.1
 
 - **Six background sounds are now real recordings:** thunder, campfire, stream, crickets, heartbeat and train. The old ones were made by a computer, and on a phone speaker they sounded like static or a keyboard.

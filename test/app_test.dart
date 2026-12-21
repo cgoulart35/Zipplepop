@@ -108,6 +108,43 @@ void main() {
     expect(buzzes, isEmpty);
   });
 
+  testWidgets('search finds toys by name or by what they do', (tester) async {
+    useFakeDevice(tester);
+    final settings = await pumpApp(tester, screens['phone']!);
+    await tester.tap(find.byTooltip('Find a toy'));
+    await frames(tester, 10);
+    final box = find.byType(TextField);
+    await tester.enterText(box, 'HEDGE');
+    await frames(tester, 5);
+    expect(find.text('Hedgehog'), findsOneWidget);
+    expect(find.text('Bubbles'), findsNothing);
+    // Flytrap says "Snap!" on its card.
+    await tester.enterText(box, 'snap');
+    await frames(tester, 5);
+    expect(find.text('Snap bracelet'), findsOneWidget);
+    expect(find.text('Flytrap'), findsOneWidget);
+    await tester.enterText(box, 'nothing like this');
+    await frames(tester, 5);
+    expect(find.text('No toy matches that.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Back closes the search before it leaves the app.
+    await tester.binding.handlePopRoute();
+    await frames(tester, 10);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Bubbles'), findsOneWidget);
+
+    settings.setHidden('hedgehog', true);
+    await tester.tap(find.byTooltip('Find a toy'));
+    await frames(tester, 10);
+    await tester.enterText(find.byType(TextField), 'hedge');
+    await frames(tester, 5);
+    expect(find.textContaining('Hidden toys are left out'), findsOneWidget);
+    await tester.tap(find.byTooltip('Stop searching'));
+    await frames(tester, 10);
+    expect(find.byType(TextField), findsNothing);
+  });
+
   testWidgets('favorites move to the top, and hidden toys disappear', (
     tester,
   ) async {

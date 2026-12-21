@@ -21,10 +21,62 @@ class _HomeScreenState extends State<HomeScreen> {
   /// While editing, every toy is shown with buttons to star or hide it.
   bool _editing = false;
 
+  /// What's typed in the search box, or null when not searching.
+  String? _query;
+  final _search = TextEditingController();
+
   void _setEditing(bool on) {
     Scope.of(context).feel.play(Sfx.click, buzz: Buzz.medium);
     setState(() => _editing = on);
   }
+
+  void _setSearching(bool on) {
+    Scope.of(context).feel.play(Sfx.click, buzz: Buzz.medium);
+    _search.clear();
+    setState(() => _query = on ? '' : null);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// Every word typed must appear in the toy's name or what it does.
+  static bool _matches(Toy toy, String query) {
+    final text = '${toy.title} ${toy.hint}'.toLowerCase();
+    return query
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .every(text.contains);
+  }
+
+  Widget _searchBox(Look look) => TextField(
+    controller: _search,
+    autofocus: true,
+    textInputAction: TextInputAction.search,
+    onChanged: (text) => setState(() => _query = text),
+    cursorColor: look.ink,
+    style: TextStyle(
+      color: look.ink,
+      fontSize: 20,
+      fontWeight: FontWeight.w600,
+    ),
+    decoration: InputDecoration(
+      hintText: 'Find a toy',
+      hintStyle: TextStyle(color: look.ink.withValues(alpha: .6)),
+      prefixIcon: Icon(Icons.search_rounded, color: look.ink),
+      filled: true,
+      fillColor: look.ink.withValues(alpha: .08),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(28),
+        borderSide: BorderSide.none,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +92,13 @@ class _HomeScreenState extends State<HomeScreen> {
       for (final toy in shown)
         if (!settings.isFavorite(toy.name)) toy,
     ];
+    final query = _query;
+    final found = query == null
+        ? const <Toy>[]
+        : [
+            for (final toy in shown)
+              if (_matches(toy, query)) toy,
+          ];
 
     Widget heading(String text, {String? note}) => SliverPadding(
       padding: const EdgeInsets.fromLTRB(22, 12, 20, 0),
@@ -108,9 +167,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return PopScope(
       // Back leaves editing before it leaves the app.
-      canPop: !_editing,
+      canPop: !_editing && query == null,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) _setEditing(false);
+        if (popped) return;
+        if (_editing) {
+          _setEditing(false);
+        } else {
+          _setSearching(false);
+        }
       },
       child: Scaffold(
         body: Backdrop(
@@ -126,27 +190,41 @@ class _HomeScreenState extends State<HomeScreen> {
                       sliver: SliverToBoxAdapter(
                         child: Row(
                           children: [
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  _editing ? 'Star or hide' : 'Zipplepop',
-                                  style: TextStyle(
-                                    color: look.ink,
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.w700,
+                            if (query != null)
+                              Expanded(child: _searchBox(look))
+                            else
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    _editing ? 'Star or hide' : 'Zipplepop',
+                                    style: TextStyle(
+                                      color: look.ink,
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
                             if (_editing)
                               button(
                                 'Done',
                                 Icons.check_rounded,
                                 () => _setEditing(false),
                               )
+                            else if (query != null)
+                              button(
+                                'Stop searching',
+                                Icons.close_rounded,
+                                () => _setSearching(false),
+                              )
                             else ...[
+                              button(
+                                'Find a toy',
+                                Icons.search_rounded,
+                                () => _setSearching(true),
+                              ),
                               button(
                                 'Pocket mode',
                                 Icons.touch_app_rounded,
@@ -173,7 +251,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     if (_editing)
                       grid(Toy.values)
-                    else ...[
+                    else if (query != null) ...[
+                      grid(found),
+                      if (found.isEmpty && query.trim().isNotEmpty)
+                        heading(
+                          'No toy matches that.',
+                          note:
+                              Toy.values.any(
+                                (toy) =>
+                                    settings.isHidden(toy.name) &&
+                                    _matches(toy, query),
+                              )
+                              ? 'Hidden toys are left out.'
+                              : null,
+                        ),
+                    ] else ...[
                       if (favorites.isNotEmpty) ...[
                         heading(
                           'Favorites',

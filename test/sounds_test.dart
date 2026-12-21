@@ -56,9 +56,25 @@ void main() {
   }
 
   for (final hum in Hum.values) {
+    test('${hum.name} ships as a full-length copy of its master', () {
+      final master = ByteData.sublistView(
+        File('tool/hum/${hum.name}.wav').readAsBytesSync(),
+      );
+      final shipped = File('assets/sounds/hum/${hum.name}.ogg')
+          .readAsBytesSync();
+      // The last Ogg page says how many samples there are in all.
+      final last = String.fromCharCodes(shipped).lastIndexOf('OggS');
+      final length = ByteData.sublistView(
+        shipped,
+        last + 6,
+        last + 14,
+      ).getInt64(0, Endian.little);
+      expect(length, (master.lengthInBytes - 44) ~/ 2);
+    });
+
     test('${hum.name} loops without a click', () {
       final bytes = ByteData.sublistView(
-        File('assets/sounds/hum/${hum.name}.wav').readAsBytesSync(),
+        File('tool/hum/${hum.name}.wav').readAsBytesSync(),
       );
       int sample(int i) => bytes.getInt16(44 + i * 2, Endian.little);
       final count = (bytes.lengthInBytes - 44) ~/ 2;
@@ -72,7 +88,7 @@ void main() {
 
     test('${hum.name} never gets loud suddenly', () {
       final bytes = ByteData.sublistView(
-        File('assets/sounds/hum/${hum.name}.wav').readAsBytesSync(),
+        File('tool/hum/${hum.name}.wav').readAsBytesSync(),
       );
       final count = (bytes.lengthInBytes - 44) ~/ 2;
       // Average loudness of each tenth of a second.

@@ -43,13 +43,13 @@ page banner 1280 640 "<div style='position:absolute;left:56px;top:150px;width:39
   <p style='font-size:27px;line-height:1.35;opacity:.9'>A colorful pocketful of<br>satisfying fidgets</p></div>$phones"
 
 wall=""
-for look in candy:Candy bakery:Bakery retro:Retro comic:Comic plush:Plush pastel:Pastel paper:Paper \
-  wood:Wood garden:Garden jungle:Jungle ocean:Ocean ice:Ice neon:Glow space:Space \
-  steam:Steampunk haunted:Haunted chalk:Chalkboard candle:Candlelight \
-  mono:Mono; do
+for look in candy:Candy bakery:Bakery retro:Retro comic:Comic stadium:Stadium plush:Plush \
+  clay:Clay pastel:Pastel paper:Paper wood:Wood farm:Farm garden:Garden jungle:Jungle \
+  west:Wild\ West pirate:Pirate ocean:Ocean ice:Ice castle:Castle neon:Glow space:Space \
+  steam:Steampunk haunted:Haunted chalk:Chalkboard candle:Candlelight mono:Mono; do
   wall+="<figure style='text-align:center'><img class=phone src=gears_${look%%:*}.png style='width:152px;border-width:5px;border-radius:22px'><figcaption style='font-size:20px;margin-top:8px'>${look#*:}</figcaption></figure>"
 done
-page looks 1280 1200 "<div style='display:flex;flex-wrap:wrap;gap:18px 20px;justify-content:center;padding-top:28px'>$wall</div>"
+page looks 1280 1580 "<div style='display:flex;flex-wrap:wrap;gap:18px 20px;justify-content:center;padding-top:28px'>$wall</div>"
 
 swift tool/showcase.swift "$shots" docs/images/demo.gif
 ls -lh docs/images

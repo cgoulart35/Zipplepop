@@ -19,10 +19,11 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+import encode_hums
 import make_sounds
 
 RATE = 22050
-OUT = Path(__file__).resolve().parent.parent / "assets" / "sounds" / "hum"
+OUT = make_sounds.HUM_MASTERS
 SOURCE = Path(sys.argv[1] if len(sys.argv) > 1 else "build/recordings")
 
 
@@ -489,6 +490,7 @@ def main():
         sound = np.tanh(sound / peak) * peak
         sf.write(OUT / f"{name}.wav", sound, RATE, subtype="PCM_16")
         print(name, f"{len(sound) / RATE:.0f} s, peak {np.abs(sound).max():.2f}")
+    encode_hums.encode()
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/ads%20%26%20tracking-none-35cf8d" alt="No ads or tracking">
 </p>
 
-**Sixty fidget toys for busy hands and busy brains.** Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
+**A hundred fidget toys for busy hands and busy brains.** Pop, zip, spin, squish and shake, with sound and vibration behind every touch. Made with ADHD and autistic people in mind.
 
 <p align="center">
   <a href="https://github.com/cgoulart35/Zipplepop/releases/latest/download/Zipplepop.apk"><b>⬇ Download for Android</b></a>
@@ -18,14 +18,14 @@
 ## Why it feels good
 
 - **Every touch answers** with motion, sound and vibration, right away.
-- **Nineteen looks,** each with its own material and its own sounds. Mix and match them.
+- **Twenty-five looks,** from Candy and Pirate to Castle and Glow, each with its own material and its own sounds. Mix and match them.
 - **Calm when you need it:** adjustable vibration, a Calm motion setting, and no scores, streaks or timers.
-- **Twenty-one background sounds,** from rain, birdsong and a campfire to a purring cat, wind chimes, and white, pink, green or brown noise.
+- **Thirty background sounds,** from rain, birdsong and a campfire to a purring cat, a cozy café, a creaking ship, wind chimes, and white, pink, green or brown noise.
 - **Pocket mode** turns the dark screen into one big fidget you can use without looking.
-- **Make it yours:** star and reorder your favorites, and hide the rest.
+- **Make it yours:** star and reorder your favorites, hide the rest, and search for any toy.
 - **Private:** free, works offline, with no ads, accounts or tracking. The only permission it asks for is vibration.
 
-![The same gears in all nineteen looks](docs/images/looks.png)
+![The same gears in all twenty-five looks](docs/images/looks.png)
 
 ## The toys
 
@@ -39,6 +39,10 @@
 | **Drop and slide** | Cradle, Slide tiles, Dominoes, Pegs, Abacus, Lava, Magnet, Mirrors |
 | **Tilt, turn and shake** | Marbles, Circle maze, Compass, Glitter, Liquid, Rainstick, Marble run, Spirit level, Maraca |
 | **Ring and strum** | Chimes, Strings, Singing bowl |
+| **Everyday jobs** | Apple peeler, Veggie chopper, Toaster, Popcorn, Cake icing, Hammer and nails, Hole punch, Wax seal, Suitcase, Bonsai |
+| **Gadgets** | Rotary phone, Cash register, Vending machine, Instant camera, Gear stick, Plug board, Record player, Flip board, Umbrella, Light beams |
+| **Making things** | Pottery wheel, Loom, Ink marbling, Loop drawer, Beat grid, Accordion, Toy railway, Pipes, Stone stack, Card shuffler |
+| **Play and nature** | Claw machine, Digger, Water rings, Skipping stones, Paper plane, Wind-up robot, Nesting dolls, Dandelion, Flytrap, Hedgehog |
 
 More ideas are in [docs/IDEAS.md](docs/IDEAS.md).
 
@@ -52,8 +56,8 @@ New versions install over the old one and keep your settings. To look for one, o
 ## How it's made
 
 - **Flutter**, with every toy drawn and simulated in code. There are no image files or game engine.
-- **Every sound is synthesized** by [one Python script](tool/make_sounds.py), and an [automatic check](tool/audit_sounds.py) rejects any that are harsh, look-alike, or lost on a phone's small speaker.
-- **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open all sixty before a release.
+- **Toy sounds are synthesized** by [one Python script](tool/make_sounds.py), and nature and machines are [real, free recordings](docs/RECORDINGS.md). An [automatic check](tool/audit_sounds.py) rejects any sound that is harsh, look-alike, or lost on a phone's small speaker.
+- **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open every one before a release.
 - **Releases are automatic:** GitHub Actions tests, builds, signs and publishes the app.
 
 ## Develop

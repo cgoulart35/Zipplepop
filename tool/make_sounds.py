@@ -1486,6 +1486,8 @@ def save(path, seconds, loudness, sample):
 
 
 HUM_RATE = 22050
+# The background sounds' WAV masters. The app gets Ogg copies: see encode_hums.py.
+HUM_MASTERS = Path(__file__).resolve().parent / "hum"
 HUM_SECONDS = 16
 
 
@@ -1873,7 +1875,7 @@ def save_hum(name, samples):
     # Round off the odd loud crackle instead of letting it jump out.
     data = b"".join(struct.pack("<h", int(math.tanh(s * gain * 1.4) / 1.4 * 32767))
                     for s in samples)
-    with wave.open(str(OUT / "hum" / f"{name}.wav"), "wb") as f:
+    with wave.open(str(HUM_MASTERS / f"{name}.wav"), "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(HUM_RATE)
@@ -2015,10 +2017,16 @@ def make_hum(index):
 
 
 def main():
-    (OUT / "hum").mkdir(parents=True, exist_ok=True)
+    HUM_MASTERS.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=4) as pool:
         list(pool.map(make_pack, range(len(PACKS))))
         list(pool.map(make_hum, range(len(HUMS))))
+    try:
+        import encode_hums
+    except ImportError:
+        print("Background sounds changed: run tool/encode_hums.py where soundfile is installed.")
+    else:
+        encode_hums.encode()
 
 
 if __name__ == "__main__":
