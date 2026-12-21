@@ -148,7 +148,7 @@ class _BowlingState extends ToyState<Bowling> {
     );
     _crashed = true;
     if (_pins.every((pin) => pin.down)) {
-      feel.play(Sfx.chime, buzz: Buzz.heavy);
+      feel.play(Sfx.fanfare, buzz: Buzz.heavy);
     }
   }
 

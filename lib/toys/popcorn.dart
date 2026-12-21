@@ -189,7 +189,7 @@ class _PopcornState extends ToyState<Popcorn> {
       pitch: .8 + random.nextDouble() * .7,
       volume: .6 + random.nextDouble() * .4,
     );
-    if (_allPopped) feel.play(Sfx.chime, buzz: Buzz.none, volume: .5);
+    if (_allPopped) feel.play(Sfx.fanfare, buzz: Buzz.none, volume: .5);
   }
 
   void _contain(Bit bit) {

@@ -268,7 +268,7 @@ class _LightBeamsState extends ToyState<LightBeams> {
     }
     if (!quiet && _cheer == 0 && _solved) {
       _cheer = 1.6;
-      feel.play(Sfx.bowl, buzz: Buzz.heavy, volume: .6);
+      feel.play(Sfx.fanfare, buzz: Buzz.heavy, volume: .8);
     }
   }
 

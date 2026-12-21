@@ -280,7 +280,7 @@ class _ClawMachineState extends ToyState<ClawMachine> {
     }
     if (landed.isNotEmpty) {
       feel.play(Sfx.thud, buzz: Buzz.medium, pitch: 1.2, volume: .6);
-      feel.play(Sfx.chime, buzz: Buzz.none, volume: .5);
+      feel.play(Sfx.fanfare, buzz: Buzz.none, volume: .5);
     }
     return moving || falling;
   }

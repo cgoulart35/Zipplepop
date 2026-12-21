@@ -1112,6 +1112,10 @@ def pirate():
                                  (1, 0.8, 1), (1.62, 0.7, 1.2), (2.18, 0.45, 1.5))
                              ) * (1 + 0.3 * sine(38, t))
 
+    def glint(freq):
+        return lambda t: (sine(freq, t) + 0.4 * sine(freq * 1.5, t) * decay(t, 140)
+                          ) * decay(t, 90) * min(1, t / 0.0008)
+
     def plank(freq, fade):
         return lambda t: (sine(freq, t) + 0.7 * sine(freq * 1.83, t) * decay(t, 40)
                           + 0.5 * sine(freq * 3.1, t) * decay(t, 90)) * decay(t, fade)
@@ -1130,6 +1134,8 @@ def pirate():
                                     for i in range(4) if t >= i * 0.017)),
         "pluck": (0.9, rope),
         **textures(lambda f, t: doubloon(f, 85)(t), 830, 510),
+        # Gold catching the light: bright little glints, two or three at once.
+        "shimmer": (0.07, scattered(lambda f, t: glint(f)(t), 512, 2500, 3900, 3, 0.03)),
         # Feet on planks, and canvas.
         "rub": (0.07, plank(430, 90)),
         "rip": (0.07, lambda t: sum(plank(f, 150)(t - i * 0.016) for i, f in enumerate(
@@ -1184,7 +1190,10 @@ def west():
         "zip": (0.07, lambda t: sum(muted(520 * 1.17 ** i, 210)(t - i * 0.015)
                                     for i in range(4) if t >= i * 0.015)),
         "boing": (0.75, lambda t, v=twang(low, 0.007, 5.5): v(t) * decay(t, 2.2)),
-        "chime": (1.5, lambda t: sum(size * piano(f)(t - at) for at, f, size in (
+        # Two keys, then a whole run of them when something's finished.
+        "chime": (1.3, blend(lambda t: 0.8 * piano(784)(t),
+                             later(0.09, lambda t: piano(1046.5)(t)))),
+        "fanfare": (1.5, lambda t: sum(size * piano(f)(t - at) for at, f, size in (
             (0, 523.3, 0.8), (0.11, 622.3, 0.6), (0.17, 659.3, 0.9), (0.34, 784, 0.9),
             (0.51, 880, 0.9), (0.68, 784, 1), (0.68, 1046.5, 0.9)) if t >= at)),
         "pluck": (1.2, lambda t, v=twang(high, 0.0012, 6): v(t)
@@ -1242,6 +1251,9 @@ def castle():
         "splash": (0.9, hall(blend(glug(520, 1150, 22, 15),
                                    later(0.07, lambda t: 0.6 * glug(800, 1700, 30, 24)(t))))),
         **textures(lambda f, t: link(f, 110)(t), 700, 550),
+        # Tiny elven bells.
+        "shimmer": (0.08, scattered(lambda f, t: bell(f, 55, (
+            (1, 1), (2.32, 0.45), (4.07, 0.2)))(t), 557, 1900, 3300, 3, 0.035)),
         "rub": (0.07, stone(470, 90)),
         "scrape": (0.075, lambda t: sum(stone(f, 160)(t - i * 0.013) for i, f in enumerate(
             (690, 560, 740, 610)) if t >= i * 0.013)),
@@ -1354,7 +1366,8 @@ def stadium():
         # Nothing but net.
         "zip": (0.075, lambda t: net(t) * math.sin(math.pi * min(1, t / 0.075))
                 + 0.5 * sine(900, t) * decay(t, 50)),
-        "chime": (1.45, charge),
+        # Charge! Saved for the big moments: the bell rings the rest.
+        "fanfare": (1.45, charge),
         # A medal against its chain.
         "clink": (0.5, blend(bell(1568, 9, ((1, 1), (1.51, 0.6), (2.3, 0.3))),
                              later(0.06, lambda t: 0.4 * bell(1975, 16)(t)))),
@@ -1446,13 +1459,24 @@ def farm():
 LOUDNESS = {
     "pop": -14, "click": -20, "clack": -16, "tick": -27, "zip": -26,
     "boing": -12, "thud": -10.5, "chime": -16, "clink": -19, "pluck": -15,
-    "splash": -15, "bowl": -19,
+    "splash": -15, "bowl": -19, "fanfare": -16,
     "grain": -29, "bead": -27, "scrape": -27, "shimmer": -29, "rub": -24,
     "rip": -25, "peel": -26, "squeak": -27, "shake": -27, "note": -17,
 }
 # Pastel promises calm, so it is always the quietest. Mono is for when
 # everything else is too much, and Candlelight is for bedtime.
 OFFSET = {"pastel": -5, "mono": -3, "candle": -3}
+# The most each sound may seem from a phone, over its loudest 400 ms (see
+# heard). A sound that rings or booms on is turned down to this, so a castle
+# gate isn't far louder than another look's knock. Each is a little above
+# where most looks were when this was added.
+HEARD = {
+    "pop": -24, "click": -28, "clack": -25, "tick": -34.5, "zip": -34.5,
+    "boing": -17.5, "thud": -26.5, "chime": -17.5, "clink": -25, "pluck": -23,
+    "splash": -20.5, "bowl": -25, "note": -23, "fanfare": -17.5,
+    "grain": -37, "bead": -35, "scrape": -37, "shimmer": -36, "rub": -38.5,
+    "rip": -34.5, "peel": -34.5, "squeak": -35, "shake": -34,
+}
 
 
 # Phone speakers barely play deep notes, so these need help to be heard.
@@ -1466,6 +1490,40 @@ def loudest(samples):
     return max(sum(s * s for s in samples[i:i + width]) for i in starts) / width
 
 
+def on_phone(samples, rate=RATE):
+    """Roughly what a phone's tiny speaker plays: little below 450 Hz."""
+    keep = math.exp(-TAU * 450 / rate)
+    for _ in range(2):
+        out, last, before = [], 0.0, 0.0
+        for s in samples:
+            last = keep * (last + s - before)
+            before = s
+            out.append(last)
+        samples = out
+    return samples
+
+
+def heard(samples, rate=RATE):
+    """How loud a sound seems from a phone, in decibels: its loudest 400 ms.
+
+    Ears add up about that long, so a gate that booms on for half a second
+    seems far louder than a click with the same peak.
+    """
+    width, total, sums = int(rate * 0.4), 0.0, [0.0]
+    for s in on_phone(samples, rate):
+        total += s * s
+        sums.append(total)
+    sums += [total] * max(0, width + 1 - len(sums))
+    most = max(sums[i + width] - sums[i] for i in range(len(sums) - width))
+    return 10 * math.log10(most / width + 1e-12)
+
+
+def ease_off(look, name, samples, rate=RATE):
+    """How much to turn a sound down so it seems no louder than HEARD allows."""
+    over = heard(samples, rate) - HEARD[name] - OFFSET.get(look, 0)
+    return 10 ** (-max(0.0, over) / 20)
+
+
 def save(path, seconds, loudness, sample):
     samples = [sample(i / RATE) for i in range(int(RATE * seconds))]
     if path.stem in DEEP and path.parent.name != "pastel":
@@ -1477,6 +1535,7 @@ def save(path, seconds, loudness, sample):
                for i, s in enumerate(samples)]
     gain = math.sqrt(10 ** (loudness / 10) / loudest(samples))
     gain = min(gain, 0.9 / max(abs(s) for s in samples))
+    gain *= ease_off(path.parent.name, path.stem, [s * gain for s in samples])
     data = b"".join(struct.pack("<h", int(s * gain * 32767)) for s in samples)
     with wave.open(str(path), "wb") as f:
         f.setnchannels(1)

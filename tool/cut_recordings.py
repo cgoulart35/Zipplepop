@@ -369,14 +369,20 @@ BRIGHT = ((300, -40), (600, 0), (2500, 0), (4500, -6), (10000, -18))
 DEEP = ((90, -30), (200, -4), (450, 6), (1800, 6), (4000, -2), (9000, -14))
 EFFECTS = {
     "pirate": {
-        "pop": ("corks", 1.84, 0.17, 0.95, 0, WARM),
-        "clack": ("chest", 0, 0.3, 1, 0, DEEP),
-        "clink": ("coin", 0.135, 0.5, 0.8, 0, BRIGHT),
-        "boing": ("squeezebox_up", 0.08, 0.85, 1.25, 0, WARM),
-        "thud": ("board", 0, 0.3, 0.7, 0, DEEP),
-        "splash": ("oar", 0.33, 0.75, 1, 1.3, WARM),
+        # A cannon, far across the water.
+        "pop": ("cannon", 15.75, 0.5, 1.25, 0, DEEP),
+        # Cutlasses crossing.
+        "clack": ("fencing", 13.98, 0.22, 1, 0, BRIGHT),
+        "clink": ("coin", 0, 0.45, 0.8, 0, BRIGHT),
+        # The ship's timbers, as she rolls.
+        "boing": ("hullcreak", 2.65, 0.75, 1.15, 0, WARM),
+        "thud": ("chest", 0, 0.3, 1, 0, DEEP),
+        # A wave slapping the hull.
+        "splash": ("wave", 5.33, 0.5, 1, 0, WARM),
         "bowl": ("squeezes", 0.85, 1.6, 0.8, 0, WARM),
         "note": ("squeezebox", 0.02, 0.95, 1, 0, WARM),
+        # Chain on the deck.
+        "shake": ("deckchains", 8.52, 0.11, 1, 0, BRIGHT),
     },
     "west": {
         "pop": ("hooves", 1.16, 0.2, 1, 0, DEEP),
@@ -385,11 +391,17 @@ EFFECTS = {
         "bowl": ("harmonica", 2.2, 2.1, 1, 0, WARM),
     },
     "castle": {
+        # An arrow, into the target.
+        "pop": ("arrow", 0.6, 0.25, 1, 0, WARM),
         "clack": ("unlock", 1.45, 0.4, 1, 1.4, DEEP),
-        "thud": ("castledoor", 9.75, 0.7, 1, 0, DEEP),
-        "chime": ("bugle", 6.3, 1.75, 1, 1.3, WARM),
+        # And one into a wooden door.
+        "thud": ("arrowsoft", 0.5, 0.42, 1, 0, DEEP),
+        # A harp, run up with one thumb.
+        "chime": ("harp", 0.28, 1.1, 1, 0, WARM),
         "clink": ("swords", 11.445, 0.6, 0.72, 1.4, BRIGHT),
         "bowl": ("cowhorn", 0.45, 2.6, 0.9, 0, WARM),
+        # The bugle, kept for the big moments.
+        "fanfare": ("bugle", 6.3, 1.75, 1, 1.3, WARM),
     },
     "clay": {
         "clack": ("plates", 0.28, 0.45, 1, 0, DEEP),
@@ -401,12 +413,15 @@ EFFECTS = {
         "thud": ("mitt", 1.6, 0.28, 0.8, 0, DEEP),
         "boing": ("peawhistle", 0.1, 0.6, 0.72, 0, WARM),
         "splash": ("dive", 0.05, 0.85, 1.1, 1.0, DEEP),
+        # Ding ding! The bell at the ringside.
+        "chime": ("fightbell", 5.82, 1.4, 1, 0, BRIGHT),
     },
     "farm": {
         "pop": ("hens2", 2.1, 0.12, 1, 1.5, WARM),
         "clack": ("latch", 0, 0.5, 1, 0, WARM),
         "boing": ("cows", 11.5, 1.95, 1.75, 1.2, WARM),
-        "thud": ("pail", 1.6, 0.42, 1, 0, DEEP),
+        # A sack of feed, dropped on the barn floor.
+        "thud": ("sandbags", 7.1, 0.4, 1, 0, DEEP),
         "clink": ("cowbell", 0.02, 0.6, 0.8, 0, BRIGHT),
     },
 }
@@ -439,12 +454,18 @@ def tune(notes, gap, seconds):
 def rings():
     """Bells and cups, which are played as little tunes."""
     ship = [effect("shipbell", at, 1.3, 0.78, 0, WARM) for at in (8.2, 9.6)]
+    coin = effect("coin", 0, 0.5, 0.8, 0, BRIGHT)
     cup = effect("mug", 0, 1.0, 0.5, 0, BRIGHT)
     bar = effect("triangle", 0, 1.1, 0.55, 0, BRIGHT)
     yield "pirate", "chime", tune([(ship[0], 1), (ship[1], 1)], 0.3, 1.7)
-    yield "clay", "chime", tune([(cup, p) for p in (1, 1.26, 1.5, 1.125, 1.68)], 0.15, 1.5)
+    # Treasure! Gold tumbling onto the pile.
+    yield "pirate", "fanfare", tune([(coin, p) for p in (1, 1.12, 0.94, 1.26, 1.06, 1.5)],
+                                    0.085, 1.4)
+    yield "clay", "chime", tune([(cup, 1), (cup, 1.5)], 0.12, 1.0)
+    yield "clay", "fanfare", tune([(cup, p) for p in (1, 1.26, 1.5, 1.125, 1.68)], 0.15, 1.5)
+    yield "farm", "chime", tune([(bar, 1)], 0, 1.1)
     # Dinner's ready!
-    yield "farm", "chime", tune([(bar, p) for p in (1, 1.005, 0.995, 1, 1.004, 1)], 0.11, 1.6)
+    yield "farm", "fanfare", tune([(bar, p) for p in (1, 1.005, 0.995, 1, 1.004, 1)], 0.11, 1.6)
 
 
 def effects():
@@ -464,10 +485,11 @@ def effects():
                 break
             drive *= 1.25
         sound = out * min(1, 0.9 / np.abs(out).max())
-        folder = OUT.parent / look
+        sound *= make_sounds.ease_off(look, name, sound.tolist(), 44100)
+        folder = make_sounds.OUT / look
         folder.mkdir(exist_ok=True)
         sf.write(folder / f"{name}.wav", sound, 44100, subtype="PCM_16")
-    print(len(made) + 3, "short sounds for the looks")
+    print(len(made) + 6, "short sounds for the looks")
 
 
 def main():

@@ -100,7 +100,7 @@ class _SafeState extends ToyState<Safe> {
         _found.add(_number);
         if (_found.length == _secrets.length) {
           _opening = true;
-          feel.play(Sfx.chime, buzz: Buzz.heavy);
+          feel.play(Sfx.fanfare, buzz: Buzz.heavy);
         } else {
           feel.play(
             Sfx.clink,

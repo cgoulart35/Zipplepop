@@ -290,7 +290,7 @@ enum Look {
   ),
   pirate(
     title: 'Pirate',
-    blurb: 'Jewels on an old sea map',
+    blurb: 'Galleons and jewels on a sea map',
     finish: Finish.jeweled,
     brightness: Brightness.light,
     background: [Color(0xFFF5E6C1), Color(0xFFEBD6A6), Color(0xFFDFC48D)],
@@ -2097,6 +2097,175 @@ enum Look {
       );
     }
     canvas.drawCircle(rose, reach * .1, line);
+    // A galleon under full sail and another far off, out in open water at the
+    // edges where toys don't cover them, and the island nobody goes to.
+    if (size.height >= size.width) {
+      _ship(canvas, at(.64, .21), reach * .17);
+      _ship(canvas, at(.1, .52), reach * .09);
+    } else {
+      _ship(canvas, at(.12, .52), reach * .15);
+      _ship(canvas, at(.93, .2), reach * .08);
+    }
+    _skull(canvas, at(.2, .83), reach * .055);
+  }
+
+  /// A sailing ship drawn in ink on the map, [length] from stern to bow.
+  void _ship(Canvas canvas, Offset at, double length) {
+    final s = length;
+    Offset p(double x, double y) => at + Offset(x * s, y * s);
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = max(1.2, s * .012)
+      ..color = ink.withValues(alpha: .38);
+    final canvasColor = Paint()
+      ..color = const Color(0xFFFFF8E6).withValues(alpha: .62);
+    // Waves under her.
+    for (var i = -1; i <= 1; i++) {
+      final wave = p(i * .3, .24);
+      canvas.drawArc(
+        Rect.fromCenter(center: wave, width: s * .16, height: s * .07),
+        pi * 1.1,
+        pi * .8,
+        false,
+        pen,
+      );
+    }
+    for (final (x, height) in const [(-.22, .52), (.02, .74), (.26, .6)]) {
+      canvas.drawLine(p(x, -.05), p(x, -.05 - height), pen);
+      for (final (from, to, wide) in const [(.28, .6, .14), (.64, .9, .1)]) {
+        final top = -.05 - height * to, bottom = -.05 - height * from;
+        final mid = (top + bottom) / 2;
+        final sail = Path()
+          ..moveTo(p(x - wide, top).dx, p(x - wide, top).dy)
+          ..lineTo(p(x + wide, top).dx, p(x + wide, top).dy)
+          ..quadraticBezierTo(
+            p(x + wide * 1.4, mid).dx,
+            p(x + wide * 1.4, mid).dy,
+            p(x + wide * .95, bottom).dx,
+            p(x + wide * .95, bottom).dy,
+          )
+          ..lineTo(p(x - wide * .95, bottom).dx, p(x - wide * .95, bottom).dy)
+          ..quadraticBezierTo(
+            p(x - wide * .6, mid).dx,
+            p(x - wide * .6, mid).dy,
+            p(x - wide, top).dx,
+            p(x - wide, top).dy,
+          )
+          ..close();
+        canvas
+          ..drawPath(sail, canvasColor)
+          ..drawPath(sail, pen);
+      }
+    }
+    // The flag at the top of the mainmast, skull and all.
+    final flag = Rect.fromPoints(p(.02, -.79), p(.17, -.7));
+    canvas.drawRect(flag, Paint()..color = ink.withValues(alpha: .5));
+    canvas.drawCircle(
+      flag.center,
+      flag.height * .26,
+      Paint()..color = const Color(0xFFFFF8E6).withValues(alpha: .75),
+    );
+    canvas.drawLine(p(.52, -.1), p(.74, -.22), pen);
+    final hull = Path()
+      ..moveTo(p(-.5, -.13).dx, p(-.5, -.13).dy)
+      ..lineTo(p(-.32, -.06).dx, p(-.32, -.06).dy)
+      ..lineTo(p(.42, -.05).dx, p(.42, -.05).dy)
+      ..lineTo(p(.56, -.11).dx, p(.56, -.11).dy)
+      ..quadraticBezierTo(
+        p(.42, .17).dx,
+        p(.42, .17).dy,
+        p(.05, .18).dx,
+        p(.05, .18).dy,
+      )
+      ..quadraticBezierTo(
+        p(-.4, .18).dx,
+        p(-.4, .18).dy,
+        p(-.5, -.13).dx,
+        p(-.5, -.13).dy,
+      )
+      ..close();
+    canvas
+      ..drawPath(hull, Paint()..color = const Color(0x66A0703A))
+      ..drawPath(hull, pen);
+    for (var i = 0; i < 4; i++) {
+      canvas.drawCircle(p(-.24 + i * .16, .04), s * .018, pen);
+    }
+  }
+
+  /// A skull and crossbones, as a map marks danger.
+  void _skull(Canvas canvas, Offset at, double size) {
+    final k = size;
+    final bone = const Color(0xFFFFF8E6).withValues(alpha: .72);
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = max(1.2, k * .07)
+      ..color = ink.withValues(alpha: .42);
+    for (final way in const [1.0, -1.0]) {
+      final a = at + Offset(-1.2 * k * way, -.1 * k);
+      final b = at + Offset(1.2 * k * way, 1.15 * k);
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..strokeWidth = k * .26
+          ..strokeCap = StrokeCap.round
+          ..color = ink.withValues(alpha: .42),
+      );
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..strokeWidth = k * .15
+          ..strokeCap = StrokeCap.round
+          ..color = bone,
+      );
+      for (final end in [a, b]) {
+        for (final side in const [-1.0, 1.0]) {
+          final knob = end + Offset(side * k * .1, -side * k * .1 * way);
+          canvas
+            ..drawCircle(knob, k * .13, Paint()..color = bone)
+            ..drawCircle(knob, k * .13, pen);
+        }
+      }
+    }
+    final head = Path()
+      ..addOval(Rect.fromCircle(center: at, radius: k * .62))
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            at.dx - k * .34,
+            at.dy + k * .3,
+            at.dx + k * .34,
+            at.dy + k * .8,
+          ),
+          Radius.circular(k * .12),
+        ),
+      );
+    canvas
+      ..drawPath(head, Paint()..color = bone)
+      ..drawPath(head, pen);
+    final hole = Paint()..color = ink.withValues(alpha: .55);
+    for (final side in const [-1.0, 1.0]) {
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: at + Offset(side * k * .24, k * .04),
+          width: k * .3,
+          height: k * .34,
+        ),
+        hole,
+      );
+    }
+    canvas.drawPath(
+      Path()..addPolygon([
+        at + Offset(0, k * .26),
+        at + Offset(-k * .08, k * .42),
+        at + Offset(k * .08, k * .42),
+      ], true),
+      hole,
+    );
   }
 
   /// Paints [path] as a recessed area, such as a track or an empty socket.

@@ -56,7 +56,7 @@ New versions install over the old one and keep your settings. To look for one, o
 ## How it's made
 
 - **Flutter**, with every toy drawn and simulated in code. There are no image files or game engine.
-- **Toy sounds are synthesized** by [one Python script](tool/make_sounds.py), and nature and machines are [real, free recordings](docs/RECORDINGS.md). An [automatic check](tool/audit_sounds.py) rejects any sound that is harsh, look-alike, or lost on a phone's small speaker.
+- **Toy sounds are synthesized** by [one Python script](tool/make_sounds.py), and nature and machines are [real, free recordings](docs/RECORDINGS.md). An [automatic check](tool/audit_sounds.py) rejects any sound that is harsh, look-alike, louder than in the other looks, slow to start, or lost on a phone's small speaker.
 - **Hundreds of tests** play with every toy in every look and on five screen shapes. Simulated Android phones then open every one before a release.
 - **Releases are automatic:** GitHub Actions tests, builds, signs and publishes the app.
 

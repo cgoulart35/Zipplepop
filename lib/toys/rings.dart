@@ -231,10 +231,11 @@ class _WaterRingsState extends ToyState<WaterRings> {
     }
     if (landed) {
       feel.play(Sfx.clink, buzz: Buzz.medium, pitch: 1.2);
-      feel.play(Sfx.chime, buzz: Buzz.none, volume: .4);
       if (_rings.every((ring) => ring.peg != null)) {
         _cheer = 2.4;
-        feel.play(Sfx.bowl, buzz: Buzz.heavy, volume: .5);
+        feel.play(Sfx.fanfare, buzz: Buzz.heavy, volume: .7);
+      } else {
+        feel.play(Sfx.chime, buzz: Buzz.none, volume: .4);
       }
     }
     if (_cheer > 0) {

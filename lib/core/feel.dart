@@ -24,6 +24,10 @@ enum Sfx {
   splash,
   bowl,
   note,
+
+  /// A big moment, like finishing a maze. Looks without one of their own use
+  /// their chime.
+  fanfare,
   // The rest repeat quickly under a moving finger. Each kind of surface has its
   // own, so that toys don't all sound alike.
   grain,
@@ -35,6 +39,10 @@ enum Sfx {
   squeak,
   shake,
 }
+
+/// Where [look]'s version of [sfx] is kept. A look may leave out the fanfare.
+String soundFile(Look look, Sfx sfx) =>
+    'assets/sounds/${look.name}/${sfx.name}.wav';
 
 /// Haptic strengths, lightest first.
 enum Buzz { none, tick, light, medium, heavy }
@@ -68,12 +76,15 @@ class Feel {
       _updateHum();
       // The sounds in use come first, so the toys aren't silent meanwhile.
       final current = settings.sounds;
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final files = manifest.listAssets().toSet();
       for (final pack in {current, ...Look.values}) {
         await Future.wait([
           for (final sfx in Sfx.values)
-            SoLoud.instance
-                .loadAsset('assets/sounds/${pack.name}/${sfx.name}.wav')
-                .then((source) => _sounds[(pack, sfx)] = source),
+            if (files.contains(soundFile(pack, sfx)))
+              SoLoud.instance
+                  .loadAsset(soundFile(pack, sfx))
+                  .then((source) => _sounds[(pack, sfx)] = source),
         ]);
       }
     } catch (error) {
@@ -158,7 +169,9 @@ class Feel {
       _lastKind = buzz;
       unawaited(_vibrate(buzz));
     }
-    final source = _sounds[(settings.sounds, sfx)];
+    final source =
+        _sounds[(settings.sounds, sfx)] ??
+        (sfx == Sfx.fanfare ? _sounds[(settings.sounds, Sfx.chime)] : null);
     if (silent || !settings.sound || source == null) return;
     // Pastel is calm, so its ratchets and zips patter instead of buzzing.
     final surface = sfx == Sfx.rip || sfx.index >= Sfx.grain.index;

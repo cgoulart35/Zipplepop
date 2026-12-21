@@ -231,7 +231,7 @@ class _MazeState extends ToyState<Maze> {
       _home = 0;
       _at = _speed = Offset.zero;
       _build();
-      feel.play(Sfx.chime, buzz: Buzz.heavy);
+      feel.play(Sfx.fanfare, buzz: Buzz.heavy);
       return true;
     }
     _still = _speed.distance < 8 && _fingers.isEmpty ? _still + dt : 0;

@@ -1,7 +1,7 @@
 name: zipplepop
 description: "A colorful pocketful of satisfying fidgets."
 publish_to: 'none'
-version: 0.10.1+1
+version: 0.10.2+1
 
 environment:
   sdk: ^3.14.0

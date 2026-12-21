@@ -64,8 +64,10 @@ abstract class ToyState<T extends StatefulWidget> extends State<T>
   void _tick(Duration elapsed) {
     final dt = (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
-    // Nothing has moved yet on the first frame, so it can't count as at rest.
-    if (!step(min(dt, 1 / 30)) && dt > 0) _ticker.stop();
+    // The first frame after waking takes no time, so nothing can have moved.
+    // It isn't stepped: a toy would think whatever it had just set going had
+    // already arrived, and a drawer starting to open would count as shut.
+    if (dt > 0 && !step(min(dt, 1 / 30))) _ticker.stop();
     _frame.bump();
   }
 

@@ -6,8 +6,9 @@ For every sound in every look:
   pitch     where most of its energy is, in hertz
   dragging  loudness to the ear when repeated quickly under a finger (dB)
   phone     how much a phone speaker drops, as it can't play deep notes (dB)
-Then lists sounds that are harsh, nearly the same as another, or lost on a
-phone. Background sounds must also not be mistaken for rain.
+  heard     how loud it seems from a phone, over its loudest 400 ms (dB)
+Then lists sounds that are harsh, nearly the same as another, lost on a phone,
+or louder to the ear than make_sounds.HEARD allows. Background sounds must also not be mistaken for rain.
 
 Run from the repo root: python3 tool/audit_sounds.py
 With --check it prints only the problems, and fails if there are any.
@@ -22,6 +23,8 @@ import sys
 import wave
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+import make_sounds
 
 SOUNDS = Path(__file__).resolve().parent.parent / "assets" / "sounds"
 # Background sounds are measured from their WAV masters; the app gets Ogg copies.
@@ -39,8 +42,9 @@ GAP = {"pastel": 0.045}
 HUSHED = {"pastel", "mono", "candle"}
 PUFFS = {("steam", "pop"), ("steam", "thud"), ("steam", "splash")}
 # A deep guitar string and clashing steel have overtones so close together that
-# they measure like static, but don't sound like it.
-DENSE = {("west", "boing"), ("castle", "clink")}
+# they measure like static, but don't sound like it. A boxing bell does too, for
+# the moment its hammer strikes.
+DENSE = {("west", "boing"), ("castle", "clink"), ("stadium", "chime")}
 # These are steady rushes on purpose, and differ mostly in how bright they are.
 STEADY = {"rain", "waves", "white", "pink", "green", "brown", "fan"}
 SIZE = 2048
@@ -170,8 +174,19 @@ def measure(key):
     if name in REPEATED:
         loud = dragging(
             samples, GAP.get(look, 0.032 if name in SURFACES else 0.018))
-    lost = 10 * math.log10(power(samples) / power(on_phone(samples, 44100)))
-    return key, (spectrum(samples), fingerprint(samples), loud, lost)
+    phone = on_phone(samples, 44100)
+    lost = 10 * math.log10(power(samples) / power(phone))
+    return key, (spectrum(samples), fingerprint(samples), loud, lost,
+                 make_sounds.heard(samples, 44100), waits(phone))
+
+
+def waits(phone):
+    """How long a sound takes to be heard, in ms: until it gets within 12 dB of
+    its loudest moment on a phone."""
+    width = 441
+    levels = [power(phone[i:i + width]) for i in range(0, len(phone) - width, width)]
+    loudest = max(levels)
+    return next(i for i, level in enumerate(levels) if level > loudest / 16) * 10
 
 
 def shipped_problems():
@@ -201,17 +216,33 @@ def shipped_problems():
 
 def main():
     check = "--check" in sys.argv
-    names = sorted(p.stem for p in (SOUNDS / "candy").glob("*.wav"))
-    prints, problems = {}, []
+    names = sorted({p.stem for look in LOOKS for p in (SOUNDS / look).glob("*.wav")})
+    # Only some looks have a fanfare of their own. The rest play their chime.
+    own = [(look, name) for look, name in itertools.product(LOOKS, names)
+           if (SOUNDS / look / f"{name}.wav").exists()]
+    missing = [f"{look} has no {name}" for look, name in itertools.product(LOOKS, names)
+               if name != "fanfare" and (look, name) not in own]
+    prints, problems = {}, missing
     with ProcessPoolExecutor(max_workers=4) as pool:
-        measured = dict(pool.map(
-            measure, itertools.product(LOOKS, names), chunksize=8))
+        measured = dict(pool.map(measure, own, chunksize=8))
         hums = dict(pool.map(measure_hum, sorted(HUM_MASTERS.glob("*.wav"))))
     problems += shipped_problems()
     for name in names:
-        rows = {"hiss": [], "pitch": [], "drag": [], "phone": []}
+        rows = {"hiss": [], "pitch": [], "drag": [], "phone": [], "heard": []}
         for look in LOOKS:
-            tones, prints[look, name], loud, lost = measured[look, name]
+            if (look, name) not in measured:
+                for label in ("hiss", "pitch", "phone", "heard"):
+                    rows[label].append(f"{'-':>9}")
+                continue
+            tones, prints[look, name], loud, lost, seems, wait = measured[look, name]
+            # A touch is answered at once. Even a swelling bowl gets going sooner.
+            if wait > 100:
+                problems.append(f"{look} {name} starts late ({wait} ms)")
+            rows["heard"].append(f"{seems:9.1f}")
+            most = make_sounds.HEARD[name] + make_sounds.OFFSET.get(look, 0)
+            if seems > most + 0.5:
+                problems.append(f"{look} {name} seems louder than in other looks "
+                                f"({seems - most:+.1f} dB): see make_sounds.HEARD")
             centre = sum(p * i for i, p in enumerate(tones, 1)) / sum(tones)
             static = hiss(tones)
             rows["phone"].append(f"{lost:9.1f}")
@@ -234,6 +265,8 @@ def main():
                     print(f"  {label:6}" + "".join(row))
     for name in names:
         for a, b in itertools.combinations(LOOKS, 2):
+            if (a, name) not in prints or (b, name) not in prints:
+                continue
             same = alike(prints[a, name], prints[b, name])
             if same > 0.95:
                 problems.append(f"{name} is the same in {a} and {b} ({same:.0%})")

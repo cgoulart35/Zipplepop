@@ -164,7 +164,7 @@ class _SuitcaseState extends ToyState<Suitcase> {
       feel.play(Sfx.clack, buzz: Buzz.heavy, pitch: i == 0 ? 1 : 1.15);
       if (_latched[1 - i]) {
         _wiggle = 1;
-        feel.play(Sfx.chime, buzz: Buzz.none, volume: .6);
+        feel.play(Sfx.fanfare, buzz: Buzz.none, volume: .6);
       }
     }
     wake();

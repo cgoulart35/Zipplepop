@@ -229,8 +229,7 @@ class _PipesState extends ToyState<Pipes> {
     if (!_done && _water[last] >= 1 && _tiles[last] & _right != 0) {
       _done = true;
       _wait = 2.4;
-      feel.play(Sfx.chime, buzz: Buzz.heavy);
-      feel.play(Sfx.bowl, buzz: Buzz.none, volume: .5);
+      feel.play(Sfx.fanfare, buzz: Buzz.heavy);
     }
     if (_done) {
       _bloom = min(1, _bloom + dt * 1.5);

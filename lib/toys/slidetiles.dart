@@ -167,7 +167,7 @@ class _SlideTilesState extends ToyState<SlideTiles> {
       feel.play(Sfx.clack, buzz: Buzz.heavy, pitch: 1.25 - _moving.length * .1);
       if (_tiles.indexed.every((it) => it.$1 == it.$2)) {
         _party = 0;
-        feel.play(Sfx.chime, buzz: Buzz.heavy);
+        feel.play(Sfx.fanfare, buzz: Buzz.heavy);
       }
     }
     _moving = [];

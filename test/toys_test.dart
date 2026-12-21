@@ -562,6 +562,28 @@ void main() {
     final (opened, money) = await ring('135');
     expect(opened, 2, reason: 'the key, then the drawer opening');
     expect(money, greaterThan(1));
+    // Push it shut, wait until the till is still, then ring up a sale.
+    final shove = await tester.startGesture(drawer);
+    for (var i = 0; i < 14; i++) {
+      await shove.moveBy(Offset(0, -out * .08));
+    }
+    await shove.up();
+    await frames(tester, 90);
+    expect(tester.binding.hasScheduledFrame, isFalse, reason: 'at rest');
+    for (final digit in [5, 8]) {
+      final row = '7894561230'.indexOf('$digit') ~/ 3;
+      await tester.tapAt(
+        area.topLeft +
+            Offset(
+              pad.left + 1 * (key + gap) + key / 2,
+              pad.top + row * (key + gap) + key / 2,
+            ),
+      );
+    }
+    await frames(tester, 90);
+    final rested = await ring('');
+    expect(rested.$1, 2, reason: 'the key, then the drawer opening');
+    expect(rested.$2, greaterThan(1), reason: 'the 58 cents drops in');
     // Again with the drawer still out.
     expect((await ring('1200')).$1, 2);
     // A drawer half pushed in, and still held, opens all the way.

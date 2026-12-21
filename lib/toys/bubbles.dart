@@ -76,7 +76,7 @@ class _BubblesState extends ToyState<Bubbles> {
   }
 
   void _refill() {
-    feel.play(Sfx.chime, buzz: Buzz.heavy);
+    feel.play(Sfx.fanfare, buzz: Buzz.heavy);
     final center = size.center(Offset.zero);
     for (final bubble in _bubbles) {
       bubble.refill = .5 + (bubble.at - center).distance / 900;

@@ -2,6 +2,18 @@
 
 Every release needs a section here. Its text is shown on the release page.
 
+## v0.10.2
+
+- **Cash register** opens the drawer every time you ring up a sale. After it had been sitting still for a moment, it used to shut again straight away.
+- **Pirate** is properly piratey now.
+  - **On the map:** galleons under full sail, and a skull-and-crossbones island.
+  - **Sounds:** cannons booming across the water, cutlasses clashing, the ship's timbers creaking, waves slapping the hull, chains on the deck, gold glinting, and a pile of treasure for big wins.
+- **Castle** has new sounds to go with its clashing swords: arrows thunking into wood, a real harp glide and tiny elven bells. The bugle is kept for big wins, and the loud bang of the castle gate is gone.
+- **Big wins sound like it.** Solving a maze, a pipe puzzle, a slide puzzle or the light beams, opening the safe, knocking down every pin and other big moments play a fanfare of their own. Pirate pours out treasure, Castle sounds the bugle, Stadium plays "Charge!", Wild West plays a piano lick, Clay plays a tune on mugs, and Farm rings the dinner triangle. Other looks play their chime.
+- **Smaller moments ring once:** a boxing bell in Stadium, two piano keys in Wild West, two mugs in Clay and the triangle in Farm, so the tunes stay special.
+- **Farm** drops a sack of feed on the barn floor instead of banging a pail.
+- **No look is louder than the others.** Some knocks, thuds and splashes boomed or rang on in one look. They're softer now, and every sound starts the moment you touch.
+
 ## v0.10.1
 
 - **Gear stick** goes into every gear. A sideways drag that wobbled a little used to keep it stuck between third and fourth.
