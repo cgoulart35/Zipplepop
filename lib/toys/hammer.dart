@@ -33,6 +33,9 @@ class _HammerState extends ToyState<Hammer> {
   double _x = 0;
   final _fingers = <int, ({int nail, double rise})>{};
   int? _pulling;
+
+  /// 0 with the face down to hammer, 1 turned over with the claw down to pull.
+  double _flip = 0;
   double _wait = 0;
 
   /// The old board sinking and a new one rising: 1 down to 0.
@@ -120,6 +123,10 @@ class _HammerState extends ToyState<Hammer> {
     _fingers[pointer] = (nail: finger.nail, rise: rise);
     final nail = _nails[finger.nail];
     if (rise < 16 || delta.dy >= 0 || nail.depth <= 0) return;
+    if (_pulling != finger.nail) {
+      // The hammer turns over and the claw takes hold.
+      feel.play(Sfx.clack, buzz: Buzz.light, pitch: 1.3, volume: .5);
+    }
     _pulling = finger.nail;
     _target = finger.nail;
     _x = _place(_target);
@@ -145,6 +152,11 @@ class _HammerState extends ToyState<Hammer> {
     var moving = false;
     if (_drop > 0 && _pulling == null) {
       _drop = max(0, _drop - dt * 6);
+      moving = true;
+    }
+    final flip = _pulling == null ? 0.0 : 1.0;
+    if (_flip != flip) {
+      _flip = flip > _flip ? min(1, _flip + dt * 7) : max(0, _flip - dt * 7);
       moving = true;
     }
     for (final nail in _nails) {
@@ -189,6 +201,8 @@ class _HammerState extends ToyState<Hammer> {
 
   @override
   void draw(Canvas canvas) {
+    // Turned over, the claw goes behind the nail and holds it under its head.
+    if (_flip > .5) _drawHammer(canvas);
     canvas.save();
     if (_swap > 0) {
       final sunk = _swap > .5 ? (1 - _swap) * 2 : _swap * 2;
@@ -206,7 +220,7 @@ class _HammerState extends ToyState<Hammer> {
         Paint()..color = const Color(0xFFC99B62),
       );
     }
-    _drawHammer(canvas);
+    if (_flip <= .5) _drawHammer(canvas);
   }
 
   void _drawNail(Canvas canvas, int i) {
@@ -302,22 +316,36 @@ class _HammerState extends ToyState<Hammer> {
         ? Offset(_x, _top - _long)
         : _head(_target.clamp(0, _nails.length - 1));
     final s = _long;
-    // It swings about the hand, which is down to the right.
+    // Turned over, every height is mirrored: 1 face down, -1 claw down.
+    final turn = 1 - 2 * _flip;
+    Rect box(double l, double t, double r, double b) =>
+        Rect.fromLTRB(l, min(t * turn, b * turn), r, max(t * turn, b * turn));
+    // Face down, the face rests on the nail. Claw down, the claw's tip hooks
+    // under the nail's head, and the hammer rocks back as the nail comes out.
+    final origin = head + Offset(-s * .14 * _flip, -s * (.36 + .03 * _flip));
+    final nail = _nails[_target.clamp(0, _nails.length - 1)];
+    final rock = _flip * (1 - nail.depth) * .3;
     final eased = 1 - _drop * _drop;
-    final lift = _pulling == null ? eased * (calm ? .3 : .55) : 0.0;
+    final lift = (1 - _flip) * eased * (calm ? .3 : .55);
     canvas.save();
-    canvas.translate(head.dx + s * 1.35, head.dy - s * .2);
+    // It swings about the hand, which is out along the handle.
+    final hand = origin + Offset(s * 1.35, s * .16 * turn);
+    canvas.translate(hand.dx, hand.dy);
     canvas.rotate(lift);
-    canvas.translate(-s * 1.35, -s * .16);
+    canvas.translate(-hand.dx, -hand.dy);
+    final tip = head + Offset(0, s * .07);
+    canvas.translate(tip.dx, tip.dy);
+    canvas.rotate(rock);
+    canvas.translate(origin.dx - tip.dx, origin.dy - tip.dy);
     look.solid(
       canvas,
-      pill(Rect.fromLTRB(0, -s * .07, s * 1.6, s * .07)),
+      pill(box(0, -s * .07, s * 1.6, s * .07)),
       look.color(1),
       lift: 5,
     );
     look.solid(
       canvas,
-      pill(Rect.fromLTRB(s * .95, -s * .09, s * 1.62, s * .09)),
+      pill(box(s * .95, -s * .09, s * 1.62, s * .09)),
       look.color(4),
       lift: 0,
     );
@@ -327,21 +355,21 @@ class _HammerState extends ToyState<Hammer> {
       canvas,
       Path()
         ..moveTo(-s * .1, 0)
-        ..quadraticBezierTo(-s * .12, -s * .34, s * .14, -s * .46)
-        ..quadraticBezierTo(s * .05, -s * .24, s * .1, 0)
+        ..quadraticBezierTo(-s * .12, -s * .34 * turn, s * .14, -s * .46 * turn)
+        ..quadraticBezierTo(s * .05, -s * .24 * turn, s * .1, 0)
         ..close(),
       steel,
       lift: 2,
     );
     look.solid(
       canvas,
-      pill(Rect.fromLTRB(-s * .13, -s * .12, s * .13, s * .22), s * .04),
+      pill(box(-s * .13, -s * .12, s * .13, s * .22), s * .04),
       steel,
       lift: 5,
     );
     look.solid(
       canvas,
-      pill(Rect.fromLTRB(-s * .16, s * .2, s * .16, s * .33), s * .04),
+      pill(box(-s * .16, s * .2, s * .16, s * .33), s * .04),
       shade(steel, .25),
       lift: 2,
     );

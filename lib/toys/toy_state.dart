@@ -25,6 +25,9 @@ abstract class ToyState<T extends StatefulWidget> extends State<T>
   bool calm = false;
   Size size = Size.zero;
 
+  /// When the latest touch event happened, by the touch's own clock.
+  Duration touchTime = Duration.zero;
+
   /// How quickly bouncing and wobbling should die down: [rate] normally, and
   /// much sooner when the player prefers less motion.
   double settle(double rate) => calm ? rate * 3 : rate;
@@ -111,12 +114,21 @@ abstract class ToyState<T extends StatefulWidget> extends State<T>
           behavior: HitTestBehavior.opaque,
           onPointerDown: (e) {
             if (!_touched) setState(() => _touched = true);
+            touchTime = e.timeStamp;
             down(e.pointer, e.localPosition);
           },
-          onPointerMove: (e) =>
-              move(e.pointer, e.localPosition, e.localDelta, e.timeStamp),
-          onPointerUp: (e) => up(e.pointer),
-          onPointerCancel: (e) => up(e.pointer),
+          onPointerMove: (e) {
+            touchTime = e.timeStamp;
+            move(e.pointer, e.localPosition, e.localDelta, e.timeStamp);
+          },
+          onPointerUp: (e) {
+            touchTime = e.timeStamp;
+            up(e.pointer);
+          },
+          onPointerCancel: (e) {
+            touchTime = e.timeStamp;
+            up(e.pointer);
+          },
           child: Stack(
             alignment: Alignment.bottomCenter,
             children: [

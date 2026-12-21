@@ -14,13 +14,16 @@ class SkippingStones extends StatefulWidget {
 }
 
 class _Throw {
-  _Throw(this.side, this.hops, this.reach);
+  _Throw(this.side, this.hops, this.reach, this.from);
 
   /// Where it goes across the lake, from -1 to 1, and how far, from 0 at the
   /// shore to 1 at the far bank.
   final double side;
   final int hops;
   final double reach;
+
+  /// Where it left the hand.
+  final Offset from;
   double t = 0;
   int landed = 0;
   bool sunk = false;
@@ -30,8 +33,14 @@ class _Throw {
 class _SkippingStonesState extends ToyState<SkippingStones> {
   final _ripples = <(double, double, double)>[];
   _Throw? _stone;
-  Offset? _from;
-  Duration? _fromTime;
+  int? _finger;
+  Offset _from = Offset.zero;
+
+  /// How far the finger has dragged the stone in the hand.
+  Offset _pull = Offset.zero;
+
+  /// Recent finger positions and when, to judge the flick's speed.
+  final _trail = <(Duration, Offset)>[];
   double _ready = 1;
 
   double _horizon = 0;
@@ -62,33 +71,64 @@ class _SkippingStonesState extends ToyState<SkippingStones> {
 
   @override
   void down(int pointer, Offset at) {
-    _from = at;
-    _fromTime = null;
     feel.play(Sfx.click, buzz: Buzz.light, pitch: .7, volume: .4);
+    if (_finger == null && _stone == null && _ready == 1) {
+      _finger = pointer;
+      _from = at;
+      _trail
+        ..clear()
+        ..add((touchTime, at));
+    }
     wake();
   }
 
   @override
   void move(int pointer, Offset at, Offset delta, Duration time) {
-    final from = _from;
-    if (from == null) return;
-    _fromTime ??= time;
-    final pulled = at - from;
-    final took = (time - _fromTime!).inMilliseconds / 1000;
-    if (pulled.dy > -50 || _stone != null || _ready < 1) return;
-    // A quicker, flatter flick skips more times.
-    final speed = pulled.distance / max(.05, took);
-    final hops = (2 + speed / 450).clamp(2, 9).round();
-    final side = (pulled.dx / pulled.dy.abs() * .8).clamp(-.9, .9);
-    _stone = _Throw(side, hops, (.4 + hops * .07).clamp(.4, 1.0));
-    _from = null;
-    _ready = 0;
+    if (pointer != _finger) return;
+    _pull = at - _from;
+    _trail
+      ..add((time, at))
+      ..removeWhere((sample) => (time - sample.$1).inMilliseconds > 120);
     wake();
-    feel.play(Sfx.zip, buzz: Buzz.medium, pitch: 1.1, volume: .4);
   }
 
   @override
-  void up(int pointer) => _from = null;
+  void up(int pointer) {
+    if (pointer != _finger) return;
+    _finger = null;
+    final pull = _pull;
+    if (pull.dy > -30) return wake();
+    // The whole flick counts: a longer, quicker one goes further and skips
+    // more times. A finger that stopped before letting go throws gently.
+    final recent = _trail
+        .where((sample) => (touchTime - sample.$1).inMilliseconds <= 120)
+        .toList();
+    var speed = 0.0;
+    if (recent.length > 1) {
+      final took = max(16, (touchTime - recent.first.$1).inMilliseconds) / 1000;
+      speed = (recent.last.$2 - recent.first.$2).distance / took;
+    }
+    final long = (-pull.dy / (size.height * .5)).clamp(0.0, 1.0);
+    final power = (long * .6 + (speed / 3500).clamp(0.0, 1.0) * .4).clamp(
+      0.0,
+      1.0,
+    );
+    final hops = (2 + power * 7).round().clamp(2, 9);
+    final side = (pull.dx / pull.dy.abs() * .8).clamp(-.9, .9);
+    _stone = _Throw(side, hops, .25 + power * .75, _held);
+    _pull = Offset.zero;
+    _ready = 0;
+    feel.play(Sfx.zip, buzz: Buzz.medium, pitch: 1.1, volume: .4);
+    wake();
+  }
+
+  /// The stone in the hand follows the finger a little way.
+  Offset get _held =>
+      _hand +
+      Offset(
+        (_pull.dx * .4).clamp(-size.width * .3, size.width * .3),
+        (_pull.dy * .4).clamp(-size.height * .1, size.height * .05),
+      );
 
   @override
   bool step(double dt) {
@@ -119,6 +159,12 @@ class _SkippingStonesState extends ToyState<SkippingStones> {
         }
       }
       if (stone.sunk) _stone = null;
+    }
+    if (_finger == null && _pull != Offset.zero) {
+      // A stone that wasn't thrown slides back into the hand.
+      _pull *= exp(-14 * dt);
+      if (_pull.distance < .5) _pull = Offset.zero;
+      moving = true;
     }
     if (_stone == null && _ready < 1) {
       _ready = min(1, _ready + dt * 1.5);
@@ -209,11 +255,11 @@ class _SkippingStonesState extends ToyState<SkippingStones> {
       final ground = _see(_lateral(stone, distance), distance);
       final lift = (i == 0 ? 90 : 40 / i) * sin(within * pi) * _scale(distance);
       // The first arc starts from the hand on the beach.
-      final from = i == 0 ? Offset.lerp(_hand, ground, within)! : ground;
+      final from = i == 0 ? Offset.lerp(stone.from, ground, within)! : ground;
       final at = from - Offset(0, lift);
       _drawStone(canvas, at, _scale(distance));
     }
-    if (_ready > 0) _drawStone(canvas, _hand + Offset(0, (1 - _ready) * 30), 1);
+    if (_ready > 0) _drawStone(canvas, _held + Offset(0, (1 - _ready) * 30), 1);
   }
 
   void _drawStone(Canvas canvas, Offset at, double scale) {

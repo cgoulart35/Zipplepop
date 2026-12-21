@@ -13,6 +13,17 @@ class Register extends StatefulWidget {
   State<Register> createState() => _RegisterState();
 }
 
+/// A note or coin on its way into the drawer.
+class _Drop {
+  _Drop(this.tray, this.wait);
+
+  final int tray;
+
+  /// Seconds before it starts to fall, then how far it has fallen: 0 to 1.
+  double wait;
+  double fall = 0;
+}
+
 /// Ring up a sale on an old till: keys, pop-up flags, a bell and a drawer.
 class _RegisterState extends ToyState<Register> {
   static const _keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0'];
@@ -23,12 +34,21 @@ class _RegisterState extends ToyState<Register> {
   final _held = <int, int>{};
   String _amount = '';
 
+  /// True once the amount on show has been rung up, so the next key starts a
+  /// new sale.
+  bool _rung = false;
+
   /// The drawer: 0 shut, 1 all the way out.
   double _drawer = 0;
   double _drawerSpeed = 0;
   int? _pushing;
-  final _coins = <(Offset, int)>[];
   double _bell = 0;
+
+  /// The drawer's trays: notes of 1, 5, 10 and 20 at the back, and coins of
+  /// 1, 5, 10 and 25 cents at the front. Each sale adds what it rang up.
+  static const _worth = [100, 500, 1000, 2000, 1, 5, 10, 25];
+  final _count = [3, 2, 1, 1, 4, 3, 4, 3];
+  final _drops = <_Drop>[];
 
   Rect _body = Rect.zero;
   Rect _pad = Rect.zero;
@@ -59,15 +79,9 @@ class _RegisterState extends ToyState<Register> {
       _body.left + w * .03,
       _body.bottom,
       _body.right - w * .03,
-      min(size.height - 10, _body.bottom + h * .4),
+      // Where there's room below, the drawer opens far enough to see into.
+      min(size.height - 10, _body.bottom + h * .75),
     );
-    _coins.clear();
-    for (var i = 0; i < 22; i++) {
-      _coins.add((
-        Offset(.06 + random.nextDouble() * .88, .2 + random.nextDouble() * .7),
-        i % 5,
-      ));
-    }
   }
 
   /// The middle of key [i]: digits first, then the big key.
@@ -114,7 +128,8 @@ class _RegisterState extends ToyState<Register> {
 
   void _type(int i) {
     final digit = int.parse(_keys[i]);
-    if (_amount.length >= 6) _amount = '';
+    if (_rung || _amount.length >= 6) _amount = '';
+    _rung = false;
     _amount += _keys[i];
     _flags[digit] = .01;
     _raised[digit] = true;
@@ -127,11 +142,48 @@ class _RegisterState extends ToyState<Register> {
 
   void _sale() {
     _bell = 1;
+    // Every sale opens the drawer, even one held by a finger. One that's
+    // already out is knocked in and springs out again.
+    _pushing = null;
+    _drawer = min(_drawer, .5);
     _drawerSpeed = 7;
+    if (!_rung && _amount.isNotEmpty) _fill(int.parse(_amount));
+    _rung = true;
     _raised.fillRange(0, 10, false);
     feel.play(Sfx.clack, buzz: Buzz.heavy, pitch: .7);
     feel.play(Sfx.chime, buzz: Buzz.none, pitch: 1.25);
     feel.play(Sfx.chime, buzz: Buzz.none, pitch: 1.9, volume: .5);
+  }
+
+  /// Drops the money for [cents] into its trays, biggest first, the way a
+  /// cashier would.
+  void _fill(int cents) {
+    var left = cents, wait = .18;
+    for (final tray in const [3, 2, 1, 0, 7, 6, 5, 4]) {
+      final many = left ~/ _worth[tray];
+      left -= many * _worth[tray];
+      // A big sale drops a few of each, not hundreds.
+      for (var i = 0; i < min(many, 3); i++) {
+        _drops.add(_Drop(tray, wait));
+        wait += .09;
+      }
+    }
+  }
+
+  void _land(_Drop drop, {bool quiet = false}) {
+    final tray = drop.tray;
+    _count[tray] = min(_count[tray] + 1, tray < 4 ? 8 : 12);
+    if (quiet) return;
+    if (tray < 4) {
+      feel.play(Sfx.rub, buzz: Buzz.tick, volume: .35, pitch: 1.3);
+    } else {
+      feel.play(
+        Sfx.clink,
+        buzz: Buzz.light,
+        volume: .55,
+        pitch: const [1.2, 1.05, 1.35, .95][tray - 4],
+      );
+    }
   }
 
   @override
@@ -146,6 +198,11 @@ class _RegisterState extends ToyState<Register> {
     _pushing = null;
     _drawerSpeed = 0;
     _amount = '';
+    _rung = false;
+    for (final drop in _drops) {
+      _land(drop, quiet: true);
+    }
+    _drops.clear();
     feel.play(Sfx.thud, buzz: Buzz.heavy, pitch: 1.1);
     feel.play(Sfx.clink, buzz: Buzz.none, volume: .4);
   }
@@ -195,6 +252,18 @@ class _RegisterState extends ToyState<Register> {
     }
     if (_bell > 0) {
       _bell = max(0, _bell - dt * 1.5);
+      moving = true;
+    }
+    for (final drop in [..._drops]) {
+      if (drop.wait > 0) {
+        drop.wait -= dt;
+      } else {
+        drop.fall += dt * 5;
+        if (drop.fall >= 1) {
+          _drops.remove(drop);
+          _land(drop);
+        }
+      }
       moving = true;
     }
     return moving;
@@ -293,16 +362,79 @@ class _RegisterState extends ToyState<Register> {
     }
   }
 
+  /// Tray [tray] in the drawer, which moves with the drawer's front.
+  Rect _cell(Rect inside, int tray) {
+    final back = tray < 4;
+    final width = inside.width / 4;
+    final bottom = inside.bottom - (back ? _out * .33 : _out * .03);
+    return Rect.fromLTWH(
+      inside.left + width * (tray % 4) + 3,
+      bottom - _out * .27,
+      width - 6,
+      _out * .27,
+    );
+  }
+
+  /// The [k]th note or coin in a tray, a little askew so a pile looks real.
+  void _drawMoney(Canvas canvas, Rect cell, int tray, int k, double grow) {
+    if (tray < 4) {
+      final note = Rect.fromCenter(
+        center: cell.center + Offset((k * 7 % 5 - 2) * 1.5, -k * 1.6),
+        width: cell.width * .84 * grow,
+        height: cell.height * .66 * grow,
+      );
+      final paper = look.dark
+          ? const Color(0xFF6FB27F)
+          : const Color(0xFF8FD19E);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(note, const Radius.circular(3)),
+        Paint()..color = shade(paper, k.isEven ? 0 : -.06),
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(note.deflate(2.5), const Radius.circular(2)),
+        stroke(1.2, shade(paper, -.3)),
+      );
+      if (k == _count[tray] - 1 && note.height > 16) {
+        look.label(
+          canvas,
+          '${_worth[tray] ~/ 100}',
+          note.center,
+          note.height * .5,
+          color: shade(paper, -.55),
+        );
+      }
+      return;
+    }
+    // Coins scatter round their cup.
+    final spin = k * 2.4;
+    final spread =
+        min(cell.width, cell.height) * (k == 0 ? 0 : .18 + k % 3 * .06);
+    final at =
+        cell.center + Offset(cos(spin) * spread, sin(spin) * spread * .7);
+    final size =
+        min(cell.width, cell.height) *
+        const [.19, .23, .17, .26][tray - 4] *
+        grow;
+    look.circle(
+      canvas,
+      at,
+      size,
+      tray == 4 ? const Color(0xFFC77B4A) : const Color(0xFFC9D0DA),
+      lift: 1,
+      light: true,
+    );
+  }
+
   void _drawDrawer(Canvas canvas) {
     final out = _drawer * _out;
     final front = Rect.fromLTRB(
       _tray.left,
       _tray.top - 6 + out * .62,
       _tray.right,
-      _tray.top + _tray.height * .3 + out * .62,
+      _tray.top + min(_tray.height * .3, _key * .8) + out * .62,
     );
     if (out > 1) {
-      // Looking down into it: coins and notes in their dips.
+      // Looking down into it: notes at the back, coins in their cups in front.
       final inside = Rect.fromLTRB(
         _tray.left + 8,
         _tray.top - 4,
@@ -312,44 +444,24 @@ class _RegisterState extends ToyState<Register> {
       look.recess(canvas, pill(inside, 8));
       canvas.save();
       canvas.clipRect(inside);
-      for (var i = 0; i < 5; i++) {
-        final cell = Rect.fromLTWH(
-          inside.left + inside.width * i / 5 + 3,
-          inside.bottom - _out * .6,
-          inside.width / 5 - 6,
-          _out * .6,
-        );
+      for (var tray = 0; tray < 8; tray++) {
+        final cell = _cell(inside, tray);
         canvas.drawRRect(
           RRect.fromRectAndRadius(cell, const Radius.circular(6)),
           Paint()..color = shade(look.well, -.08),
         );
-      }
-      for (final (at, kind) in _coins) {
-        final cell = (at.dx * 5).floor();
-        final spot = Offset(
-          inside.left + inside.width * at.dx,
-          inside.bottom - _out * .6 * at.dy,
-        );
-        if (cell < 2) {
-          // Notes lie flat.
-          canvas.drawRect(
-            Rect.fromCenter(
-              center: spot,
-              width: inside.width / 5 - 16,
-              height: _out * .12,
-            ),
-            Paint()..color = const Color(0xFF8FD19E),
-          );
-        } else {
-          look.circle(
-            canvas,
-            spot,
-            inside.width * (.026 + kind * .004),
-            kind.isEven ? const Color(0xFFF2C14E) : const Color(0xFFC9D0DA),
-            lift: 1,
-            light: true,
-          );
+        for (var k = 0; k < _count[tray]; k++) {
+          _drawMoney(canvas, cell, tray, k, 1);
         }
+      }
+      for (final drop in _drops) {
+        if (drop.wait > 0) continue;
+        final cell = _cell(inside, drop.tray);
+        final k = min(_count[drop.tray], drop.tray < 4 ? 7 : 11);
+        canvas.save();
+        canvas.translate(0, -(1 - drop.fall) * (1 - drop.fall) * _out * .5);
+        _drawMoney(canvas, cell, drop.tray, k, .7 + drop.fall * .3);
+        canvas.restore();
       }
       canvas.restore();
     }

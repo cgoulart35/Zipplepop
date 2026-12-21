@@ -20,29 +20,39 @@ class _Gem {
   final Offset at;
   final Color color;
 
-  /// Lights up when the beam crosses it, and stays lit: 0 to 1.
+  /// Glows while the beam crosses it: 0 to 1.
   double lit = 0;
   bool hit = false;
 }
 
-/// Turn the mirrors to steer the beam, and light every gem.
+/// Turn the mirrors so one beam bounces off them all and lights every gem.
+/// Each round is made from a real answer, so it can always be solved.
 class _LightBeamsState extends ToyState<LightBeams> {
+  /// Mirrors turn in clicks, and a mirror looks the same half a turn round,
+  /// so each has sixteen ways to face.
   static const _steps = 32;
+  static const _step = 2 * pi / _steps;
 
   final _mirrors = <(Offset, double)>[];
   List<_Gem> _gems = [];
   final _turning = <int, ({int mirror, double from})>{};
   final _notch = <int>[];
   List<Offset> _beam = [];
+  Set<int> _visited = {};
+
+  /// How many mirrors this round's answer uses: all four, unless no such
+  /// answer turned up.
+  int _needs = 0;
   double _cheer = 0;
   int _round = 0;
+  Size _placedFor = Size.zero;
 
   double _long = 60;
   double _gem = 14;
 
   @override
   String get semanticLabel =>
-      'Turn the mirrors to bounce the light onto every gem.';
+      'Turn the mirrors so the beam bounces off every one and lights every gem.';
 
   @override
   void layout() {
@@ -64,7 +74,7 @@ class _LightBeamsState extends ToyState<LightBeams> {
     _gem = size.shortestSide * .038;
     if (_mirrors.length != 4) {
       for (var i = 0; i < 4; i++) {
-        _mirrors.add((Offset.zero, pi / 4 + i * .9));
+        _mirrors.add((Offset.zero, 0));
         _notch.add(0);
       }
     }
@@ -74,34 +84,116 @@ class _LightBeamsState extends ToyState<LightBeams> {
         _mirrors[i].$2,
       );
     }
-    // Nothing lights up until the player turns something.
-    _trace(light: false);
-    if (_gems.isEmpty) _place();
+    // A new shape of screen moves the mirrors, so it needs a new round.
+    if (_placedFor != size) _place();
   }
 
-  /// New gems, kept clear of the mirrors, each other, and the beam as it is.
+  void _turn(int i, int notch) {
+    _notch[i] = notch % _steps;
+    _mirrors[i] = (_mirrors[i].$1, _notch[i] * _step);
+  }
+
+  /// A new round: find a way for the mirrors to face that sends the beam off
+  /// all four, put the gems along that beam, then turn the mirrors away.
   void _place() {
-    final gems = <_Gem>[];
+    _placedFor = size;
     final count = 5 + _round % 2;
-    for (var tries = 0; gems.length < count && tries < 400; tries++) {
-      final at = Offset(
-        .08 + random.nextDouble() * .84,
-        .08 + random.nextDouble() * .84,
-      );
-      if (gems.any((gem) => (gem.at - at).distance < .17)) continue;
-      final spot = Offset(at.dx * size.width, at.dy * size.height);
-      if (_mirrors.any((m) => (m.$1 - spot).distance < _long * .7)) continue;
-      if (_nearBeam(spot) < _gem * 3) continue;
-      gems.add(_Gem(at, look.color(gems.length + _round)));
+    var answer = [0, 0, 0, 0];
+    var gems = <_Gem>[];
+    var needs = 0;
+    for (var attempt = 0; attempt < 30; attempt++) {
+      if (needs == 4 && gems.length == count) break;
+      final (tried, path, used) = _search();
+      // The lamp always aims at the first mirror, so gems go after it.
+      final found = _gemsAlong(path.skip(1).toList(), count);
+      if (used > needs || used == needs && found.length > gems.length) {
+        answer = tried;
+        gems = found;
+        needs = used;
+      }
     }
     _gems = gems;
+    _needs = max(1, needs);
+    for (var i = 0; i < 4; i++) {
+      _turn(i, answer[i]);
+    }
+    _update(quiet: true);
+    assert(_solved, 'Every round must have an answer.');
+    // Turn each mirror a few clicks away from its answer, so the round
+    // doesn't start solved.
+    for (var tries = 0; tries < 50; tries++) {
+      for (var i = 0; i < 4; i++) {
+        final away = 2 + random.nextInt(5);
+        _turn(i, answer[i] + (random.nextBool() ? away : -away));
+      }
+      _update(quiet: true);
+      if (!_solved) break;
+    }
   }
+
+  /// Tries ways for the mirrors to face until the beam bounces off all four.
+  /// Returns the best found, its beam, and how many mirrors it reached.
+  (List<int>, List<Offset>, int) _search() {
+    var best = [0, 0, 0, 0];
+    var path = <Offset>[];
+    var used = 0;
+    for (var tries = 0; tries < 4000 && used < 4; tries++) {
+      final answer = [for (var i = 0; i < 4; i++) random.nextInt(_steps)];
+      for (var i = 0; i < 4; i++) {
+        _turn(i, answer[i]);
+      }
+      final reached = _follow().toSet().length;
+      if (reached > used) {
+        best = answer;
+        used = reached;
+        path = _beam;
+      }
+    }
+    return (best, path, used);
+  }
+
+  /// Up to [count] gems along [path], clear of the lamp, the mirrors, the
+  /// edges and each other.
+  List<_Gem> _gemsAlong(List<Offset> path, int count) {
+    if (path.length < 2) return [];
+    var length = 0.0;
+    for (var i = 0; i + 1 < path.length; i++) {
+      length += (path[i + 1] - path[i]).distance;
+    }
+    final gems = <_Gem>[];
+    for (var tries = 0; gems.length < count && tries < 600; tries++) {
+      var along = random.nextDouble() * length;
+      var spot = path.first;
+      for (var i = 0; i + 1 < path.length; i++) {
+        final piece = path[i + 1] - path[i];
+        if (along <= piece.distance) {
+          spot = path[i] + piece / max(1, piece.distance) * along;
+          break;
+        }
+        along -= piece.distance;
+      }
+      final share = Offset(spot.dx / size.width, spot.dy / size.height);
+      if (share.dx < .06 || share.dx > .94) continue;
+      if (share.dy < .06 || share.dy > .94) continue;
+      if ((spot - _source).distance < _long) continue;
+      if (_mirrors.any((m) => (m.$1 - spot).distance < _long * .75)) continue;
+      if (gems.any((gem) => (_gemAt(gem) - spot).distance < _gem * 5)) {
+        continue;
+      }
+      gems.add(_Gem(share, look.color(gems.length + _round)));
+    }
+    return gems;
+  }
+
+  bool get _solved =>
+      _gems.isNotEmpty &&
+      _gems.every((gem) => gem.hit) &&
+      _visited.length >= _needs;
 
   Offset get _source => Offset(0, size.height * .07);
   Offset _gemAt(_Gem gem) =>
       Offset(gem.at.dx * size.width, gem.at.dy * size.height);
 
-  /// Follows the light from the lamp round the mirrors, lighting gems.
   /// How close the beam comes to [spot].
   double _nearBeam(Offset spot) {
     var near = double.infinity;
@@ -122,12 +214,14 @@ class _LightBeamsState extends ToyState<LightBeams> {
     return (a + line * t - p).distance;
   }
 
-  void _trace({bool light = true}) {
+  /// Follows the light from the lamp round the mirrors. Returns the mirrors
+  /// it bounced off, in order.
+  List<int> _follow() {
     var at = _source + const Offset(12, 0);
-    var way = (_mirrors.first.$1 - at).direction;
     // The lamp always aims at the first mirror.
-    var dir = Offset.fromDirection(way);
+    var dir = Offset.fromDirection((_mirrors.first.$1 - at).direction);
     final points = [at];
+    final bounced = <int>[];
     int? last;
     for (var bounce = 0; bounce < 14; bounce++) {
       var nearest = double.infinity;
@@ -144,13 +238,12 @@ class _LightBeamsState extends ToyState<LightBeams> {
       }
       final wall = _toWall(at, dir);
       if (hit == null || wall < nearest) {
-        if (light) _light(at, at + dir * wall);
         points.add(at + dir * wall);
         break;
       }
       final end = at + dir * nearest;
-      if (light) _light(at, end);
       points.add(end);
+      bounced.add(hit);
       final normal = Offset.fromDirection(_mirrors[hit].$2 + pi / 2);
       final dot = dir.dx * normal.dx + dir.dy * normal.dy;
       dir = dir - normal * (2 * dot);
@@ -158,6 +251,25 @@ class _LightBeamsState extends ToyState<LightBeams> {
       last = hit;
     }
     _beam = points;
+    return bounced;
+  }
+
+  /// Traces the beam again, and lights the gems it crosses.
+  void _update({bool quiet = false}) {
+    _visited = _follow().toSet();
+    for (var i = 0; i < _gems.length; i++) {
+      final gem = _gems[i];
+      // A gem already lit holds on a little longer, so it doesn't flicker.
+      final near = _nearBeam(_gemAt(gem)) <= _gem * (gem.hit ? 1.5 : 1.2);
+      if (near && !gem.hit && !quiet) {
+        feel.play(Sfx.chime, buzz: Buzz.medium, pitch: 1 + i * .12, volume: .7);
+      }
+      gem.hit = near;
+    }
+    if (!quiet && _cheer == 0 && _solved) {
+      _cheer = 1.6;
+      feel.play(Sfx.bowl, buzz: Buzz.heavy, volume: .6);
+    }
   }
 
   /// How far along a ray from [at] going [dir] it meets the segment [a] to [b].
@@ -181,26 +293,6 @@ class _LightBeamsState extends ToyState<LightBeams> {
     return max(0, t);
   }
 
-  void _light(Offset a, Offset b) {
-    for (var i = 0; i < _gems.length; i++) {
-      final gem = _gems[i];
-      if (gem.hit) continue;
-      final p = _gemAt(gem);
-      final line = b - a;
-      final long = line.distance;
-      if (long < 1) continue;
-      final t = (((p - a).dx * line.dx + (p - a).dy * line.dy) / (long * long))
-          .clamp(0.0, 1.0);
-      if ((a + line * t - p).distance > _gem * 1.2) continue;
-      gem.hit = true;
-      feel.play(Sfx.chime, buzz: Buzz.medium, pitch: 1 + i * .12, volume: .7);
-      if (_gems.every((gem) => gem.hit)) {
-        _cheer = 1.6;
-        feel.play(Sfx.bowl, buzz: Buzz.heavy, volume: .6);
-      }
-    }
-  }
-
   @override
   void down(int pointer, Offset at) {
     var best = 0;
@@ -218,18 +310,15 @@ class _LightBeamsState extends ToyState<LightBeams> {
   @override
   void move(int pointer, Offset at, Offset delta, Duration time) {
     final turning = _turning[pointer];
-    if (turning == null) return;
+    if (turning == null || _cheer > 0) return;
     final i = turning.mirror;
     final (center, _) = _mirrors[i];
     if ((at - center).distance < 8) return;
-    final angle = (at - center).direction - turning.from;
-    _mirrors[i] = (center, angle);
-    final notch = (angle / (2 * pi) * _steps).round();
-    if (notch != _notch[i]) {
-      _notch[i] = notch;
-      feel.play(Sfx.tick, buzz: Buzz.tick, volume: .45, pitch: 1.4);
-    }
-    _trace();
+    final notch = (((at - center).direction - turning.from) / _step).round();
+    if (notch % _steps == _notch[i]) return;
+    _turn(i, notch);
+    feel.play(Sfx.tick, buzz: Buzz.tick, volume: .45, pitch: 1.4);
+    _update();
     wake();
   }
 
@@ -240,8 +329,9 @@ class _LightBeamsState extends ToyState<LightBeams> {
   bool step(double dt) {
     var moving = false;
     for (final gem in _gems) {
-      if (gem.hit && gem.lit < 1) {
-        gem.lit = min(1, gem.lit + dt * 4);
+      final target = gem.hit ? 1.0 : 0.0;
+      if (gem.lit != target) {
+        gem.lit = gem.hit ? min(1, gem.lit + dt * 4) : max(0, gem.lit - dt * 3);
         moving = true;
       }
     }
@@ -312,7 +402,15 @@ class _LightBeamsState extends ToyState<LightBeams> {
     );
     for (var i = 0; i < _mirrors.length; i++) {
       final (center, angle) = _mirrors[i];
-      // A turntable under each mirror shows it can be turned.
+      // A turntable under each mirror shows it can be turned, and it glows
+      // once the beam reaches it.
+      if (_visited.contains(i)) {
+        canvas.drawCircle(
+          center,
+          _long * .58,
+          Paint()..color = glow.withValues(alpha: .16),
+        );
+      }
       canvas.drawCircle(
         center,
         _long * .58,

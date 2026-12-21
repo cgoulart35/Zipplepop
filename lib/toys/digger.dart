@@ -54,13 +54,14 @@ class _DiggerState extends ToyState<Digger> {
   void layout() {
     final tall = size.height >= size.width;
     _scene = tall ? size.width : size.width - 170;
-    _unit = min(_scene / 6.7, size.height * (tall ? .13 : .2));
-    _ground = tall ? size.height * .5 : size.height * .55;
-    _pivot = Offset(_unit + 4, _ground - _unit * 1.15);
+    // Sideways, the arm needs room above it to reach over the truck.
+    _unit = min(_scene / 6.7, size.height * (tall ? .13 : .17));
+    _ground = tall ? size.height * .5 : size.height * .58;
+    _pivot = Offset(4 + _unit * 1.2, _ground - _unit);
     _pit = Rect.fromLTRB(
-      _pivot.dx + _unit * 1.3,
+      4 + _unit * 1.75,
       _ground,
-      _pivot.dx + _unit * 3.3,
+      4 + _unit * 3.75,
       _ground + _unit * 1.5,
     );
     _bed = Rect.fromLTRB(
@@ -93,7 +94,7 @@ class _DiggerState extends ToyState<Digger> {
     _load.clear();
     final r = _unit * .085;
     // The pit starts half full, with the bucket lifted clear of it.
-    _lever[0] = _arm[0] = .85;
+    _lever[0] = _arm[0] = .5;
     _lever[1] = _arm[1] = .6;
     final across = ((_pit.width - r) / (r * 2)).floor();
     for (var i = 0; i < 72; i++) {
@@ -113,16 +114,41 @@ class _DiggerState extends ToyState<Digger> {
     }
   }
 
-  double get _boomAngle => .2 - .8 * _arm[0];
-
   /// Which way the bucket's open side faces: down and out to tip, up to
   /// hold. It stays level as the arm lifts, so nothing spills on the way.
   double get _mouth => .9 - 2.65 * _arm[1];
-  Offset get _elbow => _pivot + Offset.fromDirection(_boomAngle, _unit * 2.2);
 
-  /// The second lever pulls the arm in as it curls the bucket, like digging.
-  double get _stickAngle => _boomAngle + .5 + 1.2 * _arm[1];
-  Offset get _hinge => _elbow + Offset.fromDirection(_stickAngle, _unit * 1.55);
+  /// Where the bucket hangs. The arm lever lifts it out of the pit, then
+  /// swings it over the truck. Down in the pit, the scoop lever also draws
+  /// it in as it curls, like digging.
+  Offset get _hinge {
+    final dig = Offset(
+      _pit.right - _unit * (.45 + 1.05 * _arm[1]),
+      _ground + _unit * (.35 + .45 * _arm[1]),
+    );
+    final dump = Offset(_bed.center.dx + _unit * .25, _bed.top - _unit * .95);
+    return Offset(
+      dig.dx + (dump.dx - dig.dx) * _ease(.45, 1, _arm[0]),
+      dig.dy + (dump.dy - dig.dy) * _ease(0, .6, _arm[0]),
+    );
+  }
+
+  double _ease(double from, double to, double t) {
+    final x = ((t - from) / (to - from)).clamp(0.0, 1.0);
+    return x * x * (3 - 2 * x);
+  }
+
+  /// The boom's end, found from where the bucket hangs, with the elbow up.
+  Offset get _elbow {
+    final boom = _unit * 2, stick = _unit * 1.8;
+    final to = _hinge - _pivot;
+    final reach = to.distance.clamp(boom - stick + 1, boom + stick - 1);
+    final bend = acos(
+      ((boom * boom + reach * reach - stick * stick) / (2 * boom * reach))
+          .clamp(-1.0, 1.0),
+    );
+    return _pivot + Offset.fromDirection(to.direction - bend, boom);
+  }
 
   /// The bucket's outline: heel, back, bottom and teeth.
   List<Offset> get _bucket {
@@ -421,9 +447,9 @@ class _DiggerState extends ToyState<Digger> {
   void _drawDigger(Canvas canvas) {
     final yellow = look.color(2);
     final body = Rect.fromLTRB(
-      _pivot.dx - _unit,
-      _pivot.dy - _unit * .2,
-      _pivot.dx + _unit * .35,
+      4,
+      _ground - _unit * 1.35,
+      4 + _unit * 1.35,
       _ground - _unit * .38,
     );
     final tracks = Rect.fromLTRB(

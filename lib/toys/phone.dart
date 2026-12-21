@@ -13,11 +13,30 @@ class RotaryPhone extends StatefulWidget {
   State<RotaryPhone> createState() => _RotaryPhoneState();
 }
 
-/// Pull a number round to the stop, and listen to it click back.
+/// Pull a number round to the stop, and listen to it click back. Ten numbers
+/// make a call: it rings at the other end, picks up, and plays the number
+/// back as a tune. A few numbers do something else.
 class _RotaryPhoneState extends ToyState<RotaryPhone> {
   /// Where the finger stop is, clockwise from the right.
   static const _stop = pi / 3;
   static const _gap = pi / 6.4;
+
+  /// The phone's own number, printed in the middle of the dial. Calling it
+  /// gets a busy line.
+  static const _own = '5555550123';
+
+  /// A note for each number, from 0 to 9, on a scale that always sounds kind.
+  static const _scale = [
+    .749, .841, 1.0, 1.1225, 1.26, 1.498, 1.682, 2.0, 2.245, 2.52, //
+  ];
+
+  /// Twinkle, Twinkle, Little Star, for dialing every hole in order: (note,
+  /// beats).
+  static const _song = [
+    (1.0, 1), (1.0, 1), (1.498, 1), (1.498, 1), (1.682, 1), (1.682, 1), //
+    (1.498, 2), (1.335, 1), (1.335, 1), (1.26, 1), (1.26, 1), (1.1225, 1),
+    (1.1225, 1), (1.0, 2),
+  ];
 
   double _turn = 0;
   int? _digit;
@@ -28,14 +47,21 @@ class _RotaryPhoneState extends ToyState<RotaryPhone> {
 
   /// Clicks still to come as the dial runs back.
   int _pulses = 0;
-  double _ring = 0;
+
+  /// What happens on the line after dialing: (seconds from now, what).
+  final _line = <(double, void Function())>[];
+  double _lineTime = 0;
+  String _status = '';
+
+  /// The handset hops with each ring and note.
+  double _hop = 0;
 
   Offset _center = Offset.zero;
   double _radius = 120;
 
   @override
   String get semanticLabel =>
-      'Put a finger in a hole, pull it round to the stop, and let go.';
+      'Pull a number round to the stop and let go; dial ten to call.';
 
   @override
   void layout() {
@@ -69,6 +95,10 @@ class _RotaryPhoneState extends ToyState<RotaryPhone> {
       if (gap < wrapAngle(from.direction - _home(best) - _turn).abs()) {
         best = digit;
       }
+    }
+    // Dialing again hangs up a call, or starts a new number.
+    if (_line.isNotEmpty || _status.isNotEmpty || _number.length >= 10) {
+      _hangUp(quiet: true);
     }
     _finger = pointer;
     _digit = best;
@@ -104,7 +134,6 @@ class _RotaryPhoneState extends ToyState<RotaryPhone> {
     final digit = _digit!;
     if (_turn >= _reach(digit) - .05) {
       _pulses = digit == 0 ? 10 : digit;
-      if (_number.length >= 7) _number = '';
       _number += '$digit';
     }
     wake();
@@ -128,33 +157,101 @@ class _RotaryPhoneState extends ToyState<RotaryPhone> {
       if (_turn == 0) {
         _pulses = 0;
         feel.play(Sfx.clack, buzz: Buzz.medium, volume: .5, pitch: 1.3);
-        if (_number.length == 7) {
-          _ring = 1.6;
-        }
+        _dialed();
       }
       moving = true;
     }
-    if (_ring > 0) {
-      final before = _ring;
-      _ring = max(0, _ring - dt);
-      // Two short rings, the way old phones did.
-      for (final at in const [1.5, 1.2, .7, .4]) {
-        if (before > at && _ring <= at) {
-          feel.play(Sfx.chime, buzz: Buzz.medium, pitch: 1.6, volume: .6);
-        }
+    if (_line.isNotEmpty) {
+      _lineTime += dt;
+      while (_line.isNotEmpty && _line.first.$1 <= _lineTime) {
+        _line.removeAt(0).$2();
       }
-      if (_ring == 0) _number = '';
       moving = true;
+    }
+    if (_hop > .01) {
+      _hop *= exp(-settle(9) * dt);
+      moving = true;
+    } else {
+      _hop = 0;
     }
     return moving;
+  }
+
+  /// Once a number is complete, the call goes through.
+  void _dialed() {
+    if (_number == '0') {
+      _status = 'Operator';
+      _ringOut(1);
+      // A friendly three-note hello.
+      for (final (i, pitch) in const [1.0, 1.26, 1.498].indexed) {
+        _at(1.6 + i * .25, () => _tone(Sfx.chime, pitch, .5));
+      }
+      return _at(3, _hangUp);
+    }
+    if (_number.length < 10) return;
+    if (_number == _own) {
+      _status = 'Busy';
+      for (var i = 0; i < 6; i++) {
+        _at(.3 + i * .5, () => _tone(Sfx.note, .62, .3, buzz: Buzz.tick));
+      }
+      return _at(3.3, _hangUp);
+    }
+    final song = _number == '1234567890';
+    var at = _ringOut(2) + .4;
+    if (song) {
+      for (final (pitch, beats) in _song) {
+        _at(at, () => _tone(Sfx.note, pitch, .55));
+        at += beats * .32;
+      }
+    } else {
+      // Read out the way people say numbers: three, three, then four.
+      for (var i = 0; i < _number.length; i++) {
+        final pitch = _scale[int.parse(_number[i])];
+        _at(at, () => _tone(Sfx.note, pitch, .55));
+        at += i == 2 || i == 5 ? .44 : .26;
+      }
+    }
+    _at(at + .5, _hangUp);
+  }
+
+  /// It rings [times] at the other end, then picks up. Returns when.
+  double _ringOut(int times) {
+    for (var i = 0; i < times; i++) {
+      for (final gap in const [0, .16]) {
+        _at(.4 + i * 1.1 + gap, () => _tone(Sfx.chime, 1.2, .3));
+      }
+    }
+    final pickUp = .4 + times * 1.1;
+    _at(pickUp, () {
+      feel.play(Sfx.clack, buzz: Buzz.medium, pitch: 1.4, volume: .5);
+      _hop = 1.4;
+    });
+    return pickUp;
+  }
+
+  void _at(double seconds, void Function() what) {
+    if (_line.isEmpty) _lineTime = 0;
+    _line
+      ..add((_lineTime + seconds, what))
+      ..sort((a, b) => a.$1.compareTo(b.$1));
+  }
+
+  void _tone(Sfx sfx, double pitch, double volume, {Buzz buzz = Buzz.light}) {
+    feel.play(sfx, buzz: buzz, pitch: pitch, volume: volume);
+    _hop = 1;
+  }
+
+  void _hangUp({bool quiet = false}) {
+    _line.clear();
+    _status = '';
+    _number = '';
+    if (!quiet) feel.play(Sfx.click, buzz: Buzz.light, pitch: .8, volume: .4);
   }
 
   @override
   void draw(Canvas canvas) {
     final r = _radius;
-    final ringing = _ring > 0 && !calm
-        ? sin(_ring * 70) * (_ring % .5 > .2 ? 1 : 0)
-        : 0.0;
+    final hop = calm ? _hop * .4 : _hop;
     final body = Rect.fromCenter(
       center: _center.translate(0, -r * .05),
       width: r * 2.5,
@@ -164,8 +261,8 @@ class _RotaryPhoneState extends ToyState<RotaryPhone> {
     // The handset rests on top.
     canvas.save();
     canvas.translate(_center.dx, body.top);
-    canvas.rotate(ringing * .03);
-    canvas.translate(0, -r * .02 - ringing.abs() * 5);
+    canvas.rotate(sin(hop * 9) * hop * .02);
+    canvas.translate(0, -r * .02 - hop * 6);
     final handle = Rect.fromCenter(
       center: Offset.zero,
       width: r * 1.7,
@@ -193,25 +290,32 @@ class _RotaryPhoneState extends ToyState<RotaryPhone> {
       center: tall
           ? Offset(_center.dx, body.top - r * .65)
           : Offset(body.right + (size.width - body.right) / 2, _center.dy),
-      width: tall ? r * 1.8 : min(r * 1.8, (size.width - body.right) * .8),
+      width: tall ? r * 2.3 : min(r * 2.3, (size.width - body.right) * .8),
       height: r * .42,
     );
     if (card.top > 4) {
       look.solid(canvas, pill(card, 10), const Color(0xFFFFFBF0), lift: 3);
       look.label(
         canvas,
-        _number.isEmpty ? '...' : _spaced(_number),
+        _status.isNotEmpty
+            ? _status
+            : _number.isEmpty
+            ? '...'
+            : _spaced(_number),
         card.center,
-        r * .22,
+        min(r * .2, card.width / 8),
         color: const Color(0xFF3A2F45),
       );
     }
     _drawDial(canvas);
   }
 
-  String _spaced(String number) => number.length > 3
-      ? '${number.substring(0, 3)} ${number.substring(3)}'
-      : number;
+  /// Shows a number the way it's written: (555) 555-0123.
+  String _spaced(String n) => switch (n.length) {
+    <= 3 => n,
+    <= 6 => '(${n.substring(0, 3)}) ${n.substring(3)}',
+    _ => '(${n.substring(0, 3)}) ${n.substring(3, 6)}-${n.substring(6)}',
+  };
 
   void _drawDial(Canvas canvas) {
     final r = _radius;
@@ -255,7 +359,7 @@ class _RotaryPhoneState extends ToyState<RotaryPhone> {
     look.circle(canvas, _center, r * .42, const Color(0xFFFFFBF0), lift: 2);
     look.label(
       canvas,
-      'Zipple\n0 1 2 3',
+      'Zipple\n555-555-0123',
       _center,
       r * .1,
       color: const Color(0xFF6A5F75),

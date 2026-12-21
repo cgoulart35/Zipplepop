@@ -47,16 +47,20 @@ class _GearStickState extends ToyState<GearStick> {
     return column * 2 + (at.dy > 0 ? 1 : 0);
   }
 
-  /// The nearest place in the gate to [at].
-  Offset _inGate(Offset at) {
-    final across = at.dx.clamp(-1.0, 1.0);
-    final column = across.roundToDouble();
-    // Off the middle line, it can only move along a slot.
-    if (_at.dy.abs() > .06) {
-      return Offset(column, at.dy.clamp(-1.0, 1.0));
+  /// Moves the knob from [from] towards [to], keeping it in the gate.
+  Offset _inGate(Offset from, Offset to) {
+    final column = from.dx.roundToDouble().clamp(-1.0, 1.0);
+    // In a slot, it can only move along it.
+    if (from.dy.abs() > .02) return Offset(column, to.dy.clamp(-1.0, 1.0));
+    final move = to - from;
+    if (move.dy.abs() <= move.dx.abs()) {
+      return Offset(to.dx.clamp(-1.0, 1.0), 0);
     }
-    final along = (across - column).abs() < .12 ? at.dy.clamp(-1.0, 1.0) : 0.0;
-    return Offset(along == 0 ? across : column, along);
+    // Pushed up or down: the gate's edges guide it into the nearest slot, so
+    // a wobbly sideways drag still gets there.
+    final off = column - from.dx;
+    if (off.abs() < .1) return Offset(column, to.dy.clamp(-1.0, 1.0));
+    return Offset(from.dx + off.sign * min(off.abs(), move.dy.abs()), 0);
   }
 
   Offset get _knob => _center + _at * _half;
@@ -80,8 +84,9 @@ class _GearStickState extends ToyState<GearStick> {
   void _slide(Offset to) {
     final before = _at;
     // Short steps, so a quick swipe can't jump between slots.
-    for (var i = 1; i <= 6; i++) {
-      _at = _inGate(Offset.lerp(before, to, i / 6)!);
+    final step = (to - before) / 6;
+    for (var i = 0; i < 6; i++) {
+      _at = _inGate(_at, _at + step);
     }
     final crossed = (before.dx * 2).round() != (_at.dx * 2).round();
     if (crossed && _at.dy == 0) {
@@ -115,7 +120,7 @@ class _GearStickState extends ToyState<GearStick> {
       // the middle line, where it centers on the third and fourth gears.
       final target = _at.dy.abs() > .55
           ? Offset(_at.dx, _at.dy.sign)
-          : Offset(_at.dy.abs() < .06 ? 0 : _at.dx, 0);
+          : Offset(_at.dy.abs() <= .02 ? 0 : _at.dx, 0);
       final pull = (target - _at) * 260 - _speed * 22;
       _speed += pull * dt;
       final next = _at + _speed * dt;

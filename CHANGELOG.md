@@ -2,6 +2,16 @@
 
 Every release needs a section here. Its text is shown on the release page.
 
+## v0.10.1
+
+- **Gear stick** goes into every gear. A sideways drag that wobbled a little used to keep it stuck between third and fourth.
+- **Cash register** opens the drawer on every sale, even when it's already out, and the money you rang up drops into it as notes and coins. The drawer opens further, so you can see inside.
+- **Rotary phone** makes calls: dial ten numbers, area code first. It rings at the other end, picks up, and plays your number back as a tune. A few numbers do something else. Try 0, the phone's own number, or every hole in order.
+- **Hammer and nails:** the hammer turns over and pulls nails out with its claw.
+- **Skipping stones** leave your hand when you let go, and the whole flick counts: a longer, quicker flick goes further and skips more times.
+- **Digger:** the arm lifts the bucket out of the pit and reaches right over the truck, so the dirt pours in.
+- **Light beams** is a real puzzle. Gems glow only while the beam touches them: bounce one beam off all four mirrors to light every gem at once. Mirrors turn in clicks, and every round has an answer.
+
 ## v0.10.0
 
 - **Forty new toys.** That makes a hundred.

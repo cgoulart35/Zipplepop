@@ -25,6 +25,20 @@ Future<void> realPause(WidgetTester tester) => tester.runAsync(
 Rect stage(WidgetTester tester, Toy toy) =>
     tester.getRect(find.byKey(ValueKey(toy)));
 
+/// Frames with real pauses between, so that vibrations close together in a
+/// toy's time aren't merged by the real clock.
+Future<void> slowFrames(WidgetTester tester, int count) async {
+  for (var i = 0; i < count; i += 4) {
+    await frames(tester, 4);
+    await realPause(tester);
+  }
+}
+
+Future<void> closeToy(WidgetTester tester) async {
+  tester.state<NavigatorState>(find.byType(Navigator)).pop();
+  await frames(tester, 40);
+}
+
 void main() {
   for (final toy in Toy.values) {
     for (final MapEntry(key: name, value: size) in screens.entries) {
@@ -345,6 +359,256 @@ void main() {
       }
       expect(tester.binding.transientCallbackCount, 0, reason: 'ball $ball');
     }
+  });
+
+  testWidgets('the gear stick goes into every gear, even with a wobbly hand', (
+    tester,
+  ) async {
+    final buzzes = useFakeDevice(tester);
+    for (final screen in ['phone', 'phone sideways']) {
+      await pumpApp(tester, screens[screen]!);
+      await openToy(tester, Toy.gearStick);
+      final area = stage(tester, Toy.gearStick);
+      final tall = area.height >= area.width;
+      final half = min(area.width * .34, area.height * (tall ? .22 : .34));
+      var at = Offset.zero;
+      for (final (column, end) in const [
+        (-1, -1),
+        (-1, 1),
+        (0, -1),
+        (0, 1),
+        (1, -1),
+        (1, 1),
+      ]) {
+        final finger = await tester.startGesture(area.center);
+        // Back to the middle, across with a wobble, then into the gear.
+        for (var i = 0; i < 10; i++) {
+          await finger.moveBy(Offset(0, -at.dy * half / 10));
+        }
+        for (var i = 0; i < 12; i++) {
+          await finger.moveBy(
+            Offset((column - at.dx) * half / 12, i.isEven ? 3 : -3),
+          );
+        }
+        await realPause(tester);
+        buzzes.clear();
+        for (var i = 0; i < 10; i++) {
+          await finger.moveBy(Offset(i.isEven ? 2 : -2, end * half * .11));
+        }
+        await finger.up();
+        await frames(tester, 60);
+        expect(
+          buzzes.any((buzz) => buzz.contains('heavy')),
+          isTrue,
+          reason: '$screen, gear at $column, $end',
+        );
+        at = Offset(column.toDouble(), end.toDouble());
+      }
+      await closeToy(tester);
+    }
+  });
+
+  testWidgets('the digger can fill the truck', (tester) async {
+    final buzzes = useFakeDevice(tester);
+    for (final screen in ['phone', 'phone sideways', 'tablet']) {
+      await pumpApp(tester, screens[screen]!);
+      await openToy(tester, Toy.digger);
+      final area = stage(tester, Toy.digger);
+      final tall = area.height >= area.width;
+      final scene = tall ? area.width : area.width - 170;
+      final unit = min(scene / 6.7, area.height * (tall ? .13 : .17));
+      final ground = tall ? area.height * .5 : area.height * .58;
+      Rect slot(int i) {
+        if (!tall) {
+          final x = area.width - (i == 0 ? 120 : 50);
+          return Rect.fromLTRB(
+            x - 13,
+            area.height * .14,
+            x + 13,
+            area.height * .86,
+          );
+        }
+        final top = ground + unit * 2, bottom = area.height - 24;
+        return Rect.fromCenter(
+          center: Offset(area.width * (i == 0 ? .3 : .7), (top + bottom) / 2),
+          width: 26,
+          height: min(bottom - top, 260),
+        );
+      }
+
+      final lever = [.5, .6];
+      Future<void> pull(int i, double to, int wait) async {
+        final box = slot(i);
+        final finger = await tester.startGesture(
+          area.topLeft +
+              Offset(
+                box.center.dx,
+                box.bottom - 20 - (box.height - 40) * lever[i],
+              ),
+        );
+        for (var k = 0; k < 10; k++) {
+          await finger.moveBy(
+            Offset(0, -(to - lever[i]) * (box.height - 40) / 10),
+          );
+        }
+        lever[i] = to;
+        await frames(tester, wait);
+        await finger.up();
+        await frames(tester, 30);
+      }
+
+      buzzes.clear();
+      bool gone() => buzzes.any((buzz) => buzz.contains('medium'));
+      for (var load = 0; load < 4 && !gone(); load++) {
+        await pull(1, 0, 40);
+        await pull(0, 0, 120);
+        await pull(1, 1, 90);
+        await pull(0, 1, 150);
+        await pull(1, 0, 90);
+        await frames(tester, 90);
+      }
+      expect(gone(), isTrue, reason: 'the truck drove off on a $screen');
+      await closeToy(tester);
+    }
+  });
+
+  testWidgets('a longer, quicker flick skips a stone further', (tester) async {
+    final buzzes = useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.skipping);
+    final area = stage(tester, Toy.skipping);
+    Future<int> splashes(Offset flick, int milliseconds) async {
+      await frames(tester, 120);
+      await tester.timedDragFrom(
+        area.bottomCenter.translate(0, -40),
+        flick,
+        Duration(milliseconds: milliseconds),
+      );
+      buzzes.clear();
+      await slowFrames(tester, 360);
+      return buzzes.length;
+    }
+
+    final gentle = await splashes(const Offset(0, -60), 500);
+    final strong = await splashes(Offset(0, -area.height * .45), 150);
+    expect(gentle, inInclusiveRange(2, 4));
+    expect(strong, greaterThan(gentle + 2));
+  });
+
+  testWidgets('every sale opens the drawer and drops the money in', (
+    tester,
+  ) async {
+    final buzzes = useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.register);
+    final area = stage(tester, Toy.register);
+    final w = min(area.width * .9, area.height * .62);
+    final h = min(area.height * .62, w * 1.05);
+    final body = Rect.fromCenter(
+      center: Offset(area.width / 2, area.height * .06 + h * .58),
+      width: w,
+      height: h,
+    );
+    final pad = Rect.fromLTRB(
+      body.left + w * .08,
+      body.top + h * .36,
+      body.right - w * .08,
+      body.bottom - h * .06,
+    );
+    final key = min(pad.width / 4.3, pad.height / 4.3);
+    final gap = min(pad.width - key * 4, pad.height - key * 4) / 3;
+    final sale = area.topLeft + Offset(pad.right - key / 2, pad.center.dy);
+    final tray = Rect.fromLTRB(
+      body.left + w * .03,
+      body.bottom,
+      body.right - w * .03,
+      min(area.height - 10, body.bottom + h * .75),
+    );
+    final out = tray.height * .92;
+    final drawer =
+        area.topLeft + Offset(tray.center.dx, tray.top + out * .62 + key * .3);
+
+    Future<(int, int)> ring(String amount) async {
+      for (final digit in amount.split('')) {
+        final i = '7894561230'.indexOf(digit);
+        final row = i ~/ 3, column = i == 9 ? 1 : i % 3;
+        await tester.tapAt(
+          area.topLeft +
+              Offset(
+                pad.left + column * (key + gap) + key / 2,
+                pad.top + row * (key + gap) + key / 2,
+              ),
+        );
+        await frames(tester, 6);
+      }
+      await realPause(tester);
+      buzzes.clear();
+      await tester.tapAt(sale);
+      // A drawer that's already out springs open again within a few frames.
+      for (var i = 0; i < 12; i++) {
+        await frames(tester, 1);
+        await realPause(tester);
+      }
+      await slowFrames(tester, 68);
+      return (
+        buzzes.where((buzz) => buzz.contains('heavy')).length,
+        buzzes.where((b) => b.contains('light') || b.contains('tick')).length,
+      );
+    }
+
+    final (opened, money) = await ring('135');
+    expect(opened, 2, reason: 'the key, then the drawer opening');
+    expect(money, greaterThan(1));
+    // Again with the drawer still out.
+    expect((await ring('1200')).$1, 2);
+    // A drawer half pushed in, and still held, opens all the way.
+    final hand = await tester.startGesture(drawer);
+    for (var i = 0; i < 5; i++) {
+      await hand.moveBy(Offset(0, -out * .08));
+    }
+    await frames(tester, 10);
+    expect((await ring('')).$1, 2);
+    await hand.up();
+    await frames(tester, 60);
+  });
+
+  testWidgets('a ten-number call rings, answers and plays a tune', (
+    tester,
+  ) async {
+    final buzzes = useFakeDevice(tester);
+    await pumpApp(tester, screens['phone']!);
+    await openToy(tester, Toy.rotaryPhone);
+    final area = stage(tester, Toy.rotaryPhone);
+    final r = min(area.width * .4, area.height * .3);
+    final center = area.topLeft + Offset(area.width / 2, area.height * .58);
+    Future<List<String>> call(String number) async {
+      for (final (i, digit) in number.split('').map(int.parse).indexed) {
+        final home = pi / 3 - ((digit == 0 ? 10 : digit) + 1) * pi / 6.4;
+        final finger = await tester.startGesture(
+          center + Offset.fromDirection(home, r * .78),
+        );
+        for (var a = home; a < pi / 3 + .1; a += .05) {
+          await finger.moveTo(center + Offset.fromDirection(a, r * .78));
+        }
+        // Listen from the moment the last number is let go.
+        if (i == number.length - 1) {
+          await realPause(tester);
+          buzzes.clear();
+        }
+        await finger.up();
+        if (i < number.length - 1) await frames(tester, 72);
+      }
+      await slowFrames(tester, 660);
+      return [...buzzes];
+    }
+
+    // The dial coming to rest, then the other end picking up.
+    final tune = await call('2125551234');
+    expect(tune.where((buzz) => buzz.contains('medium')), hasLength(2));
+    expect(tune.length, greaterThanOrEqualTo(16));
+    final busy = await call('5555550123');
+    expect(busy.where((buzz) => buzz.contains('tick')), hasLength(6));
+    expect(busy.where((buzz) => buzz.contains('medium')), hasLength(1));
   });
 
   testWidgets('the hint goes away on first touch', (tester) async {
