@@ -248,14 +248,17 @@ void main() {
       buzzes.clear();
       bool finished() => buzzes.any((buzz) => buzz.contains('heavy'));
       final finger = await tester.startGesture(area.center.translate(50, 0));
-      // Feel along each wall one way, then back, as a person might.
+      // Feel along each wall one way, then back, as a person might. Every
+      // other time round, start the other way: a ball held against a bar
+      // sometimes needs leading the long way round.
       const inside = [.75, .56, .36, .12];
       for (var i = 0; i < 32000 && !finished(); i++) {
         final turn = i % 1600 < 800 ? i % 1600 : 1600 - i % 1600;
+        final way = i ~/ 6400 % 2 == 1 ? -1 : 1;
         await finger.moveTo(
           area.center +
               Offset.fromDirection(
-                turn * pi / 190,
+                way * turn * pi / 190,
                 area.width * .46 * inside[i ~/ 1600 % 4],
               ),
         );
